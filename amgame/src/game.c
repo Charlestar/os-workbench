@@ -55,26 +55,38 @@ void game_progress()
 
 void screen_update()
 {
-    uint32_t pixels[width * height];  // WARNING: large stack-allocated memory
-    AM_GPU_FBDRAW_T event = {
-        .x = 0,
-        .y = 0,
-        .w = width,
-        .h = height,
-        .sync = 1,
-        .pixels = pixels,
-    };
-    for (int i = 0; i < width * height; i++) {
-        int x = i % width;
-        int y = i / width;
-
-        if (x > ball.x && x < ball.x + ball.r && y > ball.y && y < ball.y + ball.r) {
-            pixels[i] = 0xff0000;
-        } else {
-            pixels[i] = 0x0;
+    for (int i = 0; i < height; i++) {
+        uint32_t pixels[width];
+        AM_GPU_FBDRAW_T event = {.x = 0, .y = i, .w = width, .h = 1, .sync = 1, .pixels = pixels};
+        for (int j = 0; j < width; j++) {
+            if (i > ball.y && i < ball.y + ball.r && j > ball.x && j < ball.x + ball.r) {
+                pixels[j] = 0xff0000;
+            } else {
+                pixels[j] = 0x0;
+            }
         }
+        ioe_write(AM_GPU_FBDRAW, &event);
     }
-    ioe_write(AM_GPU_FBDRAW, &event);
+    // uint32_t pixels[width * height];  // WARNING: large stack-allocated memory
+    // AM_GPU_FBDRAW_T event = {
+    //     .x = 0,
+    //     .y = 0,
+    //     .w = width,
+    //     .h = height,
+    //     .sync = 1,
+    //     .pixels = pixels,
+    // };
+    // for (int i = 0; i < width * height; i++) {
+    //     int x = i % width;
+    //     int y = i / width;
+
+    //     if (x > ball.x && x < ball.x + ball.r && y > ball.y && y < ball.y + ball.r) {
+    //         pixels[i] = 0xff0000;
+    //     } else {
+    //         pixels[i] = 0x0;
+    //     }
+    // }
+    // ioe_write(AM_GPU_FBDRAW, &event);
 }
 
 int main(const char *args)
