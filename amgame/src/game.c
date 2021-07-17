@@ -1,7 +1,9 @@
 #include <game.h>
 
+#define DEBUG 1
+
 int FPS = 25;
-Ball ball = {0, 0, 0};
+Ball ball;
 int v_x = 0, v_y = 0;
 int width, height;
 
@@ -78,8 +80,11 @@ void screen_update()
 int main(const char *args)
 {
     ioe_init();
+    if (DEBUG) puts("ioe init ready!\n");
     game_init();
+    if (DEBUG) puts("game init ready!\n");
     screen_update();
+    if (DEBUG) puts("screen update ready!\n");
 
     int current = 0, rendered = 0;
     while (1) {
