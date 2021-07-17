@@ -112,11 +112,13 @@ int main(const char *args)
             if (ev.keydown && ev.keycode == AM_KEY_ESCAPE) halt(0);
             if (ev.keydown) {
                 kbd_event(ev.keycode);
+                if (DEBUG) puts("deal kbd_event success\n");
             }
         };
 
         if (current > rendered) {
             screen_update();
+            if (DEBUG) puts("screen update success\n");
             rendered = current;
         }
     }
