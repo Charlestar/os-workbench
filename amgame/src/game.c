@@ -55,43 +55,19 @@ void game_progress()
 
 void screen_update()
 {
-    int w = 30;
-    int h = 30;
-    int x, y;
-    if (ball.x - w / 3 < 0) {
-        x = 0;
-    } else if (ball.x + 2 * w / 3 > width) {
-        x = width - w;
-    } else {
-        x = ball.x - w / 3;
-    }
-    if (ball.y - h / 3 < 0) {
-        y = 0;
-    } else if (ball.y + 2 * h / 3 > height) {
-        y = height - h;
-    } else {
-        y = ball.y - h / 3;
-    }
-    uint32_t pixels[w * h];
+    uint32_t pixels[ball.r * ball.r];  // WARNING: large stack-allocated memory
     AM_GPU_FBDRAW_T event = {
-        .x = x,
-        .y = y,
-        .w = w,
-        .h = h,
+        .x = ball.x,
+        .y = ball.y,
+        .w = ball.r,
+        .h = ball.r,
         .sync = 1,
         .pixels = pixels,
     };
-    for (int i = 0; i < w * h; i++) {
-        int ix = i % w + x;
-        int iy = i / width + y;
-        if (ix > ball.x && ix < ball.x + ball.r && iy > ball.y && iy < ball.y + ball.r) {
-            pixels[i] = 0xff0000;
-        } else {
-            pixels[i] = 0x0;
-        }
+    for (int i = 0; i < ball.r * ball.r; i++) {
+        pixels[i] = 0xff0000;
     }
     ioe_write(AM_GPU_FBDRAW, &event);
-
     // uint32_t pixels[width * height];  // WARNING: large stack-allocated memory
     // AM_GPU_FBDRAW_T event = {
     //     .x = 0,
