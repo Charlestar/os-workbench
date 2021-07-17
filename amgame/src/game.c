@@ -103,6 +103,10 @@ int main(const char *args)
     while (1) {
         int frames = io_read(AM_TIMER_UPTIME).us / (1000000 / FPS);
         for (; current < frames; current++) {  // 等待一帧的到来
+            if (DEBUG) {
+                puts("deal game progress\n");
+                printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
+            }
             game_progress();
         }
 
@@ -118,7 +122,7 @@ int main(const char *args)
 
         if (current > rendered) {
             screen_update();
-            if (DEBUG) puts("screen update success\n");
+            // if (DEBUG) puts("screen update success\n");
             rendered = current;
         }
     }
