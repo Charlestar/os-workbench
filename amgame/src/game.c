@@ -55,22 +55,22 @@ void game_progress()
 
 void screen_update()
 {
-    int w = 2 * v_x;
-    int h = 2 * v_y;
+    int w = 30;
+    int h = 30;
     int x, y;
-    if (ball.x - v_x < 0) {
+    if (ball.x - w / 3 < 0) {
         x = 0;
-    } else if (ball.x + v_x > width) {
-        x = width - 2 * v_x;
+    } else if (ball.x + 2 * w / 3 > width) {
+        x = width - w;
     } else {
-        x = ball.x - v_x;
+        x = ball.x - w / 3;
     }
-    if (ball.y - v_y < 0) {
+    if (ball.y - h / 3 < 0) {
         y = 0;
-    } else if (ball.y + v_y > height) {
-        y = height - 2 * v_y;
+    } else if (ball.y + 2 * h / 3 > height) {
+        y = height - h;
     } else {
-        y = ball.y - v_y;
+        y = ball.y - h / 3;
     }
     uint32_t pixels[w * h];
     AM_GPU_FBDRAW_T event = {
