@@ -20,13 +20,13 @@ void game_init()
 
 void kbd_event(int key)
 {
-    if (AM_KEY_LEFT == key) {
+    if (AM_KEY_LEFT == key || AM_KEY_HOME == key) {
         if (v_x >= -10) v_x -= 1;
-    } else if (AM_KEY_RIGHT == key) {
+    } else if (AM_KEY_RIGHT == key || AM_KEY_END == key) {
         if (v_x <= 10) v_x += 1;
-    } else if (AM_KEY_UP == key) {
+    } else if (AM_KEY_UP == key || AM_KEY_INSERT == key) {
         if (v_y >= -10) v_y -= 1;
-    } else if (AM_KEY_DOWN == key) {
+    } else if (AM_KEY_DOWN == key || AM_KEY_DELETE == key) {
         if (v_y <= 10) v_y += 1;
     }
 }
