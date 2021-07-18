@@ -1,11 +1,14 @@
 #include <game.h>
 
-#define DEBUG 1
+#define DEBUG 0
+
+enum { DRAW_BALL = 0, DRAW_LINE };
 
 int FPS = 25;
 Ball ball;
 int v_x = 0, v_y = 0;
 int width, height;
+int mode = 0;
 
 // Operating system is a C program!
 
@@ -28,6 +31,8 @@ void kbd_event(int key)
         if (v_y >= -10) v_y -= 1;
     } else if (AM_KEY_DOWN == key || AM_KEY_DELETE == key) {
         if (v_y <= 10) v_y += 1;
+    } else if (AM_KEY_C == key) {
+        mode = (mode + 1) % 2;
     }
 }
 
@@ -55,40 +60,41 @@ void game_progress()
 
 void screen_update()
 {
-    uint32_t pixels[ball.r * ball.r];  // WARNING: large stack-allocated memory
-    AM_GPU_FBDRAW_T event = {
-        .x = ball.x,
-        .y = ball.y,
-        .w = ball.r,
-        .h = ball.r,
-        .sync = 1,
-        .pixels = pixels,
-    };
-    for (int i = 0; i < ball.r * ball.r; i++) {
-        pixels[i] = 0xff0000;
+    if (mode == DRAW_LINE) {
+        uint32_t pixels[ball.r * ball.r];  // WARNING: large stack-allocated memory
+        AM_GPU_FBDRAW_T event = {
+            .x = ball.x,
+            .y = ball.y,
+            .w = ball.r,
+            .h = ball.r,
+            .sync = 1,
+            .pixels = pixels,
+        };
+        for (int i = 0; i < ball.r * ball.r; i++) {
+            pixels[i] = 0xff0000;
+        }
+        ioe_write(AM_GPU_FBDRAW, &event);
+    } else {
+        for (int i = 0; i < height; i++) {
+            uint32_t pixels[width];
+            AM_GPU_FBDRAW_T event = {
+                .x = 0,
+                .y = i,
+                .w = width,
+                .h = 1,
+                .sync = 1,
+                .pixels = pixels,
+            };
+            for (int j = 0; j < width; j++) {
+                if (j > ball.x && j < ball.x + ball.r && i > ball.y && i < ball.y + ball.r) {
+                    pixels[i] = 0xff0000;
+                } else {
+                    pixels[i] = 0x0;
+                }
+            }
+            ioe_write(AM_GPU_FBDRAW, &event);
+        }
     }
-    ioe_write(AM_GPU_FBDRAW, &event);
-
-    // uint32_t pixels[width * height];  // WARNING: large stack-allocated memory
-    // AM_GPU_FBDRAW_T event = {
-    //     .x = 0,
-    //     .y = 0,
-    //     .w = width,
-    //     .h = height,
-    //     .sync = 1,
-    //     .pixels = pixels,
-    // };
-    // for (int i = 0; i < width * height; i++) {
-    //     int x = i % width;
-    //     int y = i / width;
-
-    //     if (x > ball.x && x < ball.x + ball.r && y > ball.y && y < ball.y + ball.r) {
-    //         pixels[i] = 0xff0000;
-    //     } else {
-    //         pixels[i] = 0x0;
-    //     }
-    // }
-    // ioe_write(AM_GPU_FBDRAW, &event);
 }
 
 int main(const char *args)
@@ -105,9 +111,9 @@ int main(const char *args)
         int frames = io_read(AM_TIMER_UPTIME).us / (1000000 / FPS);
         for (; current < frames; current++) {  // 等待一帧的到来
             if (DEBUG) {
-                // puts("deal game progress\n");
-                // printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
-                // printf("vx: %d, vy: %d\n", v_x, v_y);
+                puts("deal game progress\n");
+                printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
+                printf("vx: %d, vy: %d\n", v_x, v_y);
             }
             game_progress();
         }
@@ -124,7 +130,7 @@ int main(const char *args)
 
         if (current > rendered) {
             screen_update();
-            // if (DEBUG) puts("screen update success\n");
+            if (DEBUG) puts("screen update success\n");
             rendered = current;
         }
     }
