@@ -105,9 +105,9 @@ int main(const char *args)
         int frames = io_read(AM_TIMER_UPTIME).us / (1000000 / FPS);
         for (; current < frames; current++) {  // 等待一帧的到来
             if (DEBUG) {
-                puts("deal game progress\n");
-                printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
-                printf("vx: %d, vy: %d\n", v_x, v_y);
+                // puts("deal game progress\n");
+                // printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
+                // printf("vx: %d, vy: %d\n", v_x, v_y);
             }
             game_progress();
         }
