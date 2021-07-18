@@ -86,7 +86,7 @@ void screen_update()
                 .pixels = pixels,
             };
             for (int j = 0; j < width; j++) {
-                if (j > ball.x && j < ball.x + ball.r && i > ball.y && i < ball.y + ball.r) {
+                if (i > ball.y && i < ball.y + ball.r && j > ball.x && j < ball.x + ball.r) {
                     pixels[i] = 0xff0000;
                 } else {
                     pixels[i] = 0x0;
