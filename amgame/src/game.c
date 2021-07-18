@@ -106,7 +106,7 @@ int main(const char *args)
         for (; current < frames; current++) {  // 等待一帧的到来
             if (DEBUG) {
                 puts("deal game progress\n");
-                // printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
+                printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
             }
             game_progress();
         }
