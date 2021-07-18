@@ -107,6 +107,7 @@ int main(const char *args)
             if (DEBUG) {
                 puts("deal game progress\n");
                 printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
+                printf("vx: %d, vy: %d\n", v_x, v_y);
             }
             game_progress();
         }
@@ -117,7 +118,7 @@ int main(const char *args)
             if (ev.keydown && ev.keycode == AM_KEY_ESCAPE) halt(0);
             if (ev.keydown) {
                 kbd_event(ev.keycode);
-                if (DEBUG) puts("deal kbd_event success\n");
+                if (DEBUG) printf("deal kbd_event success: %d\n", ev.keycode);
             }
         };
 
