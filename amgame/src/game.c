@@ -87,9 +87,9 @@ void screen_update()
             };
             for (int j = 0; j < width; j++) {
                 if (i > ball.y && i < ball.y + ball.r && j > ball.x && j < ball.x + ball.r) {
-                    pixels[i] = 0xff0000;
+                    pixels[j] = 0xff0000;
                 } else {
-                    pixels[i] = 0x0;
+                    pixels[j] = 0x0;
                 }
             }
             ioe_write(AM_GPU_FBDRAW, &event);
