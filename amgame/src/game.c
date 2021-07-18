@@ -68,6 +68,7 @@ void screen_update()
         pixels[i] = 0xff0000;
     }
     ioe_write(AM_GPU_FBDRAW, &event);
+
     // uint32_t pixels[width * height];  // WARNING: large stack-allocated memory
     // AM_GPU_FBDRAW_T event = {
     //     .x = 0,
@@ -105,7 +106,7 @@ int main(const char *args)
         for (; current < frames; current++) {  // 等待一帧的到来
             if (DEBUG) {
                 puts("deal game progress\n");
-                printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
+                // printf("ball x: %d, ball y: %d\n", ball.x, ball.y);
             }
             game_progress();
         }
