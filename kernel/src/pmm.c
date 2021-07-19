@@ -1,19 +1,133 @@
 #include <common.h>
 
-static void *kalloc(size_t size) {
-  return NULL;
+/*---------------- lock part ---------------*/
+spinlock_t global_lock;
+
+static void spin_init(spinlock_t *lk) { lk->locked = 0; }
+
+static void spin_lock(spinlock_t *lk)
+{
+    while (atomic_xchg((int *)&lk->locked, 1))
+        ;
 }
 
-static void kfree(void *ptr) {
+static void spin_unlock(spinlock_t *lk) { atomic_xchg((int *)&lk->locked, 0); }
+
+/*---------------- main part ---------------*/
+
+list_head *lists[MAX_CPU][SIZE_KIND];
+uintptr_t heap_ptr;
+
+static void page_init(page_t *page, int obj_size, int cpu_id)
+{
+    assert(page != NULL);
+    memset(page, 0, PAGE_SIZE);
+
+    spin_init(&page->lock);
+    page->obj_cnt = 0;
+    page->obj_size = obj_size;
+    page->cpu_id = cpu_id;
 }
 
-static void pmm_init() {
-  uintptr_t pmsize = ((uintptr_t)heap.end - (uintptr_t)heap.start);
-  printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
+// fast/slow paths
+// 在页面中寻找空的位置
+static void *slab_alloc(page_t *page)
+{
+    assert(page != NULL);
+
+    int obj_maxnum = 4 KB / page->obj_size;
+    if (page->obj_cnt == obj_maxnum) return NULL;
+
+    spin_lock(&page->lock);
+    int data_bias = 0;
+    for (; data_bias < 4 KB; data_bias += page->obj_size) {
+        int block_id = data_bias / 64;
+        uint64_t block = page->bitmap[block_id];
+        int block_bias = data_bias % 64;
+        if (block << block_bias == (uint64_t)0) {
+            page->bitmap[block_id] |= ((uint64_t)1 << 63) >> (block_bias);
+            break;
+        } else {
+            continue;
+        }
+    }
+
+    assert(data_bias + page->obj_size <= 4 KB);
+    spin_unlock(&page->lock);
+    return page->data_ptr + data_bias;
+}
+
+void *global_alloc(size_t size)
+{
+    spin_lock(&global_lock);
+    void *pos = NULL;
+    size_t align_standard = 1;
+    while (align_standard < size) align_standard <<= 1;
+    uintptr_t pos_ptr = align(heap_ptr, align_standard);
+    if (pos_ptr - heap_ptr >= 8 KB) {
+        // TODO: 我认为应该把这部分空间组织成页面利用起来
+    }
+    if (pos_ptr + size < (uintptr_t)heap.end) {
+        pos = (void *)pos_ptr;
+        heap_ptr = pos_ptr + size;
+    }
+    spin_unlock(&global_lock);
+    return pos;
+}
+
+// aligned to 2^i, where 2^i >= size
+// if possible, should initialize the memory allocated
+static void *kalloc(size_t size)
+{
+    if (size > 16 KB) {
+        return NULL;
+    }
+    void *pos = NULL;
+    if (size > 4 KB) {
+        panic("TODO: support big memory alloc\n");
+    } else {
+        int log_size = 1;
+        while ((1 << log_size) < size) log_size += 1;
+        assert(log_size <= 12);
+        int obj_size = 1 << log_size;
+        int cpu_id = cpu_current();
+        list_head *list = lists[cpu_id][log_size];
+
+        if (list == NULL) {
+            page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+            page_init(new_page, obj_size, cpu_id);
+            lists[cpu_id][log_size] = &new_page->list;
+            pos = slab_alloc(new_page);
+        } else {
+            page_t *page = CONTAINING_RECORD(list, page_t, list);  // 前一个list是局部变量，后一个是结构体中的域名
+            pos = slab_alloc(page);
+            while (pos == NULL && list->next != NULL) {
+                list = list->next;
+                page_t *page = CONTAINING_RECORD(list, page_t, list);
+                pos = slab_alloc(page);
+            }
+            if (pos == NULL) {
+                page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+                page_init(new_page, obj_size, cpu_id);
+                list->next = &new_page->list;
+                new_page->list.prev = list;
+                pos = slab_alloc(new_page);
+            }
+        }
+    }
+    return pos;
+}
+
+static void kfree(void *ptr) {}
+
+static void pmm_init()
+{
+    uintptr_t pmsize = ((uintptr_t)heap.end - (uintptr_t)heap.start);
+    printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
 }
 
 MODULE_DEF(pmm) = {
-  .init  = pmm_init,
-  .alloc = kalloc,
-  .free  = kfree,
+    .init = pmm_init,
+    .alloc = kalloc,
+    .free = kfree,
 };
