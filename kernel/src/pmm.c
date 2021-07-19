@@ -82,6 +82,7 @@ void *global_alloc(size_t size)
 // if possible, should initialize the memory allocated
 static void *kalloc(size_t size)
 {
+    if (DEBUG) printf("kalloc size: %d\n", size);
     if (size > 16 KB) {
         return NULL;
     }
@@ -125,8 +126,10 @@ static void kfree(void *ptr) {}
 
 static void pmm_init()
 {
-    // uintptr_t pmsize = ((uintptr_t)heap.end - (uintptr_t)heap.start);
-    // printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
+    if (DEBUG) {
+        uintptr_t pmsize = ((uintptr_t)heap.end - (uintptr_t)heap.start);
+        printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
+    }
     spin_init(&global_lock);
     heap_ptr = (uintptr_t)heap.start;
     for (int i = 0; i < MAX_CPU; i++) {
