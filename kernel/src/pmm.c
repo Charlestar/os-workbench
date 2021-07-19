@@ -82,7 +82,6 @@ void *global_alloc(size_t size)
 // if possible, should initialize the memory allocated
 static void *kalloc(size_t size)
 {
-    return NULL;
     if (DEBUG) printf("kalloc size: %d\n", size);
     if (size > 16 KB) {
         return NULL;
