@@ -27,6 +27,7 @@ static void page_init(page_t *page, int obj_size, int cpu_id)
     page->obj_cnt = 0;
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
+    page->data_ptr = (void *)page + 4 KB;
 }
 
 // fast/slow paths
@@ -46,6 +47,7 @@ static void *slab_alloc(page_t *page)
         int block_bias = data_bias % 64;
         if (block << block_bias == (uint64_t)0) {
             page->bitmap[block_id] |= ((uint64_t)1 << 63) >> (block_bias);
+            page->obj_cnt += 1;
             break;
         } else {
             continue;
@@ -63,6 +65,7 @@ void *global_alloc(size_t size)
     void *pos = NULL;
     size_t align_standard = 1;
     while (align_standard < size) align_standard <<= 1;
+    // 如果分配页面，这里是按照页面头对齐的，数据段依旧没有对齐
     uintptr_t pos_ptr = align(heap_ptr, align_standard);
     if (pos_ptr - heap_ptr >= 8 KB) {
         // TODO: 我认为应该把这部分空间组织成页面利用起来
@@ -84,7 +87,7 @@ static void *kalloc(size_t size)
     }
     void *pos = NULL;
     if (size > 4 KB) {
-        panic("TODO: support big memory alloc\n");
+        pos = global_alloc(size);
     } else {
         int log_size = 1;
         while ((1 << log_size) < size) log_size += 1;
@@ -122,8 +125,15 @@ static void kfree(void *ptr) {}
 
 static void pmm_init()
 {
-    uintptr_t pmsize = ((uintptr_t)heap.end - (uintptr_t)heap.start);
-    printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
+    // uintptr_t pmsize = ((uintptr_t)heap.end - (uintptr_t)heap.start);
+    // printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
+    spin_init(&global_lock);
+    heap_ptr = (uintptr_t)heap.start;
+    for (int i = 0; i < MAX_CPU; i++) {
+        for (int j = 0; j < SIZE_KIND; j++) {
+            lists[i][j] = NULL;
+        }
+    }
 }
 
 MODULE_DEF(pmm) = {
