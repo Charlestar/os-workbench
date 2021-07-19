@@ -88,6 +88,7 @@ static void *kalloc(size_t size)
     }
     void *pos = NULL;
     if (size > 4 KB) {
+        if (DEBUG) printf("large allocation\n");
         pos = global_alloc(size);
     } else {
         int log_size = 1;
