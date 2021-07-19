@@ -11,6 +11,8 @@ static void os_run()
     // while (1)
     //     ;
     pmm->alloc(128 MB);
+    while (1)
+        ;
 }
 
 MODULE_DEF(os) = {
