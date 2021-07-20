@@ -129,12 +129,52 @@ static void *kalloc(size_t size)
     return pos;
 }
 
-// static void slab_free(page_t *page, uintptr_t ptr) {}
+// 回收页面和大地址空间
+static void global_free(uintptr_t ptr) {}
 
-// static void global_free(uintptr_t ptr) {}
+// 回收页面内空间
+static void slab_free(page_t *page, uintptr_t ptr)
+{
+    spin_lock(&page->lock);
+    int data_bias = ptr - (uintptr_t)page->data_ptr;
+    int block_id = data_bias / 64;
+    int block_bias = data_bias % 64;
+    uint64_t msb_chkr = (uint64_t)1 << 63;
 
-static void kfree(void *ptr) {}
+    assert(((page->bitmap[block_id] << block_bias) & msb_chkr) != (uint64_t)0);
 
+    page->bitmap[block_id] ^= (msb_chkr >> block_bias);
+    page->obj_cnt -= 1;
+
+    spin_unlock(&page->lock);
+    // TODO 在锁外释放页面，是否会产生bug？
+    if (page->obj_cnt == 0) global_free((uintptr_t)page->data_ptr);
+}
+
+static void kfree(void *ptr)
+{
+    int log_size = 0;
+    uintptr_t temp = (uintptr_t)ptr;
+    while (((temp >> log_size) & (uintptr_t)1) == (uintptr_t)0) log_size++;
+    if (log_size <= 12) {
+        int cpu_id = cpu_current();
+        list_head *list = lists[cpu_id][log_size];
+        while (list != NULL) {
+            page_t *page = CONTAINING_RECORD(list, page_t, list);
+            uintptr_t page_data_ptr = (uintptr_t)page->data_ptr;
+            if (page_data_ptr <= temp && temp < page_data_ptr + 4 KB) {
+                slab_free(page, temp);
+            } else {
+                list = list->next;
+            }
+        }
+    } else {
+        global_free(temp);
+    }
+}
+
+#ifndef TEST
+// 框架代码中的 pmm_init (在 AbstractMachine 中运行)
 static void pmm_init()
 {
     if (DEBUG) {
@@ -149,6 +189,16 @@ static void pmm_init()
         }
     }
 }
+#else
+// 测试代码的 pmm_init ()
+static void pmm_init()
+{
+    char *ptr = malloc(HEAP_SIZE);
+    heap.start = ptr;
+    heap.end = ptr + HEAP_SIZE;
+    printf("Got %d MiB heap: [%p, %p)\n", HEAP_SIZE >> 20, heap.start, heap.end);
+}
+#endif
 
 MODULE_DEF(pmm) = {
     .init = pmm_init,
