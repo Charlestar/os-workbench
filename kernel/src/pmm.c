@@ -88,9 +88,9 @@ void *global_alloc(size_t size)
 static void *kalloc(size_t size)
 {
     if (DEBUG) printf("kalloc size: %d\n", size);
-    // if (size > 16 MB) {
-    //     return NULL;
-    // }
+    if (size > 16 MB) {
+        return NULL;
+    }
     void *pos = NULL;
     if (size > 4 KB) {
         if (DEBUG) printf("large allocation\n");
@@ -128,6 +128,10 @@ static void *kalloc(size_t size)
     }
     return pos;
 }
+
+// static void slab_free(page_t *page, uintptr_t ptr) {}
+
+// static void global_free(uintptr_t ptr) {}
 
 static void kfree(void *ptr) {}
 
