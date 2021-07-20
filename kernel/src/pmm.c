@@ -7,11 +7,11 @@ static void spin_init(spinlock_t *lk) { lk->locked = 0; }
 
 static void spin_lock(spinlock_t *lk)
 {
-    while (atomic_xchg((int *)&lk->locked, 1))
+    while (atomic_xchg(&lk->locked, 1))
         ;
 }
 
-static void spin_unlock(spinlock_t *lk) { atomic_xchg((int *)&lk->locked, 0); }
+static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
 
 /*---------------- main part ---------------*/
 
@@ -27,7 +27,7 @@ static void page_init(page_t *page, int obj_size, int cpu_id)
     page->obj_cnt = 0;
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
-    page->data_ptr = (void *)page + 4 KB;
+    page->data_ptr = (void *)((uintptr_t)page + 4 KB);
 }
 
 // fast/slow paths
@@ -38,6 +38,7 @@ static void *slab_alloc(page_t *page)
 
     int obj_maxnum = 4 KB / page->obj_size;
     if (page->obj_cnt == obj_maxnum) return NULL;
+    uint64_t msb_chkr = (uint64_t)1 << 63;
 
     spin_lock(&page->lock);
     int data_bias = 0;
@@ -45,8 +46,8 @@ static void *slab_alloc(page_t *page)
         int block_id = data_bias / 64;
         uint64_t block = page->bitmap[block_id];
         int block_bias = data_bias % 64;
-        if (block << block_bias == (uint64_t)0) {
-            page->bitmap[block_id] |= ((uint64_t)1 << 63) >> (block_bias);
+        if (((block << block_bias) & msb_chkr) == (uint64_t)0) {
+            page->bitmap[block_id] |= (msb_chkr >> block_bias);
             page->obj_cnt += 1;
             break;
         } else {
@@ -56,23 +57,27 @@ static void *slab_alloc(page_t *page)
 
     assert(data_bias + page->obj_size <= 4 KB);
     spin_unlock(&page->lock);
-    return page->data_ptr + data_bias;
+    return (void *)((uintptr_t)page->data_ptr + data_bias);
 }
 
 void *global_alloc(size_t size)
 {
     spin_lock(&global_lock);
     void *pos = NULL;
-    size_t align_standard = 1;
+    size_t align_standard = 0x1;
     while (align_standard < size) align_standard <<= 1;
     // 如果分配页面，这里是按照页面头对齐的，数据段依旧没有对齐
+    // 简单的通过申请每页面8K，让数据从中间开始
     uintptr_t pos_ptr = align(heap_ptr, align_standard);
+    if (DEBUG) printf("aligned pos ptr: %d\n", pos_ptr);
     if (pos_ptr - heap_ptr >= 8 KB) {
         // TODO: 我认为应该把这部分空间组织成页面利用起来
     }
-    if (pos_ptr + size < (uintptr_t)heap.end) {
+    if (pos_ptr + size <= (uintptr_t)heap.end) {
         pos = (void *)pos_ptr;
         heap_ptr = pos_ptr + size;
+    } else {
+        if (DEBUG) printf("There is no enough space left\n");
     }
     spin_unlock(&global_lock);
     return pos;
@@ -83,7 +88,7 @@ void *global_alloc(size_t size)
 static void *kalloc(size_t size)
 {
     if (DEBUG) printf("kalloc size: %d\n", size);
-    if (size > 16 KB) {
+    if (size > 16 MB) {
         return NULL;
     }
     void *pos = NULL;
@@ -91,10 +96,11 @@ static void *kalloc(size_t size)
         if (DEBUG) printf("large allocation\n");
         pos = global_alloc(size);
     } else {
+        if (DEBUG) printf("slab allocation\n");
         int log_size = 1;
         while ((1 << log_size) < size) log_size += 1;
         assert(log_size <= 12);
-        int obj_size = 1 << log_size;
+        int obj_size = (1 << log_size);
         int cpu_id = cpu_current();
         list_head *list = lists[cpu_id][log_size];
 

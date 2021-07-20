@@ -21,10 +21,10 @@ type: 结构体的原型
 field: 结构体的某个成员
 */
 #define CONTAINING_RECORD(addr, type, field) ((type *)((unsigned char *)addr - (unsigned long)&((type *)0)->field))
-#define align(_data, _standard) (((_data + _standard - 1) / _standard) * _standard)
+#define align(data, standard) (((data + standard - 1) / standard) * standard)
 
 typedef struct spinlock {
-    intptr_t locked;
+    int locked;
 } spinlock_t;
 
 typedef struct listhead {
