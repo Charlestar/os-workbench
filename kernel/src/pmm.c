@@ -73,7 +73,7 @@ void *global_alloc(size_t size)
     if (pos_ptr - heap_ptr >= 8 KB) {
         // TODO: 我认为应该把这部分空间组织成页面利用起来
     }
-    if (pos_ptr + size <= (uintptr_t)heap.end) {
+    if (pos_ptr + size < (uintptr_t)heap.end) {
         pos = (void *)pos_ptr;
         heap_ptr = pos_ptr + size;
     } else {

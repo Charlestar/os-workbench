@@ -10,7 +10,7 @@ static void os_run()
     // }
     // while (1)
     //     ;
-    void* addr = pmm->alloc(128 MB);
+    void* addr = pmm->alloc(3 KB);
     if (addr == NULL)
         printf("alloc failed\n");
     else
