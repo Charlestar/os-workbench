@@ -1,7 +1,7 @@
 #include <common.h>
 
 /*---------------- lock part ---------------*/
-spinlock_t global_lock;
+spinlock_t global_lock = {0};
 
 static void spin_init(spinlock_t *lk) { lk->locked = 0; }
 
@@ -16,7 +16,7 @@ static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
 /*---------------- main part ---------------*/
 
 list_head *lists[MAX_CPU][SIZE_KIND];
-uintptr_t heap_ptr;
+uintptr_t heap_ptr = 0;
 
 static void page_init(page_t *page, int obj_size, int cpu_id)
 {

@@ -44,8 +44,8 @@ typedef union page {
         void *data_ptr;       // 指向数据开始位置
         uint64_t bitmap[64];  // 64 * 64 = 4096 bits = 512 bytes
     };                        // 匿名结构体
-    // struct {
-    //     uint8_t header[HDR_SIZE];
-    //     uint8_t data[PAGE_SIZE - HDR_SIZE];
-    // } __attribute__((packed));
+    struct {
+        uint8_t header[HDR_SIZE];
+        uint8_t data[PAGE_SIZE - HDR_SIZE];
+    } __attribute__((packed));
 } page_t;
