@@ -10,17 +10,20 @@ static void os_run()
     // }
     // while (1)
     //     ;
-    void* addr = NULL;
-    int size = 1;
-    for (int i = 0; i < 10; i++) {
-        size <<= 1;
-        addr = pmm->alloc(size);
-        printf("alloc address: %p\n", addr);
+    int alloc_time = 100000;
+    uintptr_t alloc_addr[alloc_time];
+    int size = 128;
+    for (int i = 0; i < alloc_time; i++) {
+        alloc_addr[i] = (uintptr_t)pmm->alloc(size);
     }
-    pmm->free(addr);
-    printf("free address: %p\n", addr);
-    addr = pmm->alloc(size);
-    printf("realloc address: %p\n", addr);
+    for (int i = 0; i < alloc_time; i++) {
+        pmm->free((void*)alloc_addr[i]);
+    }
+    for (int i = 0; i < alloc_time; i++) {
+        if (alloc_addr[i] != (uintptr_t)pmm->alloc(size)) {
+            printf("error alloc at: %p\n", alloc_addr[i]);
+        }
+    }
 
     while (1)
         ;

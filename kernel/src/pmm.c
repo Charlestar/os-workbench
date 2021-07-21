@@ -48,14 +48,16 @@ static void *slab_alloc(page_t *page)
     for (; data_bias < 4 KB; data_bias += page->obj_size) {
         int block_id = data_bias / 64;
         int block_bias = data_bias % 64;
+        int flag = false;
+        spin_lock(&page->lock);
         if (((page->bitmap[block_id] << block_bias) & msb_chkr) == (uint64_t)0) {
-            spin_lock(&page->lock);
             page->bitmap[block_id] |= (msb_chkr >> block_bias);
             page->obj_cnt += 1;
-            spin_unlock(&page->lock);
+            flag = true;
+        }
+        spin_unlock(&page->lock);
+        if (flag) {
             break;
-        } else {
-            continue;
         }
     }
 
@@ -157,7 +159,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 static void kfree(void *ptr)
 {
     uintptr_t ptr_addr = (uintptr_t)ptr;
-    page_t *page = (page_t *)((ptr_addr / PAGE_SIZE) * PAGE_SIZE);
+    page_t *page = (page_t *)(((ptr_addr - HDR_SIZE) / PAGE_SIZE) * PAGE_SIZE);
     int cpu_id = cpu_current();
     int obj_size = page->obj_size;
     int log_size = 0;
