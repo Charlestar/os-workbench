@@ -1,7 +1,7 @@
 #include <common.h>
 
 /*---------------- lock part ---------------*/
-spinlock_t global_lock = {0};
+spinlock_t global_lock;
 
 static void spin_init(spinlock_t *lk) { lk->locked = 0; }
 
@@ -178,7 +178,6 @@ static void kfree(void *ptr)
     */
 }
 
-#ifndef TEST
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
 static void pmm_init()
 {
@@ -194,16 +193,6 @@ static void pmm_init()
         }
     }
 }
-#else
-// 测试代码的 pmm_init ()
-static void pmm_init()
-{
-    char *ptr = malloc(HEAP_SIZE);
-    heap.start = ptr;
-    heap.end = ptr + HEAP_SIZE;
-    printf("Got %d MiB heap: [%p, %p)\n", HEAP_SIZE >> 20, heap.start, heap.end);
-}
-#endif
 
 MODULE_DEF(pmm) = {
     .init = pmm_init,

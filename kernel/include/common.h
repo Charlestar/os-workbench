@@ -2,7 +2,6 @@
 #include <klib-macros.h>
 #include <klib.h>
 #include <stdbool.h>
-#include <stdint.h>
 
 #define DEBUG 0
 // #define TEST
