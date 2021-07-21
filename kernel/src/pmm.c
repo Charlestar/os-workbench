@@ -75,7 +75,7 @@ void *global_alloc(size_t size)
     // 简单的通过申请每页面8K，让数据从中间开始
     spin_lock(&global_lock);
     uintptr_t pos_ptr = align(heap_ptr, align_standard);
-    if (DEBUG) printf("aligned pos ptr: %d\n", pos_ptr);
+    if (DEBUG) printf("aligned pos ptr: %x\n", pos_ptr);
     if (pos_ptr - heap_ptr >= 8 KB) {
         // TODO: 我认为应该把这部分空间组织成页面利用起来
     }
@@ -115,10 +115,10 @@ static void *kalloc(size_t size)
     }
     void *pos = NULL;
     if (size > 4 KB) {
-        if (DEBUG) printf("large allocation\n");
+        if (DEBUG) printf("large allocation: ");
         pos = global_alloc(size);
     } else {
-        if (DEBUG) printf("slab allocation\n");
+        if (DEBUG) printf("slab allocation: ");
         int log_size = 1;
         while ((1 << log_size) < size) log_size += 1;
         assert(log_size <= 12);
@@ -150,6 +150,7 @@ static void *kalloc(size_t size)
             }
         }
     }
+    printf("%x\n", (uintptr_t)pos);
     return pos;
 }
 
