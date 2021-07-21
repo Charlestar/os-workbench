@@ -161,8 +161,18 @@ static void global_free(page_t *page)
 {
     if (DEBUG) printf("freeing a page\n");
     spin_lock(&global_lock);
-    page->list.prev->next = page->list.next;
-    page->list.next->prev = page->list.prev;
+    int log_size = 0;
+    while ((page->obj_size >> log_size) != 0) log_size++;
+    log_size--;
+    if (page->list.prev != NULL) {
+        page->list.prev->next = page->list.next;
+    } else {
+        lists[page->cpu_id][log_size] = page->list.next;
+    }
+    if (page->list.next != NULL) {
+        page->list.next->prev = page->list.prev;
+    }
+
     if (free_lists == NULL) {
         free_lists = &page->list;
     } else {
