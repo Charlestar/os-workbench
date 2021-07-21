@@ -196,7 +196,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
 static void kfree(void *ptr)
 {
-    if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
+    if (DEBUG) printf("freeing address: %p", (uintptr_t)ptr);
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(((ptr_addr - HDR_SIZE) / PAGE_SIZE) * PAGE_SIZE);
     int cpu_id = cpu_current();
@@ -219,6 +219,7 @@ static void kfree(void *ptr)
         }
     }
     // global_free(ptr_addr);
+    printf(" done\n");
 }
 
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
