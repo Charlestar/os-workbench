@@ -16,6 +16,7 @@ static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
 /*---------------- main part ---------------*/
 
 list_head *lists[MAX_CPU][SIZE_KIND];
+list_head *free_lists = NULL;
 uintptr_t heap_ptr = 0;
 
 static void page_init(page_t *page, int obj_size, int cpu_id)
@@ -88,6 +89,20 @@ void *global_alloc(size_t size)
     return pos;
 }
 
+static page_t *page_assign()
+{
+    spin_lock(&global_lock);
+    if (free_lists != NULL) {
+        page_t *page = CONTAINING_RECORD(free_lists, page_t, list);
+        free_lists = free_lists->next;
+        free_lists->prev = NULL;
+        return page;
+    }
+    spin_unlock(&global_lock);
+    page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+    return new_page;
+}
+
 // aligned to 2^i, where 2^i >= size
 // if possible, should initialize the memory allocated
 static void *kalloc(size_t size)
@@ -110,7 +125,8 @@ static void *kalloc(size_t size)
         list_head *list = lists[cpu_id][log_size];
 
         if (list == NULL) {
-            page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+            // page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+            page_t *new_page = page_assign();
             page_init(new_page, obj_size, cpu_id);
             lists[cpu_id][log_size] = &new_page->list;
             pos = slab_alloc(new_page);
@@ -123,7 +139,8 @@ static void *kalloc(size_t size)
                 pos = slab_alloc(page);
             }
             if (pos == NULL) {
-                page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+                // page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+                page_t *new_page = page_assign();
                 page_init(new_page, obj_size, cpu_id);
                 list->next = &new_page->list;
                 new_page->list.prev = list;
@@ -135,7 +152,22 @@ static void *kalloc(size_t size)
 }
 
 // 回收页面和大地址空间
-static void global_free(uintptr_t ptr) {}
+// static void global_free(uintptr_t ptr) {}
+// 简化成只回收页面
+static void global_free(page_t *page)
+{
+    spin_lock(&global_lock);
+    page->list.prev->next = page->list.next;
+    page->list.next->prev = page->list.prev;
+    if (free_lists == NULL) {
+        free_lists = &page->list;
+    } else {
+        page->list.next = free_lists;
+        free_lists->prev = &page->list;
+        free_lists = &page->list;
+    }
+    spin_unlock(&global_lock);
+}
 
 // 回收页面内空间
 static void slab_free(page_t *page, uintptr_t ptr)
@@ -153,7 +185,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
     spin_unlock(&page->lock);
     // TODO 在锁外释放页面，是否会产生bug？
-    if (page->obj_cnt == 0) global_free((uintptr_t)page->data_ptr);
+    if (page->obj_cnt == 0) global_free(page);
 }
 
 static void kfree(void *ptr)
@@ -166,7 +198,7 @@ static void kfree(void *ptr)
     while ((obj_size >> log_size) != 0) log_size++;
     log_size--;
     if (log_size < 0 || log_size > 12) {
-        global_free(ptr_addr);
+        // global_free(ptr_addr);
         return;
     }
 
@@ -179,28 +211,7 @@ static void kfree(void *ptr)
             list = list->next;
         }
     }
-    global_free(ptr_addr);
-
-    /*
-    int log_size = 0;
-    uintptr_t temp = (uintptr_t)ptr;
-    while (((temp >> log_size) & (uintptr_t)1) == (uintptr_t)0) log_size++;
-    if (log_size <= 12) {
-        int cpu_id = cpu_current();
-        list_head *list = lists[cpu_id][log_size];
-        while (list != NULL) {
-            page_t *page = CONTAINING_RECORD(list, page_t, list);
-            uintptr_t page_data_ptr = (uintptr_t)page->data_ptr;
-            if (page_data_ptr <= temp && temp < page_data_ptr + 4 KB) {
-                slab_free(page, temp);
-            } else {
-                list = list->next;
-            }
-        }
-    } else {
-        global_free(temp);
-    }
-    */
+    // global_free(ptr_addr);
 }
 
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
