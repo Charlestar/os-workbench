@@ -150,7 +150,7 @@ static void *kalloc(size_t size)
             }
         }
     }
-    printf("alloc address: %x\n", (uintptr_t)pos);
+    if (DEBUG) printf("alloc address: %x\n", (uintptr_t)pos);
     return pos;
 }
 
