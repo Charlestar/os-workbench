@@ -195,6 +195,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
 static void kfree(void *ptr)
 {
+    if (DEBUG) printf("freeing address: %p", (uintptr_t)ptr);
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(((ptr_addr - HDR_SIZE) / PAGE_SIZE) * PAGE_SIZE);
     int cpu_id = cpu_current();
