@@ -44,15 +44,15 @@ static void *slab_alloc(page_t *page)
     if (page->obj_cnt == obj_maxnum) return NULL;
     uint64_t msb_chkr = (uint64_t)1 << 63;
 
-    spin_lock(&page->lock);
     int data_bias = 0;
     for (; data_bias < 4 KB; data_bias += page->obj_size) {
         int block_id = data_bias / 64;
-        uint64_t block = page->bitmap[block_id];
         int block_bias = data_bias % 64;
-        if (((block << block_bias) & msb_chkr) == (uint64_t)0) {
+        if (((page->bitmap[block_id] << block_bias) & msb_chkr) == (uint64_t)0) {
+            spin_lock(&page->lock);
             page->bitmap[block_id] |= (msb_chkr >> block_bias);
             page->obj_cnt += 1;
+            spin_unlock(&page->lock);
             break;
         } else {
             continue;
@@ -60,18 +60,17 @@ static void *slab_alloc(page_t *page)
     }
 
     assert(data_bias + page->obj_size <= 4 KB);
-    spin_unlock(&page->lock);
     return (void *)((uintptr_t)page->data_ptr + data_bias);
 }
 
 void *global_alloc(size_t size)
 {
-    spin_lock(&global_lock);
     void *pos = NULL;
     size_t align_standard = 0x1;
     while (align_standard < size) align_standard <<= 1;
     // 如果分配页面，这里是按照页面头对齐的，数据段依旧没有对齐
     // 简单的通过申请每页面8K，让数据从中间开始
+    spin_lock(&global_lock);
     uintptr_t pos_ptr = align(heap_ptr, align_standard);
     if (DEBUG) printf("aligned pos ptr: %d\n", pos_ptr);
     if (pos_ptr - heap_ptr >= 8 KB) {
@@ -139,13 +138,13 @@ static void global_free(uintptr_t ptr) {}
 // 回收页面内空间
 static void slab_free(page_t *page, uintptr_t ptr)
 {
-    spin_lock(&page->lock);
     int data_bias = ptr - (uintptr_t)page->data_ptr;
     int block_id = data_bias / 64;
     int block_bias = data_bias % 64;
     uint64_t msb_chkr = (uint64_t)1 << 63;
 
     assert(((page->bitmap[block_id] << block_bias) & msb_chkr) != (uint64_t)0);
+    spin_lock(&page->lock);
 
     page->bitmap[block_id] ^= (msb_chkr >> block_bias);
     page->obj_cnt -= 1;
