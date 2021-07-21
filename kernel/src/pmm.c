@@ -91,6 +91,7 @@ void *global_alloc(size_t size)
 
 static page_t *page_assign()
 {
+    if (DEBUG) printf("assigning a page\n");
     page_t *page = NULL;
     spin_lock(&global_lock);
     if (free_lists != NULL) {
@@ -157,6 +158,7 @@ static void *kalloc(size_t size)
 // 简化成只回收页面
 static void global_free(page_t *page)
 {
+    if (DEBUG) printf("freeing a page\n");
     spin_lock(&global_lock);
     page->list.prev->next = page->list.next;
     page->list.next->prev = page->list.prev;
@@ -168,6 +170,7 @@ static void global_free(page_t *page)
         free_lists = &page->list;
     }
     spin_unlock(&global_lock);
+    if (DEBUG) printf("freed a page\n");
 }
 
 // 回收页面内空间
