@@ -187,9 +187,10 @@ static void slab_free(page_t *page, uintptr_t ptr)
     page->bitmap[block_id] ^= (msb_chkr >> block_bias);
     page->obj_cnt -= 1;
 
+    if (page->obj_cnt == 0) global_free(page);
+
     spin_unlock(&page->lock);
     // TODO 在锁外释放页面，是否会产生bug？
-    if (page->obj_cnt == 0) global_free(page);
 }
 
 static void kfree(void *ptr)
