@@ -109,7 +109,7 @@ static page_t *page_assign()
 // if possible, should initialize the memory allocated
 static void *kalloc(size_t size)
 {
-    if (DEBUG) printf("kalloc size: %d\n", size);
+    // if (DEBUG) printf("kalloc size: %d\n", size);
     if (size > 16 MB) {
         return NULL;
     }
