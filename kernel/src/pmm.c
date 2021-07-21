@@ -21,13 +21,17 @@ uintptr_t heap_ptr = 0;
 static void page_init(page_t *page, int obj_size, int cpu_id)
 {
     assert(page != NULL);
-    memset(page, 0, PAGE_SIZE);
 
     spin_init(&page->lock);
     page->obj_cnt = 0;
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
     page->data_ptr = (void *)((uintptr_t)page + HDR_SIZE);
+    page->list.prev = NULL;
+    page->list.next = NULL;
+    for (int i = 0; i < 64; i++) {
+        page->bitmap[i] = (uint64_t)0;
+    }
 }
 
 // fast/slow paths
@@ -160,17 +164,21 @@ static void kfree(void *ptr)
     int log_size = 0;
     while ((obj_size >> log_size) != 0) log_size++;
     log_size--;
-    if (log_size < 0 || log_size > 12) return;
+    if (log_size < 0 || log_size > 12) {
+        global_free(ptr_addr);
+        return;
+    }
 
     list_head *list = lists[cpu_id][log_size];
     while (list != NULL) {
         if (page == CONTAINING_RECORD(list, page_t, list)) {
             slab_free(page, ptr_addr);
-            break;
+            return;
         } else {
             list = list->next;
         }
     }
+    global_free(ptr_addr);
 
     /*
     int log_size = 0;
