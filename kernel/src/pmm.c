@@ -91,16 +91,17 @@ void *global_alloc(size_t size)
 
 static page_t *page_assign()
 {
+    page_t *page = NULL;
     spin_lock(&global_lock);
     if (free_lists != NULL) {
-        page_t *page = CONTAINING_RECORD(free_lists, page_t, list);
+        page = CONTAINING_RECORD(free_lists, page_t, list);
         free_lists = free_lists->next;
         free_lists->prev = NULL;
-        return page;
     }
     spin_unlock(&global_lock);
-    page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
-    return new_page;
+    if (page == NULL) page = (page_t *)global_alloc(PAGE_SIZE);
+    assert(page != NULL);
+    return page;
 }
 
 // aligned to 2^i, where 2^i >= size
