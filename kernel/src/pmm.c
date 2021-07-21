@@ -153,6 +153,10 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
 static void kfree(void *ptr)
 {
+    uintptr_t ptr_addr = (uintptr_t)ptr;
+    page_t *page = (page_t *)((ptr_addr / PAGE_SIZE) * PAGE_SIZE);
+    slab_free(page, ptr_addr);
+    /*
     int log_size = 0;
     uintptr_t temp = (uintptr_t)ptr;
     while (((temp >> log_size) & (uintptr_t)1) == (uintptr_t)0) log_size++;
@@ -171,6 +175,7 @@ static void kfree(void *ptr)
     } else {
         global_free(temp);
     }
+    */
 }
 
 #ifndef TEST
