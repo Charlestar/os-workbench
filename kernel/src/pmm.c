@@ -155,7 +155,23 @@ static void kfree(void *ptr)
 {
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)((ptr_addr / PAGE_SIZE) * PAGE_SIZE);
-    slab_free(page, ptr_addr);
+    int cpu_id = cpu_current();
+    int obj_size = page->obj_size;
+    int log_size = 0;
+    while ((obj_size >> log_size) != 0) log_size++;
+    log_size--;
+    if (log_size < 0 || log_size > 12) return;
+
+    list_head *list = lists[cpu_id][log_size];
+    while (list != NULL) {
+        if (page == CONTAINING_RECORD(list, page_t, list)) {
+            slab_free(page, ptr_addr);
+            break;
+        } else {
+            list = list->next;
+        }
+    }
+
     /*
     int log_size = 0;
     uintptr_t temp = (uintptr_t)ptr;
