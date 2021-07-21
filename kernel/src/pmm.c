@@ -35,6 +35,19 @@ static void page_init(page_t *page, int obj_size, int cpu_id)
     }
 }
 
+static void add_free(page_t *page)
+{
+    assert(page != NULL);
+    assert(global_lock.locked == 1);
+    if (free_lists == NULL) {
+        free_lists = &page->list;
+    } else {
+        page->list.next = free_lists;
+        free_lists->prev = &page->list;
+        free_lists = &page->list;
+    }
+}
+
 // fast/slow paths
 // 在页面中寻找空的位置
 static void *slab_alloc(page_t *page)
@@ -66,7 +79,7 @@ static void *slab_alloc(page_t *page)
     return (void *)((uintptr_t)page->data_ptr + data_bias);
 }
 
-void *global_alloc(size_t size)
+static void *global_alloc(size_t size)
 {
     void *pos = NULL;
     size_t align_standard = 0x1;
@@ -76,8 +89,11 @@ void *global_alloc(size_t size)
     spin_lock(&global_lock);
     uintptr_t pos_ptr = align(heap_ptr, align_standard);
     if (DEBUG) printf("aligned pos ptr: %x\n", pos_ptr);
-    if (pos_ptr - heap_ptr >= 8 KB) {
-        // TODO: 我认为应该把这部分空间组织成页面利用起来
+    heap_ptr = align(heap_ptr, PAGE_SIZE);
+    while (pos_ptr - heap_ptr >= PAGE_SIZE) {
+        page_t *page = (page_t *)heap_ptr;
+        add_free(page);
+        heap_ptr += PAGE_SIZE;
     }
     if (pos_ptr + size < (uintptr_t)heap.end) {
         pos = (void *)pos_ptr;
