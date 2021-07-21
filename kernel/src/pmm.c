@@ -213,13 +213,13 @@ static void kfree(void *ptr)
     while (list != NULL) {
         if (page == CONTAINING_RECORD(list, page_t, list)) {
             slab_free(page, ptr_addr);
+            if (DEBUG) printf(" done\n");
             return;
         } else {
             list = list->next;
         }
     }
     // global_free(ptr_addr);
-    printf(" done\n");
 }
 
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
