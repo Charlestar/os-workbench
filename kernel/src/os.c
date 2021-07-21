@@ -16,14 +16,17 @@ static void os_run()
     for (int i = 0; i < alloc_time; i++) {
         alloc_addr[i] = (uintptr_t)pmm->alloc(size);
     }
+    printf("first alloc success\n");
     for (int i = 0; i < alloc_time; i++) {
         pmm->free((void*)alloc_addr[i]);
     }
+    printf("free success\n");
     for (int i = 0; i < alloc_time; i++) {
         if (alloc_addr[i] != (uintptr_t)pmm->alloc(size)) {
             printf("error alloc at: %p\n", alloc_addr[i]);
         }
     }
+    printf("second alloc success\n");
 
     while (1)
         ;
