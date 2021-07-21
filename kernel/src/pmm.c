@@ -115,10 +115,10 @@ static void *kalloc(size_t size)
     }
     void *pos = NULL;
     if (size > 4 KB) {
-        if (DEBUG) printf("large allocation\n");
+        // if (DEBUG) printf("large allocation\n");
         pos = global_alloc(size);
     } else {
-        if (DEBUG) printf("slab allocation\n");
+        // if (DEBUG) printf("slab allocation\n");
         int log_size = 1;
         while ((1 << log_size) < size) log_size += 1;
         assert(log_size <= 12);
