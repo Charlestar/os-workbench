@@ -10,11 +10,15 @@ static void os_run()
     // }
     // while (1)
     //     ;
-    void* addr = pmm->alloc(3 KB);
-    if (addr == NULL)
-        printf("alloc failed\n");
-    else
-        printf("alloc address: %p", addr);
+    void* addr = NULL;
+    for (int i = 0; i < 10; i++) {
+        addr = pmm->alloc(8);
+        printf("alloc address: %p\n", addr);
+    }
+    pmm->free(addr);
+    printf("free address: %p\n", addr);
+    addr = pmm->alloc(8);
+    printf("realloc address: %p\n", addr);
 
     while (1)
         ;

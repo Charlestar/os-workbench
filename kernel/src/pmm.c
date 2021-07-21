@@ -27,7 +27,7 @@ static void page_init(page_t *page, int obj_size, int cpu_id)
     page->obj_cnt = 0;
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
-    page->data_ptr = (void *)((uintptr_t)page + 4 KB);
+    page->data_ptr = (void *)((uintptr_t)page + HDR_SIZE);
 }
 
 // fast/slow paths
