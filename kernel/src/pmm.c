@@ -1,5 +1,12 @@
 #include <common.h>
 
+uintptr_t page_header_start = 0, page_data_start = 0;
+// TODO freelist 最好实现成两个维度，这样就能在free大内存后重新分配
+list_head *free_lists_head = NULL;
+list_head *free_lists_end = NULL;
+list_head *lists[MAX_CPU][SIZE_KIND];
+int now_page_id = 0;
+
 /*---------------- lock part ---------------*/
 spinlock_t global_lock;
 
@@ -15,36 +22,50 @@ static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
 
 /*---------------- main part ---------------*/
 
-list_head *lists[MAX_CPU][SIZE_KIND];
-list_head *free_lists = NULL;
-uintptr_t heap_ptr = 0;
-
-static void page_init(page_t *page, int obj_size, int cpu_id)
+static void page_init(page_t *page)
 {
-    assert(page != NULL);
-
     spin_init(&page->lock);
     page->obj_cnt = 0;
-    page->obj_size = obj_size;
-    page->cpu_id = cpu_id;
-    page->data_ptr = (void *)((uintptr_t)page + HDR_SIZE);
-    page->list.prev = NULL;
-    page->list.next = NULL;
+    page->obj_size = 0;
+    page->cpu_id = 0;
+    page->thd_list.prev = page->thd_list.next = NULL;
+    page->obj_list.prev = page->obj_list.next = page->obj_list.layer = NULL;
+    page->obj_list.page_num = 0;
     for (int i = 0; i < 64; i++) {
         page->bitmap[i] = (uint64_t)0;
     }
 }
 
-static void add_free(page_t *page)
+static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
+{
+    page_t *page = (page_t *)page_header_addr;
+    page->data_ptr = page_data_addr;
+    page_init(page);
+    return page;
+}
+
+static void page_assign(page_t *page, int obj_size, int cpu_id)
 {
     assert(page != NULL);
+
+    page->obj_size = obj_size;
+    page->cpu_id = cpu_id;
+}
+
+static void free_pages(page_t *page)
+{
+    // 必须在持有锁的时候进行操作
     assert(global_lock.locked == 1);
-    if (free_lists == NULL) {
-        free_lists = &page->list;
+    if (free_lists_end == NULL) {
+        assert(free_lists_head == NULL);
+        free_lists_head = free_lists_end = &page->obj_list;
     } else {
-        page->list.next = free_lists;
-        free_lists->prev = &page->list;
-        free_lists = &page->list;
+        free_lists_end->next = &page->obj_list;
+        page->obj_list.prev = free_lists_end;
+        free_lists_end = &page->obj_list;
+    }
+    while (free_lists_end->next != NULL) {
+        free_lists_end = free_lists_end->next;
     }
 }
 
@@ -53,71 +74,81 @@ static void add_free(page_t *page)
 static void *slab_alloc(page_t *page)
 {
     assert(page != NULL);
-
-    int obj_maxnum = 4 KB / page->obj_size;
-    if (page->obj_cnt == obj_maxnum) return NULL;
-    uint64_t msb_chkr = (uint64_t)1 << 63;
-
-    int data_bias = 0;
-    for (; data_bias < 4 KB; data_bias += page->obj_size) {
-        int block_id = data_bias / 64;
-        int block_bias = data_bias % 64;
-        int flag = false;
-        spin_lock(&page->lock);
-        if (((page->bitmap[block_id] << block_bias) & msb_chkr) == (uint64_t)0) {
-            page->bitmap[block_id] |= (msb_chkr >> block_bias);
-            page->obj_cnt += 1;
-            flag = true;
-        }
-        spin_unlock(&page->lock);
-        if (flag) {
-            break;
-        }
-    }
-
-    assert(data_bias + page->obj_size <= 4 KB);
-    return (void *)((uintptr_t)page->data_ptr + data_bias);
-}
-
-static void *global_alloc(size_t size)
-{
     void *pos = NULL;
-    size_t align_standard = 0x1;
-    while (align_standard < size) align_standard <<= 1;
-    // 如果分配页面，这里是按照页面头对齐的，数据段依旧没有对齐
-    // 简单的通过申请每页面8K，让数据从中间开始
-    spin_lock(&global_lock);
-    uintptr_t pos_ptr = align(heap_ptr, align_standard);
-    if (DEBUG) printf("aligned pos ptr: %x\n", pos_ptr);
-    heap_ptr = align(heap_ptr, PAGE_SIZE);
-    while (pos_ptr - heap_ptr >= PAGE_SIZE) {
-        page_t *page = (page_t *)heap_ptr;
-        add_free(page);
-        heap_ptr += PAGE_SIZE;
+
+    spin_lock(&page->lock);
+    int obj_maxnum = PAGE_SIZE / page->obj_size;
+    if (page->obj_cnt == obj_maxnum)
+        pos = NULL;
+    else {
+        uint64_t msb_chkr = (uint64_t)1 << 63;
+
+        int data_bias = 0;
+        for (; data_bias < PAGE_SIZE; data_bias += page->obj_size) {
+            int block_id = data_bias / 64;
+            int block_bias = data_bias % 64;
+            if (((page->bitmap[block_id] << block_bias) & msb_chkr) == (uint64_t)0) {
+                page->bitmap[block_id] |= (msb_chkr >> block_bias);
+                page->obj_cnt += 1;
+                break;
+            }
+        }
+        assert(data_bias + page->obj_size <= 4 KB);
+        pos = (void *)(page->data_ptr + data_bias);
     }
-    if (pos_ptr + size < (uintptr_t)heap.end) {
-        pos = (void *)pos_ptr;
-        heap_ptr = pos_ptr + size;
-    } else {
-        if (DEBUG) printf("There is no enough space left\n");
-    }
-    spin_unlock(&global_lock);
+    spin_unlock(&page->lock);
+
     return pos;
 }
 
-static page_t *page_assign()
+// 直接按页面数进行分配
+page_t *global_alloc(size_t size)
 {
-    if (DEBUG) printf("assigning a page\n");
     page_t *page = NULL;
+    int page_num = (size + PAGE_SIZE - 1) / PAGE_SIZE;
+
     spin_lock(&global_lock);
-    if (free_lists != NULL) {
-        page = CONTAINING_RECORD(free_lists, page_t, list);
-        free_lists = free_lists->next;
-        free_lists->prev = NULL;
+
+    list_head *now_list = free_lists_head;
+    if (now_list == NULL) {
+        spin_unlock(&global_lock);
+        return NULL;
     }
+    size_t align_standard = 0x1;
+    while (align_standard < size) align_standard <<= 1;
+    page_t *now_page = CONTAINING_RECORD(now_list, page_t, obj_list);
+
+    uintptr_t pos_ptr = align(now_page->data_ptr, align_standard);
+    int jumped_page_num = (pos_ptr - now_page->data_ptr) / PAGE_SIZE;
+
+    if (now_list->page_num < page_num + jumped_page_num) {
+        spin_unlock(&global_lock);
+        return NULL;
+    }
+
+    page_t *start_page = (page_t *)((uintptr_t)now_page + jumped_page_num * HDR_SIZE);
+
+    page = start_page;
+    for (int i = 0; i < page_num + jumped_page_num; i++) {
+        free_lists_head = free_lists_head->next;
+    }
+    list_head *start_page_list = &start_page->obj_list;
+    start_page_list->prev = NULL;
+    for (int i = page_num; i > 0; i--) {
+        start_page_list->page_num = i;
+        start_page_list = start_page_list->next;
+    }
+    start_page_list->next->prev = NULL;
+    start_page_list->next = NULL;
+
+    for (int i = jumped_page_num; i > 0; i--) {
+        now_list->page_num = i;
+        now_list = now_list->next;
+    }
+    now_list->next = NULL;
+    free_pages(now_page);
+
     spin_unlock(&global_lock);
-    if (page == NULL) page = (page_t *)global_alloc(PAGE_SIZE);
-    assert(page != NULL);
     return page;
 }
 
@@ -125,48 +156,44 @@ static page_t *page_assign()
 // if possible, should initialize the memory allocated
 static void *kalloc(size_t size)
 {
-    // if (DEBUG) printf("kalloc size: %d\n", size);
+    if (DEBUG) printf("kalloc size: %d\n", size);
     if (size > 16 MB) {
         return NULL;
     }
+
     void *pos = NULL;
+    int cpu_id = cpu_current();
     if (size > 4 KB) {
-        // if (DEBUG) printf("large allocation\n");
-        pos = global_alloc(size);
+        if (DEBUG) printf("large allocation\n");
+        page_t *page_group = global_alloc(size);
+        page_assign(page_group, size, cpu_id);
+        pos = (void *)page_group->data_ptr;
     } else {
-        // if (DEBUG) printf("slab allocation\n");
+        if (DEBUG) printf("slab allocation\n");
         int log_size = 1;
         while ((1 << log_size) < size) log_size += 1;
         assert(log_size <= 12);
         int obj_size = (1 << log_size);
-        int cpu_id = cpu_current();
-        list_head *list = lists[cpu_id][log_size];
 
-        if (list == NULL) {
-            // page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
-            page_t *new_page = page_assign();
-            page_init(new_page, obj_size, cpu_id);
-            lists[cpu_id][log_size] = &new_page->list;
-            pos = slab_alloc(new_page);
-        } else {
-            page_t *page = CONTAINING_RECORD(list, page_t, list);  // 前一个list是局部变量，后一个是结构体中的域名
+        list_head *list = lists[cpu_id][log_size];
+        while (pos == NULL && list != NULL) {
+            page_t *page = CONTAINING_RECORD(list, page_t, thd_list);
             pos = slab_alloc(page);
-            while (pos == NULL && list->next != NULL) {
-                list = list->next;
-                page_t *page = CONTAINING_RECORD(list, page_t, list);
-                pos = slab_alloc(page);
+            list = list->next;
+        }
+        if (pos == NULL) {
+            page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+            page_init(new_page);
+            page_assign(new_page, obj_size, cpu_id);
+            if (lists[cpu_id][log_size] == NULL) {
+                lists[cpu_id][log_size] = &new_page->thd_list;
+            } else {
+                list->next = &new_page->thd_list;
+                new_page->thd_list.prev = list;
             }
-            if (pos == NULL) {
-                // page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
-                page_t *new_page = page_assign();
-                page_init(new_page, obj_size, cpu_id);
-                list->next = &new_page->list;
-                new_page->list.prev = list;
-                pos = slab_alloc(new_page);
-            }
+            pos = slab_alloc(new_page);
         }
     }
-    if (DEBUG) printf("alloc address: %x\n", (uintptr_t)pos);
     return pos;
 }
 
@@ -175,27 +202,21 @@ static void *kalloc(size_t size)
 // 简化成只回收页面
 static void global_free(page_t *page)
 {
-    if (DEBUG) printf("freeing a page\n");
+    if (DEBUG) printf("freeing pages\n");
     spin_lock(&global_lock);
     int log_size = 0;
     while ((page->obj_size >> log_size) != 0) log_size++;
     log_size--;
-    if (page->list.prev != NULL) {
-        page->list.prev->next = page->list.next;
+    if (page->thd_list.prev != NULL) {
+        page->thd_list.prev->next = page->thd_list.next;
     } else {
-        lists[page->cpu_id][log_size] = page->list.next;
+        lists[page->cpu_id][log_size] = page->thd_list.next;
     }
-    if (page->list.next != NULL) {
-        page->list.next->prev = page->list.prev;
+    if (page->thd_list.next != NULL) {
+        page->thd_list.next->prev = page->thd_list.prev;
     }
 
-    if (free_lists == NULL) {
-        free_lists = &page->list;
-    } else {
-        page->list.next = free_lists;
-        free_lists->prev = &page->list;
-        free_lists = &page->list;
-    }
+    free_pages(page);
     spin_unlock(&global_lock);
     if (DEBUG) printf("freed a page\n");
 }
@@ -217,51 +238,58 @@ static void slab_free(page_t *page, uintptr_t ptr)
     if (page->obj_cnt == 0) global_free(page);
 
     spin_unlock(&page->lock);
-    // TODO 在锁外释放页面，是否会产生bug？
 }
 
 static void kfree(void *ptr)
 {
     if (DEBUG) printf("freeing address: %p", (uintptr_t)ptr);
     uintptr_t ptr_addr = (uintptr_t)ptr;
-    page_t *page = (page_t *)(((ptr_addr - HDR_SIZE) / PAGE_SIZE) * PAGE_SIZE);
-    int cpu_id = cpu_current();
-    int obj_size = page->obj_size;
-    int log_size = 0;
-    while ((obj_size >> log_size) != 0) log_size++;
-    log_size--;
-    if (log_size < 0 || log_size > 12) {
-        // global_free(ptr_addr);
-        return;
+    page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
+    if (page->obj_list.next != NULL) {
+        assert(page->obj_list.page_num > 1);
+        global_free(page);
+    } else {
+        slab_free(page, ptr_addr);
     }
-
-    list_head *list = lists[cpu_id][log_size];
-    while (list != NULL) {
-        if (page == CONTAINING_RECORD(list, page_t, list)) {
-            slab_free(page, ptr_addr);
-            if (DEBUG) printf(" done\n");
-            return;
-        } else {
-            list = list->next;
-        }
-    }
-    // global_free(ptr_addr);
 }
 
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
 static void pmm_init()
 {
-    if (DEBUG) {
-        uintptr_t pmsize = ((uintptr_t)heap.end - (uintptr_t)heap.start);
-        printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
-    }
+    uintptr_t pmsize = ((uintptr_t)heap.end - (uintptr_t)heap.start);
+    if (DEBUG) printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
+
     spin_init(&global_lock);
-    heap_ptr = (uintptr_t)heap.start;
     for (int i = 0; i < MAX_CPU; i++) {
         for (int j = 0; j < SIZE_KIND; j++) {
             lists[i][j] = NULL;
         }
     }
+
+    // 将所有堆区初始化为页面
+    int page_num = (pmsize / (PAGE_SIZE + HDR_SIZE)) - 1;
+    page_header_start = align((uintptr_t)heap.start, HDR_SIZE);
+    page_data_start = align(page_header_start + HDR_SIZE * page_num, PAGE_SIZE);
+
+    uintptr_t page_header_addr = page_header_start;
+    uintptr_t page_data_addr = page_data_start;
+    page_t *pre_page = divide_heap(page_header_addr, page_data_addr);
+    pre_page->obj_list.page_num = page_num;
+
+    for (int i = page_num - 1; i > 0; i--) {
+        page_header_addr += HDR_SIZE;
+        page_data_addr += PAGE_SIZE;
+        page_t *page = divide_heap(page_header_addr, page_data_addr);
+        page->obj_list.page_num = i;
+        pre_page->obj_list.next = &page->obj_list;
+        page->obj_list.prev = &pre_page->obj_list;
+
+        pre_page = page;
+    }
+    free_lists_head = &(((page_t *)page_header_start)->obj_list);
+    free_lists_end = &pre_page->obj_list;
+
+    if (DEBUG) printf("pmm initialization complete\n");
 }
 
 MODULE_DEF(pmm) = {
