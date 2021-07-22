@@ -253,7 +253,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
     uint64_t msb_chkr = (uint64_t)1 << 63;
 
     // TODO exist some bugs
-    // assert(((page->bitmap[block_id] << block_bias) & msb_chkr) != (uint64_t)0);
+    assert(((page->bitmap[block_id] << block_bias) & msb_chkr) != (uint64_t)0);
     spin_lock(&page->lock);
 
     page->bitmap[block_id] ^= (msb_chkr >> block_bias);
