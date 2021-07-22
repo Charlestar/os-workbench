@@ -94,7 +94,7 @@ static void *slab_alloc(page_t *page)
                 break;
             }
         }
-        assert(data_bias + page->obj_size <= 4 KB);
+        assert(data_bias + page->obj_size <= PAGE_SIZE);
         pos = (void *)(page->data_ptr + data_bias);
     }
     spin_unlock(&page->lock);
