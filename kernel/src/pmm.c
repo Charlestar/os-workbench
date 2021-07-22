@@ -132,26 +132,29 @@ page_t *global_alloc(size_t size)
     page_t *start_page = (page_t *)((uintptr_t)now_page + jumped_page_num * HDR_SIZE);
 
     page = start_page;
+
     for (int i = 0; i < page_num + jumped_page_num; i++) {
         free_lists_head = free_lists_head->next;
     }
+
     list_head *start_page_list = &start_page->obj_list;
-    for (int i = jumped_page_num; i > 0; i--) {
-        now_list->page_num = i;
-        now_list = now_list->next;
+    if (jumped_page_num != 0) {
+        for (int i = jumped_page_num; i > 0; i--) {
+            now_list->page_num = i;
+            now_list = now_list->next;
+        }
+        if (start_page_list->prev != NULL) start_page_list->prev->next = NULL;
+        start_page_list->prev = NULL;
+        free_pages(now_page);
     }
     assert(now_list == start_page_list);
 
-    start_page_list->prev->next = NULL;
-    start_page_list->prev = NULL;
     for (int i = page_num; i > 0; i--) {
         start_page_list->page_num = i;
         start_page_list = start_page_list->next;
     }
     start_page_list->prev->next = NULL;
     start_page_list->prev = NULL;
-
-    free_pages(now_page);
 
     spin_unlock(&global_lock);
     return page;
@@ -249,7 +252,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
 static void kfree(void *ptr)
 {
-    if (DEBUG) printf("freeing address: %p", (uintptr_t)ptr);
+    if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
     if (page->obj_list.next != NULL) {
