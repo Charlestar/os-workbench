@@ -64,6 +64,7 @@ static void free_pages(page_t *page)
         page->obj_list.prev = free_lists_end;
         free_lists_end = &page->obj_list;
     }
+    // 在 free 前要确保是断开的一段链
     while (free_lists_end->next != NULL) {
         free_lists_end = free_lists_end->next;
     }
@@ -101,7 +102,7 @@ static void *slab_alloc(page_t *page)
     return pos;
 }
 
-// 直接按页面数进行分配
+// 直接按页面数进行分配，返回一个页面块
 page_t *global_alloc(size_t size)
 {
     page_t *page = NULL;
@@ -111,6 +112,7 @@ page_t *global_alloc(size_t size)
 
     list_head *now_list = free_lists_head;
     if (now_list == NULL) {
+        if (DEBUG) printf("No empty page left\n");
         spin_unlock(&global_lock);
         return NULL;
     }
@@ -122,6 +124,7 @@ page_t *global_alloc(size_t size)
     int jumped_page_num = (pos_ptr - now_page->data_ptr) / PAGE_SIZE;
 
     if (now_list->page_num < page_num + jumped_page_num) {
+        if (DEBUG) printf("No enough pages.\n");
         spin_unlock(&global_lock);
         return NULL;
     }
@@ -133,19 +136,21 @@ page_t *global_alloc(size_t size)
         free_lists_head = free_lists_head->next;
     }
     list_head *start_page_list = &start_page->obj_list;
+    for (int i = jumped_page_num; i > 0; i--) {
+        now_list->page_num = i;
+        now_list = now_list->next;
+    }
+    assert(now_list == start_page_list);
+
+    start_page_list->prev->next = NULL;
     start_page_list->prev = NULL;
     for (int i = page_num; i > 0; i--) {
         start_page_list->page_num = i;
         start_page_list = start_page_list->next;
     }
-    start_page_list->next->prev = NULL;
-    start_page_list->next = NULL;
+    start_page_list->prev->next = NULL;
+    start_page_list->prev = NULL;
 
-    for (int i = jumped_page_num; i > 0; i--) {
-        now_list->page_num = i;
-        now_list = now_list->next;
-    }
-    now_list->next = NULL;
     free_pages(now_page);
 
     spin_unlock(&global_lock);
@@ -167,10 +172,11 @@ static void *kalloc(size_t size)
         if (DEBUG) printf("large allocation\n");
         page_t *page_group = global_alloc(size);
         page_assign(page_group, size, cpu_id);
+        // TODO 添加到lists[cpu_id][13]的链表中（但好像没必要，因为不会在其上继续分配）
         pos = (void *)page_group->data_ptr;
     } else {
         if (DEBUG) printf("slab allocation\n");
-        int log_size = 1;
+        int log_size = 0;
         while ((1 << log_size) < size) log_size += 1;
         assert(log_size <= 12);
         int obj_size = (1 << log_size);
@@ -188,8 +194,9 @@ static void *kalloc(size_t size)
             if (lists[cpu_id][log_size] == NULL) {
                 lists[cpu_id][log_size] = &new_page->thd_list;
             } else {
-                list->next = &new_page->thd_list;
-                new_page->thd_list.prev = list;
+                new_page->thd_list.next = lists[cpu_id][log_size];
+                lists[cpu_id][log_size]->prev = &new_page->thd_list;
+                lists[cpu_id][log_size] = &new_page->thd_list;
             }
             pos = slab_alloc(new_page);
         }
