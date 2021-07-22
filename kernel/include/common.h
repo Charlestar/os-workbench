@@ -3,7 +3,7 @@
 #include <klib.h>
 #include <stdbool.h>
 
-#define DEBUG 0
+#define DEBUG 1
 
 #define KB *(1 << 10)
 #define MB *(1 << 20)
@@ -32,8 +32,8 @@ typedef struct spinlock {
 typedef struct listhead {
     struct listhead *prev;
     struct listhead *next;
-    struct listhead *layer;  // 用于 obj 链，创建 free 的二维链表
-    int page_num;            // 用于 obj 链，记录后面跟着多少页面
+    // struct listhead *layer;  // 用于 obj 链，创建 free 的二维链表
+    int page_num;  // 用于 obj 链，记录后面跟着多少页面
 } list_head;
 
 // obj_size表示对象大小为1,2,4,8,16...1024,2048,4096字节

@@ -29,7 +29,7 @@ static void page_init(page_t *page)
     page->obj_size = 0;
     page->cpu_id = 0;
     page->thd_list.prev = page->thd_list.next = NULL;
-    page->obj_list.prev = page->obj_list.next = page->obj_list.layer = NULL;
+    page->obj_list.prev = page->obj_list.next = NULL;
     page->obj_list.page_num = 0;
     for (int i = 0; i < 64; i++) {
         page->bitmap[i] = (uint64_t)0;
