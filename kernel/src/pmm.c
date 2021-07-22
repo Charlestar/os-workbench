@@ -143,7 +143,7 @@ page_t *global_alloc(size_t size)
             now_list->page_num = i;
             now_list = now_list->next;
         }
-        if (start_page_list->prev != NULL) start_page_list->prev->next = NULL;
+        start_page_list->prev->next = NULL;
         start_page_list->prev = NULL;
         free_pages(now_page);
     }
@@ -174,9 +174,13 @@ static void *kalloc(size_t size)
     if (size > 4 KB) {
         if (DEBUG) printf("large allocation\n");
         page_t *page_group = global_alloc(size);
-        page_assign(page_group, size, cpu_id);
-        // TODO 添加到lists[cpu_id][13]的链表中（但好像没必要，因为不会在其上继续分配）
-        pos = (void *)page_group->data_ptr;
+        if (page_group == NULL) {
+            pos = NULL;
+        } else {
+            page_assign(page_group, size, cpu_id);
+            // TODO 添加到lists[cpu_id][13]的链表中（但好像没必要，因为不会在其上继续分配）
+            pos = (void *)page_group->data_ptr;
+        }
     } else {
         if (DEBUG) printf("slab allocation\n");
         int log_size = 0;
@@ -192,16 +196,20 @@ static void *kalloc(size_t size)
         }
         if (pos == NULL) {
             page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
-            page_init(new_page);
-            page_assign(new_page, obj_size, cpu_id);
-            if (lists[cpu_id][log_size] == NULL) {
-                lists[cpu_id][log_size] = &new_page->thd_list;
+            if (new_page == NULL) {
+                pos = NULL;
             } else {
-                new_page->thd_list.next = lists[cpu_id][log_size];
-                lists[cpu_id][log_size]->prev = &new_page->thd_list;
-                lists[cpu_id][log_size] = &new_page->thd_list;
+                page_init(new_page);
+                page_assign(new_page, obj_size, cpu_id);
+                if (lists[cpu_id][log_size] == NULL) {
+                    lists[cpu_id][log_size] = &new_page->thd_list;
+                } else {
+                    new_page->thd_list.next = lists[cpu_id][log_size];
+                    lists[cpu_id][log_size]->prev = &new_page->thd_list;
+                    lists[cpu_id][log_size] = &new_page->thd_list;
+                }
+                pos = slab_alloc(new_page);
             }
-            pos = slab_alloc(new_page);
         }
     }
     return pos;
