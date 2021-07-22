@@ -11,7 +11,7 @@
 
 #define MAX_CPU 8
 // 0~12为页面内的slab分配，13为large memory分配
-#define SIZE_KIND 14
+#define SIZE_KIND 13
 
 #define PAGE_SIZE (4 KB)
 #define HDR_SIZE (1 KB)
