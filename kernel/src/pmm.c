@@ -188,11 +188,11 @@ static void *kalloc(size_t size)
         assert(log_size <= 12);
         int obj_size = (1 << log_size);
 
-        list_head *list = lists[cpu_id][log_size];
-        while (pos == NULL && list != NULL) {
-            page_t *page = CONTAINING_RECORD(list, page_t, thd_list);
+        list_head *thd_list = lists[cpu_id][log_size];
+        while (pos == NULL && thd_list != NULL) {
+            page_t *page = CONTAINING_RECORD(thd_list, page_t, thd_list);
             pos = slab_alloc(page);
-            list = list->next;
+            thd_list = thd_list->next;
         }
         if (pos == NULL) {
             page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
@@ -264,7 +264,7 @@ static void kfree(void *ptr)
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
     if (page->obj_list.next != NULL) {
-        assert(page->obj_list.page_num > 1);
+        // assert(page->obj_list.page_num > 1);
         global_free(page);
     } else {
         slab_free(page, ptr_addr);
