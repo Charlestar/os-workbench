@@ -12,6 +12,7 @@ static void os_run()
     //     ;
     int alloc_time = 100000000;
     uintptr_t alloc_addr[alloc_time];
+    printf("make list success\n");
     int size = 128;
     for (int i = 0; i < alloc_time; i++) {
         alloc_addr[i] = (uintptr_t)pmm->alloc(size);
