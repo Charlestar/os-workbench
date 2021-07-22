@@ -272,7 +272,7 @@ static void kfree(void *ptr)
     if (page->obj_list.next != NULL) {
         // TODO There are something wrong
         // assert(page->obj_list.page_num > 1);
-        // if (page->obj_list.page_num <= 1) return;
+        if (page->obj_list.page_num <= 1) return;
         global_free(page);
     } else {
         slab_free(page, ptr_addr);
