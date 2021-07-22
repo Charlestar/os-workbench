@@ -271,7 +271,7 @@ static void kfree(void *ptr)
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
     if (page->obj_list.next != NULL) {
         // TODO There are something wrong
-        assert(page->obj_list.page_num > 1);
+        // assert(page->obj_list.page_num > 1);
         // if (page->obj_list.page_num <= 1) return;
         global_free(page);
     } else {
