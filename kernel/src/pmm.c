@@ -23,20 +23,16 @@ static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
 
 static void test_lock()
 {
-    // while (atomic_xchg(&global_lock.locked, 1))
-    //     ;
+    while (atomic_xchg(&global_lock.locked, 1))
+        ;
 }
 
-static void test_unlock()
-{
-    // atomic_xchg(&global_lock.locked, 0);
-}
+static void test_unlock() { atomic_xchg(&global_lock.locked, 0); }
 /*---------------- main part ---------------*/
 
 static void page_init(page_t *page)
 {
     spin_init(&page->lock);
-    spin_lock(&page->lock);
     page->obj_cnt = 0;
     page->obj_size = 0;
     page->cpu_id = 0;
@@ -46,7 +42,6 @@ static void page_init(page_t *page)
     for (int i = 0; i < 64; i++) {
         page->bitmap[i] = (uint64_t)0;
     }
-    spin_unlock(&page->lock);
 }
 
 static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
@@ -60,12 +55,9 @@ static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
 static void page_assign(page_t *page, int obj_size, int cpu_id)
 {
     assert(page != NULL);
-    spin_lock(&page->lock);
 
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
-
-    spin_unlock(&page->lock);
 }
 
 static void free_pages(page_t *page)
@@ -95,7 +87,6 @@ static void *slab_alloc(page_t *page)
     assert(page != NULL);
     void *pos = NULL;
 
-    spin_lock(&page->lock);
     int obj_maxnum = PAGE_SIZE / page->obj_size;
     if (page->obj_cnt == obj_maxnum)
         pos = NULL;
@@ -115,7 +106,6 @@ static void *slab_alloc(page_t *page)
         assert(data_bias + page->obj_size <= PAGE_SIZE);
         pos = (void *)(page->data_ptr + data_bias);
     }
-    spin_unlock(&page->lock);
 
     return pos;
 }
@@ -123,27 +113,23 @@ static void *slab_alloc(page_t *page)
 // 直接按页面数进行分配，返回一个页面块
 page_t *global_alloc(size_t size)
 {
-    spin_lock(&global_lock);
     page_t *page = NULL;
     int needed_page_num = (size + PAGE_SIZE - 1) / PAGE_SIZE;
 
     list_head *now_list = free_lists_head;
     if (now_list == NULL) {
         if (DEBUG) printf("No empty page left.\n");
-        spin_unlock(&global_lock);
         return NULL;
     }
     size_t align_standard = 0x1;
     while (align_standard < size) align_standard <<= 1;
     page_t *now_page = CONTAINING_RECORD(now_list, page_t, obj_list);
 
-    spin_lock(&now_page->lock);
     uintptr_t pos_ptr = align(now_page->data_ptr, align_standard);
     int jumped_page_num = (pos_ptr - now_page->data_ptr) / PAGE_SIZE;
 
     if (now_list->page_num < needed_page_num + jumped_page_num) {
         if (DEBUG) printf("No enough pages.\n");
-        spin_unlock(&global_lock);
         return NULL;
     }
 
@@ -170,7 +156,6 @@ page_t *global_alloc(size_t size)
         free_pages(now_page);
     }
     assert(now_list == start_page_list);
-    spin_unlock(&now_page->lock);
 
     for (int i = needed_page_num; i > 0; i--) {
         start_page_list->page_num = i;
@@ -181,7 +166,6 @@ page_t *global_alloc(size_t size)
         start_page_list->prev = NULL;
     }
 
-    spin_unlock(&global_lock);
     return page;
 }
 
@@ -247,7 +231,6 @@ static void *kalloc(size_t size)
 static void global_free(page_t *page)
 {
     if (DEBUG) printf("freeing pages ...");
-    spin_lock(&global_lock);
     int log_size = 0;
     while ((page->obj_size >> log_size) != 0) log_size++;
     log_size--;
@@ -265,14 +248,12 @@ static void global_free(page_t *page)
     }
 
     free_pages(page);
-    spin_unlock(&global_lock);
     if (DEBUG) printf(" success\n");
 }
 
 // 回收页面内空间
 static void slab_free(page_t *page, uintptr_t ptr)
 {
-    spin_lock(&page->lock);
     int data_bias = ptr - (uintptr_t)page->data_ptr;
     int block_id = data_bias / 64;
     int block_bias = data_bias % 64;
@@ -284,8 +265,6 @@ static void slab_free(page_t *page, uintptr_t ptr)
     page->obj_cnt -= 1;
 
     if (page->obj_cnt == 0) global_free(page);
-
-    spin_unlock(&page->lock);
 }
 
 static void kfree(void *ptr)
