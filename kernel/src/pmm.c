@@ -15,26 +15,26 @@ static void spin_init(spinlock_t *lk) { lk->locked = 0; }
 
 static void spin_lock(spinlock_t *lk)
 {
-    // while (atomic_xchg(&lk->locked, 1))
-    //     ;
+    while (atomic_xchg(&lk->locked, 1))
+        ;
 }
 
 static void spin_unlock(spinlock_t *lk)
 {
-    // atomic_xchg(&lk->locked, 0);
-    // ;
+    atomic_xchg(&lk->locked, 0);
+    ;
 }
 
 static void test_lock()
 {
-    while (atomic_xchg(&global_lock.locked, 1))
-        ;
+    // while (atomic_xchg(&global_lock.locked, 1))
+    //     ;
 }
 
 static void test_unlock()
 {
-    atomic_xchg(&global_lock.locked, 0);
-    ;
+    // atomic_xchg(&global_lock.locked, 0);
+    // ;
 }
 /*---------------- main part ---------------*/
 
@@ -323,14 +323,6 @@ static void kfree(void *ptr)
             spin_unlock(&global_lock);
         }
     }
-    // if (page->obj_list.next == NULL) {
-    //     slab_free(page, ptr_addr);
-    // }
-    // if (page->obj_cnt == 0 || page->obj_list.next != NULL) {
-    //     spin_lock(&global_lock);
-    //     global_free(page);
-    //     spin_unlock(&global_lock);
-    // }
     spin_unlock(&page->lock);
     test_unlock();
 }
