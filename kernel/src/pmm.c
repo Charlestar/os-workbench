@@ -72,7 +72,6 @@ static void free_pages(page_t *page)
 {
     // 必须在持有锁的时候进行操作
     assert(global_lock.locked == 1);
-    spin_lock(&page->lock);
 
     if (free_lists_end == NULL) {
         assert(free_lists_head == NULL);
@@ -87,8 +86,6 @@ static void free_pages(page_t *page)
         free_lists_end = free_lists_end->next;
     }
     assert(free_lists_end->page_num == 1);
-
-    spin_unlock(&page->lock);
 }
 
 // fast/slow paths
@@ -140,6 +137,7 @@ page_t *global_alloc(size_t size)
     while (align_standard < size) align_standard <<= 1;
     page_t *now_page = CONTAINING_RECORD(now_list, page_t, obj_list);
 
+    spin_lock(&now_page->lock);
     uintptr_t pos_ptr = align(now_page->data_ptr, align_standard);
     int jumped_page_num = (pos_ptr - now_page->data_ptr) / PAGE_SIZE;
 
@@ -172,6 +170,7 @@ page_t *global_alloc(size_t size)
         free_pages(now_page);
     }
     assert(now_list == start_page_list);
+    spin_unlock(&now_page->lock);
 
     for (int i = needed_page_num; i > 0; i--) {
         start_page_list->page_num = i;
@@ -273,13 +272,13 @@ static void global_free(page_t *page)
 // 回收页面内空间
 static void slab_free(page_t *page, uintptr_t ptr)
 {
+    spin_lock(&page->lock);
     int data_bias = ptr - (uintptr_t)page->data_ptr;
     int block_id = data_bias / 64;
     int block_bias = data_bias % 64;
     uint64_t msb_chkr = (uint64_t)1 << 63;
 
     assert(((page->bitmap[block_id] << block_bias) & msb_chkr) != (uint64_t)0);
-    spin_lock(&page->lock);
 
     page->bitmap[block_id] ^= (msb_chkr >> block_bias);
     page->obj_cnt -= 1;
