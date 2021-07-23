@@ -230,10 +230,10 @@ static void *kalloc(size_t size)
             page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
             spin_unlock(&global_lock);
 
-            spin_lock(&new_page->lock);
             if (new_page == NULL) {
                 pos = NULL;
             } else {
+                spin_lock(&new_page->lock);
                 page_reinit(new_page);
                 page_assign(new_page, obj_size, cpu_id);
                 if (lists[cpu_id][log_size] == NULL) {
@@ -244,8 +244,8 @@ static void *kalloc(size_t size)
                     lists[cpu_id][log_size] = &new_page->thd_list;
                 }
                 pos = slab_alloc(new_page);
+                spin_unlock(&new_page->lock);
             }
-            spin_unlock(&new_page->lock);
         }
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
