@@ -15,27 +15,28 @@ static void spin_init(spinlock_t *lk) { lk->locked = 0; }
 
 static void spin_lock(spinlock_t *lk)
 {
-    // while (atomic_xchg(&lk->locked, 1))
-    //     ;
-}
-
-static void spin_unlock(spinlock_t *lk)
-{
-    // atomic_xchg(&lk->locked, 0);
-}
-
-static void test_lock()
-{
-    while (atomic_xchg(&global_lock.locked, 1))
+    while (atomic_xchg(&lk->locked, 1))
         ;
 }
 
-static void test_unlock() { atomic_xchg(&global_lock.locked, 0); }
+static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
+
+static void test_lock()
+{
+    // while (atomic_xchg(&global_lock.locked, 1))
+    //     ;
+}
+
+static void test_unlock()
+{
+    // atomic_xchg(&global_lock.locked, 0);
+}
 /*---------------- main part ---------------*/
 
 static void page_init(page_t *page)
 {
     spin_init(&page->lock);
+    spin_lock(&page->lock);
     page->obj_cnt = 0;
     page->obj_size = 0;
     page->cpu_id = 0;
@@ -45,6 +46,7 @@ static void page_init(page_t *page)
     for (int i = 0; i < 64; i++) {
         page->bitmap[i] = (uint64_t)0;
     }
+    spin_unlock(&page->lock);
 }
 
 static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
@@ -58,15 +60,19 @@ static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
 static void page_assign(page_t *page, int obj_size, int cpu_id)
 {
     assert(page != NULL);
+    spin_lock(&page->lock);
 
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
+
+    spin_unlock(&page->lock);
 }
 
 static void free_pages(page_t *page)
 {
     // 必须在持有锁的时候进行操作
     assert(global_lock.locked == 1);
+    assert(page->lock.locked == 1);
     if (free_lists_end == NULL) {
         assert(free_lists_head == NULL);
         free_lists_head = free_lists_end = &page->obj_list;
@@ -117,14 +123,13 @@ static void *slab_alloc(page_t *page)
 // 直接按页面数进行分配，返回一个页面块
 page_t *global_alloc(size_t size)
 {
+    spin_lock(&global_lock);
     page_t *page = NULL;
     int needed_page_num = (size + PAGE_SIZE - 1) / PAGE_SIZE;
 
-    spin_lock(&global_lock);
-
     list_head *now_list = free_lists_head;
     if (now_list == NULL) {
-        if (DEBUG) printf("No empty page left\n");
+        if (DEBUG) printf("No empty page left.\n");
         spin_unlock(&global_lock);
         return NULL;
     }
@@ -270,7 +275,6 @@ static void slab_free(page_t *page, uintptr_t ptr)
     int block_bias = data_bias % 64;
     uint64_t msb_chkr = (uint64_t)1 << 63;
 
-    // TODO exist some bugs
     assert(((page->bitmap[block_id] << block_bias) & msb_chkr) != (uint64_t)0);
     spin_lock(&page->lock);
 
