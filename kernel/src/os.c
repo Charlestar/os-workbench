@@ -10,7 +10,7 @@ static void os_run()
     // }
     // while (1)
     //     ;
-    int alloc_time = 100;
+    int alloc_time = 100000;
     uintptr_t alloc_addr[alloc_time];
     printf("make list success\n");
     int size = 4096;
