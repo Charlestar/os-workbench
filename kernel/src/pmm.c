@@ -127,6 +127,7 @@ static void *slab_alloc(page_t *page)
 // 直接按页面数进行分配，返回一个页面块
 page_t *global_alloc(size_t size)
 {
+    assert(global_lock.locked == 1);
     page_t *page = NULL;
     int needed_page_num = (size + PAGE_SIZE - 1) / PAGE_SIZE;
 
@@ -224,7 +225,6 @@ static void *kalloc(size_t size)
         if (pos == NULL) {
             spin_lock(&global_lock);
             page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
-            spin_unlock(&global_lock);
 
             spin_lock(&new_page->lock);
             if (new_page == NULL) {
@@ -242,6 +242,7 @@ static void *kalloc(size_t size)
                 pos = slab_alloc(new_page);
             }
             spin_unlock(&new_page->lock);
+            spin_unlock(&global_lock);
         }
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
@@ -296,6 +297,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
 static void kfree(void *ptr)
 {
+    return;
     if (ptr == NULL) return;
     if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
     test_lock();
@@ -304,7 +306,7 @@ static void kfree(void *ptr)
     spin_lock(&page->lock);
     if (page->obj_list.next != NULL) {
         // TODO There are something wrong
-        // assert(page->obj_list.page_num > 1);
+        assert(page->obj_list.page_num > 1);
         // if (page->obj_list.page_num <= 1) return;
         spin_lock(&global_lock);
         global_free(page);
