@@ -47,6 +47,16 @@ static void page_init(page_t *page)
     }
 }
 
+static void page_reinit(page_t *page)
+{
+    page->obj_cnt = 0;
+    page->obj_size = 0;
+    page->cpu_id = 0;
+    for (int i = 0; i < 64; i++) {
+        page->bitmap[i] = (uint64_t)0;
+    }
+}
+
 static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
 {
     page_t *page = (page_t *)page_header_addr;
@@ -204,11 +214,9 @@ static void *kalloc(size_t size)
 
         spin_lock(&lists_lock[cpu_id][log_size]);
         list_head *thd_list = lists[cpu_id][log_size];
-        if (DEBUG) printf("??????????????????\n");
         while (pos == NULL && thd_list != NULL) {
             page_t *page = CONTAINING_RECORD(thd_list, page_t, thd_list);
             spin_lock(&page->lock);
-            if (DEBUG) printf("\n%d\n", page->lock.locked);
             pos = slab_alloc(page);
             spin_unlock(&page->lock);
             thd_list = thd_list->next;
@@ -222,7 +230,7 @@ static void *kalloc(size_t size)
             if (new_page == NULL) {
                 pos = NULL;
             } else {
-                page_init(new_page);
+                page_reinit(new_page);
                 page_assign(new_page, obj_size, cpu_id);
                 if (lists[cpu_id][log_size] == NULL) {
                     lists[cpu_id][log_size] = &new_page->thd_list;
