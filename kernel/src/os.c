@@ -10,7 +10,7 @@ static void os_run()
     // }
     // while (1)
     //     ;
-    int alloc_time = 1000000;
+    int alloc_time = 10000;
     uintptr_t alloc_addr[3];
     printf("begin\n");
     for (int i = 0; i < alloc_time; i++) {
