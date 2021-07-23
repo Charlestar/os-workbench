@@ -304,7 +304,7 @@ static void kfree(void *ptr)
     spin_lock(&page->lock);
     if (page->obj_list.next != NULL) {
         // TODO There are something wrong
-        assert(page->obj_list.page_num > 1);
+        // assert(page->obj_list.page_num > 1);
         // if (page->obj_list.page_num <= 1) return;
         spin_lock(&global_lock);
         global_free(page);
