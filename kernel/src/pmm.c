@@ -72,7 +72,8 @@ static void free_pages(page_t *page)
 {
     // 必须在持有锁的时候进行操作
     assert(global_lock.locked == 1);
-    assert(page->lock.locked == 1);
+    spin_lock(&page->lock);
+
     if (free_lists_end == NULL) {
         assert(free_lists_head == NULL);
         free_lists_head = free_lists_end = &page->obj_list;
@@ -86,6 +87,8 @@ static void free_pages(page_t *page)
         free_lists_end = free_lists_end->next;
     }
     assert(free_lists_end->page_num == 1);
+
+    spin_unlock(&page->lock);
 }
 
 // fast/slow paths
