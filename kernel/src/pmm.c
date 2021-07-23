@@ -15,12 +15,22 @@ static void spin_init(spinlock_t *lk) { lk->locked = 0; }
 
 static void spin_lock(spinlock_t *lk)
 {
-    while (atomic_xchg(&lk->locked, 1))
+    // while (atomic_xchg(&lk->locked, 1))
+    //     ;
+}
+
+static void spin_unlock(spinlock_t *lk)
+{
+    // atomic_xchg(&lk->locked, 0);
+}
+
+static void test_lock()
+{
+    while (atomic_xchg(&global_lock.locked, 1))
         ;
 }
 
-static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
-
+static void test_unlock() { atomic_xchg(&global_lock.locked, 0); }
 /*---------------- main part ---------------*/
 
 static void page_init(page_t *page)
@@ -176,7 +186,7 @@ static void *kalloc(size_t size)
     if (size > 16 MB) {
         return NULL;
     }
-
+    test_lock();
     void *pos = NULL;
     int cpu_id = cpu_current();
     if (size > 4 KB) {
@@ -222,6 +232,7 @@ static void *kalloc(size_t size)
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
     if (DEBUG && pos != NULL) printf(" at %p\n", pos);
+    test_unlock();
     return pos;
 }
 
@@ -275,16 +286,18 @@ static void kfree(void *ptr)
 {
     if (ptr == NULL) return;
     if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
+    test_lock();
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
     if (page->obj_list.next != NULL) {
         // TODO There are something wrong
-        // assert(page->obj_list.page_num > 1);
-        if (page->obj_list.page_num <= 1) return;
+        assert(page->obj_list.page_num > 1);
+        // if (page->obj_list.page_num <= 1) return;
         global_free(page);
     } else {
         slab_free(page, ptr_addr);
     }
+    test_unlock();
 }
 
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
