@@ -209,7 +209,6 @@ static void *kalloc(size_t size)
     if (size > 16 MB) {
         return NULL;
     }
-    test_lock();
     void *pos = NULL;
     int cpu_id = cpu_current();
     if (size > 4 KB) {
@@ -224,6 +223,7 @@ static void *kalloc(size_t size)
         }
         spin_unlock(&global_lock);
     } else {
+        test_lock();
         if (DEBUG) printf("slab allocation");
         int log_size = 0;
         while ((1 << log_size) < size) log_size += 1;
