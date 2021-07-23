@@ -3,7 +3,7 @@
 #include <klib.h>
 #include <stdbool.h>
 
-#define DEBUG 1
+#define DEBUG 0
 
 #define KB *(1 << 10)
 #define MB *(1 << 20)
