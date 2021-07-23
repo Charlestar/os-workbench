@@ -303,15 +303,23 @@ static void kfree(void *ptr)
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
     spin_lock(&page->lock);
-    if (page->obj_list.next != NULL) {
-        // TODO There are something wrong
-        assert(page->obj_list.page_num > 1);
-        // if (page->obj_list.page_num <= 1) return;
+    // if (page->obj_list.next != NULL) {
+    //     // TODO There are something wrong
+    //     assert(page->obj_list.page_num > 1);
+    //     // if (page->obj_list.page_num <= 1) return;
+    //     spin_lock(&global_lock);
+    //     global_free(page);
+    //     spin_unlock(&global_lock);
+    // } else {
+    //     slab_free(page, ptr_addr);
+    // }
+    if (page->obj_list.next == NULL) {
+        slab_free(page, ptr_addr);
+    }
+    if (page->obj_cnt == 0 || page->obj_list.next != NULL) {
         spin_lock(&global_lock);
         global_free(page);
         spin_unlock(&global_lock);
-    } else {
-        slab_free(page, ptr_addr);
     }
     spin_unlock(&page->lock);
     test_unlock();
