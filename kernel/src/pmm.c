@@ -200,12 +200,12 @@ static void *kalloc(size_t size)
     if (size > 16 MB) {
         return NULL;
     }
-    test_lock();
+    // test_lock();
     void *pos = NULL;
     int cpu_id = cpu_current();
     if (size > 4 KB) {
         if (DEBUG) printf("large allocation");
-        // spin_lock(&global_lock);
+        spin_lock(&global_lock);
         page_t *page_group = global_alloc(size);
         if (page_group == NULL) {
             pos = NULL;
@@ -213,7 +213,7 @@ static void *kalloc(size_t size)
             page_assign(page_group, ((size + PAGE_SIZE - 1) / PAGE_SIZE) * PAGE_SIZE, cpu_id);
             pos = (void *)page_group->data_ptr;
         }
-        // spin_unlock(&global_lock);
+        spin_unlock(&global_lock);
     } else {
         if (DEBUG) printf("slab allocation");
         int log_size = 0;
@@ -225,20 +225,20 @@ static void *kalloc(size_t size)
         list_head *thd_list = lists[cpu_id][log_size];
         while (pos == NULL && thd_list != NULL) {
             page_t *page = CONTAINING_RECORD(thd_list, page_t, thd_list);
-            // spin_lock(&page->lock);
+            spin_lock(&page->lock);
             pos = slab_alloc(page);
-            // spin_unlock(&page->lock);
+            spin_unlock(&page->lock);
             thd_list = thd_list->next;
         }
         if (pos == NULL) {
-            // spin_lock(&global_lock);
+            spin_lock(&global_lock);
             page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
-            // spin_unlock(&global_lock);
+            spin_unlock(&global_lock);
 
             if (new_page == NULL) {
                 pos = NULL;
             } else {
-                // spin_lock(&new_page->lock);
+                spin_lock(&new_page->lock);
                 page_reinit(new_page);
                 page_assign(new_page, obj_size, cpu_id);
                 if (lists[cpu_id][log_size] == NULL) {
@@ -249,13 +249,13 @@ static void *kalloc(size_t size)
                     lists[cpu_id][log_size] = &new_page->thd_list;
                 }
                 pos = slab_alloc(new_page);
-                // spin_unlock(&new_page->lock);
+                spin_unlock(&new_page->lock);
             }
         }
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
     if (DEBUG && pos != NULL) printf(" at %p\n", pos);
-    test_unlock();
+    // test_unlock();
     return pos;
 }
 
@@ -305,25 +305,25 @@ static void kfree(void *ptr)
 {
     if (ptr == NULL) return;
     if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
-    // test_lock();
+    test_lock();
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
-    spin_lock(&page->lock);
+    // spin_lock(&page->lock);
     if (page->obj_list.next != NULL) {
-        spin_lock(&global_lock);
+        // spin_lock(&global_lock);
         assert(page->obj_list.page_num > 1);
         global_free(page);
-        spin_unlock(&global_lock);
+        // spin_unlock(&global_lock);
     } else {
         slab_free(page, ptr_addr);
         if (page->obj_cnt == 0) {
-            spin_lock(&global_lock);
+            // spin_lock(&global_lock);
             global_free(page);
-            spin_unlock(&global_lock);
+            // spin_unlock(&global_lock);
         }
     }
-    spin_unlock(&page->lock);
-    // test_unlock();
+    // spin_unlock(&page->lock);
+    test_unlock();
 }
 
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
