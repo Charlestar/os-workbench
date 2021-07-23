@@ -52,6 +52,7 @@ static void page_reinit(page_t *page)
     page->obj_cnt = 0;
     page->obj_size = 0;
     page->cpu_id = 0;
+    page->thd_list.prev = page->thd_list.next = NULL;
     for (int i = 0; i < 64; i++) {
         page->bitmap[i] = (uint64_t)0;
     }
@@ -176,6 +177,8 @@ page_t *global_alloc(size_t size)
         start_page_list->page_num = i;
         start_page_list = start_page_list->next;
     }
+    assert(start_page_list == free_lists_head);
+
     if (start_page_list != NULL) {
         start_page_list->prev->next = NULL;
         start_page_list->prev = NULL;
@@ -225,6 +228,7 @@ static void *kalloc(size_t size)
         if (pos == NULL) {
             spin_lock(&global_lock);
             page_t *new_page = (page_t *)global_alloc(PAGE_SIZE);
+            spin_unlock(&global_lock);
 
             spin_lock(&new_page->lock);
             if (new_page == NULL) {
@@ -242,7 +246,6 @@ static void *kalloc(size_t size)
                 pos = slab_alloc(new_page);
             }
             spin_unlock(&new_page->lock);
-            spin_unlock(&global_lock);
         }
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
@@ -254,8 +257,10 @@ static void *kalloc(size_t size)
 // 回收页面和大地址空间
 static void global_free(page_t *page)
 {
+    assert(global_lock.locked == 1);
+
     if (DEBUG) printf("freeing pages ...");
-    int log_size = 0;
+    int log_size = 1;
     while ((page->obj_size >> log_size) != 0) log_size++;
     log_size--;
     if (page->thd_list.prev != NULL) {
@@ -278,6 +283,8 @@ static void global_free(page_t *page)
 // 回收页面内空间
 static void slab_free(page_t *page, uintptr_t ptr)
 {
+    assert(page->lock.locked == 1);
+
     int data_bias = ptr - (uintptr_t)page->data_ptr;
     int block_id = data_bias / 64;
     int block_bias = data_bias % 64;
@@ -297,24 +304,28 @@ static void kfree(void *ptr)
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
     spin_lock(&page->lock);
-    // if (page->obj_list.next != NULL) {
-    //     // TODO There are something wrong
-    //     assert(page->obj_list.page_num > 1);
-    //     // if (page->obj_list.page_num <= 1) return;
+    if (page->obj_list.next != NULL) {
+        spin_lock(&global_lock);
+        assert(page->obj_list.page_num > 1);
+        // if (page->obj_list.page_num <= 1) return;
+        global_free(page);
+        spin_unlock(&global_lock);
+    } else {
+        slab_free(page, ptr_addr);
+        if (page->obj_cnt == 0) {
+            spin_lock(&global_lock);
+            global_free(page);
+            spin_unlock(&global_lock);
+        }
+    }
+    // if (page->obj_list.next == NULL) {
+    //     slab_free(page, ptr_addr);
+    // }
+    // if (page->obj_cnt == 0 || page->obj_list.next != NULL) {
     //     spin_lock(&global_lock);
     //     global_free(page);
     //     spin_unlock(&global_lock);
-    // } else {
-    //     slab_free(page, ptr_addr);
     // }
-    if (page->obj_list.next == NULL) {
-        slab_free(page, ptr_addr);
-    }
-    if (page->obj_cnt == 0 || page->obj_list.next != NULL) {
-        spin_lock(&global_lock);
-        global_free(page);
-        spin_unlock(&global_lock);
-    }
     spin_unlock(&page->lock);
     test_unlock();
 }
