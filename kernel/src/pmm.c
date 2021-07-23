@@ -262,9 +262,10 @@ static void *kalloc(size_t size)
             }
         }
         spin_unlock(&lists_lock[cpu_id][log_size]);
+        test_unlock();
     }
     if (DEBUG && pos != NULL) printf(" at %p\n", pos);
-    test_unlock();
+
     return pos;
 }
 
