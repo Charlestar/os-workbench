@@ -25,6 +25,8 @@ static void spin_unlock(spinlock_t *lk)
     ;
 }
 
+#ifdef TEST
+
 static void test_lock()
 {
     while (atomic_xchg(&temp_lock.locked, 1))
@@ -36,6 +38,13 @@ static void test_unlock()
     atomic_xchg(&temp_lock.locked, 0);
     ;
 }
+
+#else
+
+static void test_lock() {}
+static void test_unlock() {}
+
+#endif
 /*---------------- main part ---------------*/
 
 static void page_init(page_t *page)

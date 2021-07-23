@@ -11,26 +11,15 @@ static void os_run()
     // while (1)
     //     ;
     int alloc_time = 1000;
-    uintptr_t alloc_addr[alloc_time];
-    printf("make list success\n");
-    int size = 4096;
+    uintptr_t alloc_addr[3];
+    printf("begin\n");
     for (int i = 0; i < alloc_time; i++) {
-        alloc_addr[i] = (uintptr_t)pmm->alloc(size);
-        pmm->alloc(3 KB);
-        pmm->alloc(78);
+        alloc_addr[0] = (uintptr_t)pmm->alloc(rand());
+        alloc_addr[1] = (uintptr_t)pmm->alloc(rand());
+        alloc_addr[2] = (uintptr_t)pmm->alloc(rand());
+        int free_num = rand() % 3;
+        pmm->free((void*)alloc_addr[free_num]);
     }
-    printf("first alloc success\n");
-    for (int i = 0; i < alloc_time; i++) {
-        pmm->free((void*)alloc_addr[i]);
-    }
-    printf("free success\n");
-    for (int i = 0; i < alloc_time; i++) {
-        pmm->alloc(size);
-        // if (alloc_addr[i] != (uintptr_t)pmm->alloc(size)) {
-        //     printf("error alloc at: %p\n", alloc_addr[i]);
-        // }
-    }
-    printf("second alloc success\n");
 
     while (1)
         ;
