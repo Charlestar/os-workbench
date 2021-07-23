@@ -16,8 +16,8 @@ static void os_run()
     int size = 4096;
     for (int i = 0; i < alloc_time; i++) {
         alloc_addr[i] = (uintptr_t)pmm->alloc(size);
-        pmm->alloc(7 KB);
-        pmm->alloc(1 MB);
+        pmm->alloc(3 KB);
+        pmm->alloc(78);
     }
     printf("first alloc success\n");
     for (int i = 0; i < alloc_time; i++) {
