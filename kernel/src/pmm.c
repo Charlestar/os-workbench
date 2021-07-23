@@ -212,6 +212,7 @@ static void *kalloc(size_t size)
     void *pos = NULL;
     int cpu_id = cpu_current();
     if (size > 4 KB) {
+        test_lock();
         if (DEBUG) printf("large allocation");
         spin_lock(&global_lock);
         page_t *page_group = global_alloc(size);
@@ -222,8 +223,8 @@ static void *kalloc(size_t size)
             pos = (void *)page_group->data_ptr;
         }
         spin_unlock(&global_lock);
+        test_unlock();
     } else {
-        test_lock();
         if (DEBUG) printf("slab allocation");
         int log_size = 0;
         while ((1 << log_size) < size) log_size += 1;
@@ -262,7 +263,6 @@ static void *kalloc(size_t size)
             }
         }
         spin_unlock(&lists_lock[cpu_id][log_size]);
-        test_unlock();
     }
     if (DEBUG && pos != NULL) printf(" at %p\n", pos);
 
