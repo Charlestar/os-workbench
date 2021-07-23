@@ -20,6 +20,7 @@ static void os_run()
         int free_num = rand() % 3;
         pmm->free((void*)alloc_addr[free_num]);
     }
+    printf("end\n");
 
     while (1)
         ;
