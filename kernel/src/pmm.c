@@ -172,7 +172,7 @@ page_t *global_alloc(size_t size)
 // if possible, should initialize the memory allocated
 static void *kalloc(size_t size)
 {
-    if (DEBUG) printf("kalloc size: %d ...", size);
+    if (DEBUG) printf("kalloc size: %d ...\t", size);
     if (size > 16 MB) {
         return NULL;
     }
@@ -221,8 +221,7 @@ static void *kalloc(size_t size)
         }
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
-    if (DEBUG && pos != NULL) printf("\t at %p", pos);
-    if (DEBUG) printf("\n");
+    if (DEBUG && pos != NULL) printf(" at %p\n", pos);
     return pos;
 }
 
