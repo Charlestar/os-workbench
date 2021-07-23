@@ -88,6 +88,7 @@ static void free_pages(page_t *page)
 static void *slab_alloc(page_t *page)
 {
     assert(page != NULL);
+    assert(page->lock.locked == 1);
     void *pos = NULL;
 
     int obj_maxnum = PAGE_SIZE / page->obj_size;
@@ -285,6 +286,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
 static void kfree(void *ptr)
 {
+    return;
     if (ptr == NULL) return;
     if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
     test_lock();
