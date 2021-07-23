@@ -204,6 +204,7 @@ static void *kalloc(size_t size)
 
         spin_lock(&lists_lock[cpu_id][log_size]);
         list_head *thd_list = lists[cpu_id][log_size];
+        if (DEBUG) printf("??????????????????\n");
         while (pos == NULL && thd_list != NULL) {
             page_t *page = CONTAINING_RECORD(thd_list, page_t, thd_list);
             spin_lock(&page->lock);
