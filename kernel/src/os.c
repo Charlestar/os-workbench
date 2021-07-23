@@ -10,14 +10,14 @@ static void os_run()
     // }
     // while (1)
     //     ;
-    int alloc_time = 1000000;
+    int alloc_time = 10000;
     uintptr_t alloc_addr[alloc_time];
     printf("make list success\n");
     int size = 4096;
     for (int i = 0; i < alloc_time; i++) {
         alloc_addr[i] = (uintptr_t)pmm->alloc(size);
-        pmm->alloc(3 KB);
-        pmm->alloc(78);
+        pmm->alloc(7 KB);
+        pmm->alloc(1 MB);
     }
     printf("first alloc success\n");
     for (int i = 0; i < alloc_time; i++) {

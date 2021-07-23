@@ -273,6 +273,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
 static void kfree(void *ptr)
 {
+    if (ptr == NULL) return;
     if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
