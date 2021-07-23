@@ -15,21 +15,26 @@ static void spin_init(spinlock_t *lk) { lk->locked = 0; }
 
 static void spin_lock(spinlock_t *lk)
 {
-    while (atomic_xchg(&lk->locked, 1))
-        ;
+    // while (atomic_xchg(&lk->locked, 1))
+    //     ;
 }
 
-static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
+static void spin_unlock(spinlock_t *lk)
+{
+    // atomic_xchg(&lk->locked, 0);
+    // ;
+}
 
 static void test_lock()
 {
-    // while (atomic_xchg(&global_lock.locked, 1))
-    //     ;
+    while (atomic_xchg(&global_lock.locked, 1))
+        ;
 }
 
 static void test_unlock()
 {
-    // atomic_xchg(&global_lock.locked, 0);
+    atomic_xchg(&global_lock.locked, 0);
+    ;
 }
 /*---------------- main part ---------------*/
 
@@ -68,7 +73,7 @@ static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
 
 static void page_assign(page_t *page, int obj_size, int cpu_id)
 {
-    assert(page != NULL);
+    // assert(page != NULL);
 
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
@@ -77,10 +82,10 @@ static void page_assign(page_t *page, int obj_size, int cpu_id)
 static void free_pages(page_t *page)
 {
     // 必须在持有锁的时候进行操作
-    assert(global_lock.locked == 1);
+    // assert(global_lock.locked == 1);
 
     if (free_lists_end == NULL) {
-        assert(free_lists_head == NULL);
+        // assert(free_lists_head == NULL);
         free_lists_head = free_lists_end = &page->obj_list;
     } else {
         free_lists_end->next = &page->obj_list;
@@ -91,15 +96,15 @@ static void free_pages(page_t *page)
     while (free_lists_end->next != NULL) {
         free_lists_end = free_lists_end->next;
     }
-    assert(free_lists_end->page_num == 1);
+    // assert(free_lists_end->page_num == 1);
 }
 
 // fast/slow paths
 // 在页面中寻找空的位置
 static void *slab_alloc(page_t *page)
 {
-    assert(page != NULL);
-    assert(page->lock.locked == 1);
+    // assert(page != NULL);
+    // assert(page->lock.locked == 1);
     void *pos = NULL;
 
     int obj_maxnum = PAGE_SIZE / page->obj_size;
@@ -118,7 +123,7 @@ static void *slab_alloc(page_t *page)
                 break;
             }
         }
-        assert(data_bias + page->obj_size <= PAGE_SIZE);
+        // assert(data_bias + page->obj_size <= PAGE_SIZE);
         pos = (void *)(page->data_ptr + data_bias);
     }
 
@@ -128,7 +133,7 @@ static void *slab_alloc(page_t *page)
 // 直接按页面数进行分配，返回一个页面块
 page_t *global_alloc(size_t size)
 {
-    assert(global_lock.locked == 1);
+    // assert(global_lock.locked == 1);
     page_t *page = NULL;
     int needed_page_num = (size + PAGE_SIZE - 1) / PAGE_SIZE;
 
@@ -171,13 +176,13 @@ page_t *global_alloc(size_t size)
         start_page_list->prev = NULL;
         free_pages(now_page);
     }
-    assert(now_list == start_page_list);
+    // assert(now_list == start_page_list);
 
     for (int i = needed_page_num; i > 0; i--) {
         start_page_list->page_num = i;
         start_page_list = start_page_list->next;
     }
-    assert(start_page_list == free_lists_head);
+    // assert(start_page_list == free_lists_head);
 
     if (start_page_list != NULL) {
         start_page_list->prev->next = NULL;
@@ -213,7 +218,7 @@ static void *kalloc(size_t size)
         if (DEBUG) printf("slab allocation");
         int log_size = 0;
         while ((1 << log_size) < size) log_size += 1;
-        assert(log_size <= 12);
+        // assert(log_size <= 12);
         int obj_size = (1 << log_size);
 
         spin_lock(&lists_lock[cpu_id][log_size]);
@@ -257,7 +262,7 @@ static void *kalloc(size_t size)
 // 回收页面和大地址空间
 static void global_free(page_t *page)
 {
-    assert(global_lock.locked == 1);
+    // assert(global_lock.locked == 1);
 
     if (DEBUG) printf("freeing pages ...");
     int log_size = 1;
@@ -283,14 +288,14 @@ static void global_free(page_t *page)
 // 回收页面内空间
 static void slab_free(page_t *page, uintptr_t ptr)
 {
-    assert(page->lock.locked == 1);
+    // assert(page->lock.locked == 1);
 
     int data_bias = ptr - (uintptr_t)page->data_ptr;
     int block_id = data_bias / 64;
     int block_bias = data_bias % 64;
     uint64_t msb_chkr = (uint64_t)1 << 63;
 
-    assert(((page->bitmap[block_id] << block_bias) & msb_chkr) != (uint64_t)0);
+    // assert(((page->bitmap[block_id] << block_bias) & msb_chkr) != (uint64_t)0);
 
     page->bitmap[block_id] ^= (msb_chkr >> block_bias);
     page->obj_cnt -= 1;
@@ -306,7 +311,7 @@ static void kfree(void *ptr)
     spin_lock(&page->lock);
     if (page->obj_list.next != NULL) {
         spin_lock(&global_lock);
-        assert(page->obj_list.page_num > 1);
+        // assert(page->obj_list.page_num > 1);
         // if (page->obj_list.page_num <= 1) return;
         global_free(page);
         spin_unlock(&global_lock);
