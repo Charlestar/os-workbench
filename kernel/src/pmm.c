@@ -139,6 +139,10 @@ page_t *global_alloc(size_t size)
         free_lists_head = free_lists_head->next;
     }
 
+    if (free_lists_head == NULL) {
+        free_lists_end = NULL;
+    }
+
     list_head *start_page_list = &start_page->obj_list;
     if (jumped_page_num != 0) {
         for (int i = jumped_page_num; i > 0; i--) {
@@ -155,8 +159,10 @@ page_t *global_alloc(size_t size)
         start_page_list->page_num = i;
         start_page_list = start_page_list->next;
     }
-    start_page_list->prev->next = NULL;
-    start_page_list->prev = NULL;
+    if (start_page_list != NULL) {
+        start_page_list->prev->next = NULL;
+        start_page_list->prev = NULL;
+    }
 
     spin_unlock(&global_lock);
     return page;
