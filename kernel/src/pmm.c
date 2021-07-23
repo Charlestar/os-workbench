@@ -287,12 +287,6 @@ static void slab_free(page_t *page, uintptr_t ptr)
 
     page->bitmap[block_id] ^= (msb_chkr >> block_bias);
     page->obj_cnt -= 1;
-
-    // if (page->obj_cnt == 0) {
-    //     spin_lock(&global_lock);
-    //     global_free(page);
-    //     spin_unlock(&global_lock);
-    // }
 }
 
 static void kfree(void *ptr)
