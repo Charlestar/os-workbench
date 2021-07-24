@@ -63,6 +63,7 @@ static void page_init(page_t *page)
 
 static void page_reinit(page_t *page)
 {
+    assert(page->lock.locked == 1);
     page->obj_cnt = 0;
     page->obj_size = 0;
     page->cpu_id = 0;
@@ -83,6 +84,7 @@ static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
 static void page_assign(page_t *page, int obj_size, int cpu_id)
 {
     assert(page != NULL);
+    assert(page->lock.locked == 1);
 
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
@@ -205,6 +207,7 @@ page_t *global_alloc(size_t size)
 // if possible, should initialize the memory allocated
 static void *kalloc(size_t size)
 {
+    test_lock();
     if (DEBUG) printf("kalloc size: %d ...\t", size);
     if (size > 16 MB) {
         return NULL;
@@ -212,7 +215,6 @@ static void *kalloc(size_t size)
     void *pos = NULL;
     int cpu_id = cpu_current();
     if (size > 4 KB) {
-        test_lock();
         if (DEBUG) printf("large allocation");
         spin_lock(&global_lock);
         page_t *page_group = global_alloc(size);
@@ -223,7 +225,6 @@ static void *kalloc(size_t size)
             pos = (void *)page_group->data_ptr;
         }
         spin_unlock(&global_lock);
-        test_unlock();
     } else {
         if (DEBUG) printf("slab allocation");
         int log_size = 0;
@@ -265,7 +266,7 @@ static void *kalloc(size_t size)
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
     if (DEBUG && pos != NULL) printf(" at %p\n", pos);
-
+    test_unlock();
     return pos;
 }
 
@@ -326,11 +327,11 @@ static void kfree(void *ptr)
         spin_unlock(&global_lock);
     } else {
         slab_free(page, ptr_addr);
-        if (page->obj_cnt == 0) {
-            spin_lock(&global_lock);
-            global_free(page);
-            spin_unlock(&global_lock);
-        }
+        // if (page->obj_cnt == 0) {
+        //     spin_lock(&global_lock);
+        //     global_free(page);
+        //     spin_unlock(&global_lock);
+        // }
     }
     spin_unlock(&page->lock);
     test_unlock();
