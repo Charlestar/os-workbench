@@ -8,7 +8,7 @@ list_head *lists[MAX_CPU][SIZE_KIND];
 int now_page_id = 0;
 
 /*---------------- lock part ---------------*/
-spinlock_t global_lock, temp_lock;
+spinlock_t global_lock;
 spinlock_t lists_lock[MAX_CPU][SIZE_KIND];
 
 static void spin_init(spinlock_t *lk) { lk->locked = 0; }
@@ -25,26 +25,6 @@ static void spin_unlock(spinlock_t *lk)
     ;
 }
 
-#ifdef TEST
-
-static void test_lock()
-{
-    while (atomic_xchg(&temp_lock.locked, 1))
-        ;
-}
-
-static void test_unlock()
-{
-    atomic_xchg(&temp_lock.locked, 0);
-    ;
-}
-
-#else
-
-static void test_lock() {}
-static void test_unlock() {}
-
-#endif
 /*---------------- main part ---------------*/
 
 static void page_init(page_t *page)
@@ -207,7 +187,6 @@ page_t *global_alloc(size_t size)
 // if possible, should initialize the memory allocated
 static void *kalloc(size_t size)
 {
-    test_lock();
     if (DEBUG) printf("kalloc size: %d ...\t", size);
     if (size > 16 MB) {
         return NULL;
@@ -266,7 +245,6 @@ static void *kalloc(size_t size)
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
     if (DEBUG && pos != NULL) printf(" at %p\n", pos);
-    test_unlock();
     return pos;
 }
 
@@ -316,7 +294,6 @@ static void kfree(void *ptr)
 {
     if (ptr == NULL) return;
     if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
-    test_lock();
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
     spin_lock(&page->lock);
@@ -334,7 +311,6 @@ static void kfree(void *ptr)
         // }
     }
     spin_unlock(&page->lock);
-    test_unlock();
 }
 
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
@@ -344,7 +320,6 @@ static void pmm_init()
     if (DEBUG) printf("Got %d MiB heap: [%p, %p)\n", pmsize >> 20, heap.start, heap.end);
 
     spin_init(&global_lock);
-    spin_init(&temp_lock);
     for (int i = 0; i < MAX_CPU; i++) {
         for (int j = 0; j < SIZE_KIND; j++) {
             lists[i][j] = NULL;
@@ -376,6 +351,24 @@ static void pmm_init()
     free_lists_end = &pre_page->obj_list;
 
     if (DEBUG) printf("pmm initialization complete\n");
+}
+
+// L2 新增
+static void *kalloc_safe(size_t size)
+{
+    bool i = ienabled();
+    iset(false);
+    void *ret = kalloc(size);
+    if (i) iset(true);
+    return ret;
+}
+
+static void kfree_safe(void *ptr)
+{
+    int i = ienabled();
+    iset(false);
+    kfree(ptr);
+    if (i) iset(true);
 }
 
 MODULE_DEF(pmm) = {

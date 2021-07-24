@@ -1,3 +1,6 @@
+#ifndef COMMON_H__
+#define COMMON_H__
+
 #include <kernel.h>
 #include <klib-macros.h>
 #include <klib.h>
@@ -49,3 +52,10 @@ typedef struct page {
     uintptr_t data_ptr;   // 指向数据开始位置
     uint64_t bitmap[64];  // 64 * 64 = 4096 bits = 512 bytes
 } page_t;
+
+typedef struct task {
+} task_t;
+typedef struct semaphore {
+} sem_t;
+
+#endif
