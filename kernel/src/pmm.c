@@ -84,7 +84,7 @@ static page_t *divide_heap(uintptr_t page_header_addr, uintptr_t page_data_addr)
 static void page_assign(page_t *page, int obj_size, int cpu_id)
 {
     assert(page != NULL);
-    assert(page->lock.locked == 1);
+    // assert(page->lock.locked == 1);
 
     page->obj_size = obj_size;
     page->cpu_id = cpu_id;
