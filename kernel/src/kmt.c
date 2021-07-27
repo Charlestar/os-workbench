@@ -34,6 +34,15 @@ static Context *kmt_schedule(Event ev, Context *context)
         current = current_head;
     }
     return current->context;
+    // extern Task tasks[];
+    // if (!current)
+    //     current = &tasks[0];
+    // else
+    //     current->context = ctx;
+    // do {
+    //     current = current->next;
+    // } while ((current - tasks) % cpu_count() != cpu_current() || current->status != RUNNING);
+    // return current->context;
 }
 
 static void idle_entry()

@@ -78,6 +78,8 @@ static void os_run()
     // }
     // printf("end\n");
 
+    if (DEBUG) printf("begin to run\n");
+
     iset(true);
 
     while (1)
@@ -100,16 +102,6 @@ static Context *os_trap(Event ev, Context *context)
     panic_on(!next, "returning NULL context");
     // panic_on(sane_context(next), "returning to invalid context");
     return next;
-
-    // extern Task tasks[];
-    // if (!current)
-    //     current = &tasks[0];
-    // else
-    //     current->context = ctx;
-    // do {
-    //     current = current->next;
-    // } while ((current - tasks) % cpu_count() != cpu_current() || current->status != RUNNING);
-    // return current->context;
 }
 
 // 注册一个在中断时调用的 callback
@@ -139,6 +131,7 @@ static void on_irq(int seq, int event, handler_t handler)
             irq_ptr->next = new_irq;
         }
     }
+    if (DEBUG) printf("register callback: seq = %d, event = %d\n", seq, event);
 }
 
 MODULE_DEF(os) = {

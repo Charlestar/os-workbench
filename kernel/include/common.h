@@ -8,6 +8,7 @@
 #include <stdbool.h>
 
 #define DEBUG 0
+#define DEBUG_PMM 0
 // #define TEST
 // #define TRIVIAL_PMM
 
@@ -43,7 +44,7 @@ typedef struct listhead {
     struct listhead *prev;
     struct listhead *next;
     // struct listhead *layer;  // 用于 obj 链，创建 free 的二维链表
-    int page_num;  // 用于 obj 链，记录后面跟着多少页面
+    int node_num;  // 在 pmm 中用于 obj 链，记录后面跟着多少页面
 } list_head;
 
 // obj_size表示对象大小为1,2,4,8,16...1024,2048,4096字节
