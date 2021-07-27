@@ -62,7 +62,7 @@ static void kmt_init()
         task_head[i]->entry = idle_entry;
         task_head[i]->next = NULL;
         task_head[i]->status = TASK_RUNNABLE;
-        task_head[i]->context = kcontext((Area){&task_head[i]->context + 1, task_head[i] + 1}, idle_entry, NULL);
+        // task_head[i]->context = kcontext((Area){&task_head[i]->context + 1, task_head[i] + 1}, idle_entry, NULL);
         currents[i] = task_head[i];
         printf("%d\n", i);
     }
