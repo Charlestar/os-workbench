@@ -57,13 +57,12 @@ static void kmt_init()
         // 初始化 idle 进程
         printf("%d, %d\n", sizeof(task_t), cpu_count());
         task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
-        if (DEBUG) printf("pmm alloc success\n");
+        if (DEBUG) printf("pmm alloc success at %p\n", task_head[i]);
         task_head[i]->entry = idle_entry;
         task_head[i]->next = NULL;
         task_head[i]->status = TASK_RUNNABLE;
         task_head[i]->context = kcontext((Area){&task_head[i]->context + 1, task_head[i] + 1}, idle_entry, NULL);
         currents[i] = task_head[i];
-        printf("???????");
     }
     kmt->init(&task_lock, "task_lock");
     os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
