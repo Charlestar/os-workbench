@@ -53,7 +53,7 @@ static void idle_entry()
 
 static void kmt_init()
 {
-    kmt->init(&task_lock, "task_lock");
+    kmt->spin_init(&task_lock, "task_lock");
     os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
     os->on_irq(INT_MAX, EVENT_NULL, kmt_schedule);      // 总是最后调用
 
