@@ -4,18 +4,21 @@
 #include <kernel.h>
 #include <klib-macros.h>
 #include <klib.h>
+#include <limits.h>
 #include <stdbool.h>
 
 #define DEBUG 0
-//#define TEST
+// #define TEST
+// #define TRIVIAL_PMM
 
 #define KB *(1 << 10)
 #define MB *(1 << 20)
 #define GB *(1 << 30)
 
 #define MAX_CPU 8
-// 0~12为页面内的slab分配，13为large memory分配
+// 0~12为页面内的slab分配，大内存因为不涉及细分，不单独记录
 #define SIZE_KIND 13
+#define MAX_TASK 32
 
 #define PAGE_SIZE (4 KB)
 #define HDR_SIZE (1 KB)
@@ -29,8 +32,11 @@ field: 结构体的某个成员
 
 #define align(data, standard) (((data + standard - 1) / standard) * standard)
 
+// 将上锁时的中断状态存储在 interrupt 中，这样正确性的前提是永远按照ABBA式上锁解锁
 typedef struct spinlock {
+    const char *name;
     int locked;
+    bool interrupt;
 } spinlock_t;
 
 typedef struct listhead {
@@ -53,9 +59,33 @@ typedef struct page {
     uint64_t bitmap[64];  // 64 * 64 = 4096 bits = 512 bytes
 } page_t;
 
-typedef struct task {
+enum { TASK_BLOCKED, TASK_RUNNABLE } task_status;
+
+// 使用union和4096，保证一个 task 占据一个页面，利于 pmm 创建和维护
+typedef union task {
+    struct {
+        int status;
+        const char *name;
+        union task *next;
+        void (*entry)(void *);
+        Context *context;
+    };
+    uint8_t stack[4096];
 } task_t;
+
 typedef struct semaphore {
+    const char *name;
+    struct spinlock lock;
+    int value;
+    union task *task_list[MAX_TASK];
+    int task_num;
 } sem_t;
+
+typedef struct irq {
+    int seq;
+    int event;
+    handler_t handler;
+    struct irq *next;
+} irq_t;
 
 #endif

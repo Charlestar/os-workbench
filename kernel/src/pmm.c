@@ -12,18 +12,31 @@ spinlock_t global_lock;
 spinlock_t lists_lock[MAX_CPU][SIZE_KIND];
 
 static void spin_init(spinlock_t *lk) { lk->locked = 0; }
-
+#ifndef TRIVIAL_PMM
 static void spin_lock(spinlock_t *lk)
 {
     while (atomic_xchg(&lk->locked, 1))
         ;
 }
 
-static void spin_unlock(spinlock_t *lk)
+static void spin_unlock(spinlock_t *lk) { atomic_xchg(&lk->locked, 0); }
+
+static void test_lock() {}
+static void test_unlock() {}
+
+#else
+
+static void spin_lock(spinlock_t *lk) {}
+static void spin_unlock(spinlock_t *lk) {}
+
+static void test_lock()
 {
-    atomic_xchg(&lk->locked, 0);
-    ;
+    while (atomic_xchg(&global_lock.locked, 1))
+        ;
 }
+
+static void test_unlock() { atomic_xchg(&global_lock.locked, 0); }
+#endif
 
 /*---------------- main part ---------------*/
 
@@ -191,6 +204,7 @@ static void *kalloc(size_t size)
     if (size > 16 MB) {
         return NULL;
     }
+    test_lock();
     void *pos = NULL;
     int cpu_id = cpu_current();
     if (size > 4 KB) {
@@ -245,6 +259,7 @@ static void *kalloc(size_t size)
         spin_unlock(&lists_lock[cpu_id][log_size]);
     }
     if (DEBUG && pos != NULL) printf(" at %p\n", pos);
+    test_unlock();
     return pos;
 }
 
@@ -293,6 +308,7 @@ static void slab_free(page_t *page, uintptr_t ptr)
 static void kfree(void *ptr)
 {
     if (ptr == NULL) return;
+    test_lock();
     if (DEBUG) printf("freeing address: %p\n", (uintptr_t)ptr);
     uintptr_t ptr_addr = (uintptr_t)ptr;
     page_t *page = (page_t *)(page_header_start + ((ptr_addr - page_data_start) / PAGE_SIZE) * HDR_SIZE);
@@ -311,6 +327,7 @@ static void kfree(void *ptr)
         // }
     }
     spin_unlock(&page->lock);
+    test_unlock();
 }
 
 // 框架代码中的 pmm_init (在 AbstractMachine 中运行)
@@ -365,7 +382,7 @@ static void *kalloc_safe(size_t size)
 
 static void kfree_safe(void *ptr)
 {
-    int i = ienabled();
+    bool i = ienabled();
     iset(false);
     kfree(ptr);
     if (i) iset(true);
@@ -373,6 +390,6 @@ static void kfree_safe(void *ptr)
 
 MODULE_DEF(pmm) = {
     .init = pmm_init,
-    .alloc = kalloc,
-    .free = kfree,
+    .alloc = kalloc_safe,
+    .free = kfree_safe,
 };

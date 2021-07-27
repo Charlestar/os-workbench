@@ -1,3 +1,5 @@
+#include <common.h>
+
 typedef struct devops {
     int (*init)(device_t *dev);
     int (*read)(device_t *dev, int offset, void *buf, int count);
@@ -5,12 +7,12 @@ typedef struct devops {
 } devops_t;
 extern devops_t tty_ops, fb_ops, sd_ops, input_ops;
 
-struct device {
+typedef struct device {
     const char *name;
     int id;
     void *ptr;
     devops_t *ops;
-};
+} device_t;
 
 // Input
 // -------------------------------------------------------------------

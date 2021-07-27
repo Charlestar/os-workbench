@@ -1,15 +1,61 @@
 #include <common.h>
 
+irq_t *irq_head = NULL;
+// static void tty_reader(void *arg)
+// {
+//     device_t *tty = dev->lookup(arg);
+//     char cmd[128], resp[128], ps[16];
+//     snprintf(ps, 16, "(%s) $ ", arg);
+//     while (1) {
+//         tty->ops->write(tty, 0, ps, strlen(ps));
+//         int nread = tty->ops->read(tty, 0, cmd, sizeof(cmd) - 1);
+//         cmd[nread] = '\0';
+//         sprintf(resp, "tty reader task: got %d character(s).\n", strlen(cmd));
+//         tty->ops->write(tty, 0, resp, strlen(resp));
+//     }
+// }
+
+sem_t empty, fill;
+
+void producer(void *arg)
+{
+    while (1) {
+        kmt->sem_wait(&empty);
+        putch('(');
+        kmt->sem_signal(&fill);
+    }
+}
+void consumer(void *arg)
+{
+    while (1) {
+        kmt->sem_wait(&fill);
+        putch(')');
+        kmt->sem_signal(&empty);
+    }
+}
+
+static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
+
 // finish all necessary initialization
+// 只在系统启动时被启动的第一个处理器调用，不用担心数据竞争
 static void os_init()
 {
     pmm->init();
     kmt->init();
 #ifdef TEST
-    dev->init();
+    // dev->init();
+    // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
+    // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
 #endif
+    kmt->sem_init(&empty, "empty", 5);  // 缓冲区大小为 5
+    kmt->sem_init(&fill, "fill", 0);
+    for (int i = 0; i < 4; i++)  // 4 个生产者
+        kmt->create(task_alloc(), "producer", producer, NULL);
+    for (int i = 0; i < 5; i++)  // 5 个消费者
+        kmt->create(task_alloc(), "consumer", consumer, NULL);
 }
 
+// OS启动后每个处理器都必须执行的代码
 static void os_run()
 {
     // -------------------init test-------------------- //
@@ -38,7 +84,66 @@ static void os_run()
         ;
 }
 
+// 中断/异常处理程序的唯一入口
+// 在调用前AM已将所有寄存器保存到堆栈上，返回后恢复trap返回的寄存器现场
+// os->trap()是被并行执行的，要用锁且小心管理中断标志位
+static Context *os_trap(Event ev, Context *context)
+{
+    Context *next = NULL;
+    for (irq_t *h = irq_head; h != NULL; h = h->next) {
+        if (h->event == EVENT_NULL || h->event == ev.event) {
+            Context *r = h->handler(ev, context);
+            panic_on(r && next, "returning multiple contexts");
+            if (r) next = r;
+        }
+    }
+    panic_on(!next, "returning NULL context");
+    // panic_on(sane_context(next), "returning to invalid context");
+    return next;
+
+    // extern Task tasks[];
+    // if (!current)
+    //     current = &tasks[0];
+    // else
+    //     current->context = ctx;
+    // do {
+    //     current = current->next;
+    // } while ((current - tasks) % cpu_count() != cpu_current() || current->status != RUNNING);
+    // return current->context;
+}
+
+// 注册一个在中断时调用的 callback
+// seq 决定了 handler 被调用的顺序，seq 小的 handler 先被调用
+// 当 event == EVENT_NULL 时，在任何中断/异常时都调用 handler
+// 允许一个且仅一个 handler 返回一个 Context，在中断返回时恢复到这个 conetxt
+// 不需要实现成线程/中断安全的
+static void on_irq(int seq, int event, handler_t handler)
+{
+    irq_t *new_irq = (irq_t *)pmm->alloc(sizeof(irq_t));
+    new_irq->seq = seq;
+    new_irq->event = event;
+    new_irq->handler = handler;
+    new_irq->next = NULL;
+    if (irq_head == NULL) {
+        irq_head = new_irq;
+    } else {
+        irq_t *irq_ptr = irq_head;
+        if (new_irq->seq < irq_ptr->seq) {
+            new_irq->next = irq_ptr;
+            irq_head = new_irq;
+        } else {
+            while ((irq_ptr->next != NULL) && (irq_ptr->next->seq < new_irq->seq)) {
+                irq_ptr = irq_ptr->next;
+            }
+            new_irq->next = irq_ptr->next;
+            irq_ptr->next = new_irq;
+        }
+    }
+}
+
 MODULE_DEF(os) = {
     .init = os_init,
     .run = os_run,
+    .trap = os_trap,
+    .on_irq = on_irq,
 };
