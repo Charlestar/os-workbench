@@ -7,7 +7,7 @@
 #include <limits.h>
 #include <stdbool.h>
 
-#define DEBUG 1
+#define DEBUG 0
 #define DEBUG_PMM 0
 // #define TEST
 // #define TRIVIAL_PMM

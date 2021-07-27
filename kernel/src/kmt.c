@@ -153,6 +153,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
 static void sem_wait(sem_t *sem)
 {
     if (DEBUG) printf("sem %s waiting\n", sem->name);
+
     kmt->spin_lock(&sem->lock);          // 获得自旋锁
     sem->value--;                        // 自旋锁保证原子性
     int flag = false;                    // 标记是否 P 失效
@@ -163,12 +164,11 @@ static void sem_wait(sem_t *sem)
         flag = true;
     }
     kmt->spin_unlock(&sem->lock);
-    if (DEBUG) printf("done\n");
+
     if (flag) {   // 如果 P 失败，不能继续执行
                   // (注意此时可能有线程执行 V 操作)
         yield();  // 引发一次上下文切换
     }
-    if (DEBUG) printf("done\n");
 }
 
 // V 操作，count 加 1，同时如果有正在睡眠的线程，则把睡眠的线程唤醒
@@ -176,6 +176,7 @@ static void sem_wait(sem_t *sem)
 static void sem_signal(sem_t *sem)
 {
     if (DEBUG) printf("sem %s signal\n", sem->name);
+
     spin_lock(&sem->lock);
     sem->value++;
     if (sem->task_num > 0) {
