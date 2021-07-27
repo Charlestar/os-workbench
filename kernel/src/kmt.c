@@ -11,6 +11,7 @@ task_t *task_head[MAX_CPU];
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
 {
+    if (!current) current = current_head;
     current->context = context;
     return NULL;
 }
@@ -38,15 +39,6 @@ static Context *kmt_schedule(Event ev, Context *context)
         current = current_head;
     }
     return current->context;
-    // extern Task tasks[];
-    // if (!current)
-    //     current = &tasks[0];
-    // else
-    //     current->context = ctx;
-    // do {
-    //     current = current->next;
-    // } while ((current - tasks) % cpu_count() != cpu_current() || current->status != RUNNING);
-    // return current->context;
 }
 
 static void idle_entry()
@@ -65,7 +57,6 @@ static void kmt_init()
     for (int i = 0; i < cpu_num; i++) {
         // 初始化 idle 进程
         task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
-        if (DEBUG) printf("pmm alloc success at %p\n", task_head[i]);
         task_head[i]->entry = idle_entry;
         task_head[i]->next = NULL;
         task_head[i]->status = TASK_RUNNABLE;
@@ -90,6 +81,9 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     current_head->next = task;
 
     kmt->spin_unlock(&task_lock);
+
+    if (DEBUG) printf("create task %s\n", task->name);
+
     return 0;
 }
 
@@ -99,6 +93,7 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
 // ! 线程安全的：允许任意线程调用，不会在中断处理程序中调用
 static void kmt_teardown(task_t *task)
 {
+    if (DEBUG) printf("task %s teardown\n", task->name);
     kmt->spin_lock(&task_lock);
 
     task_t *now = current_head;
@@ -150,12 +145,14 @@ static void sem_init(sem_t *sem, const char *name, int value)
         sem->task_list[i] = NULL;
     }
     sem->task_num = 0;
+    if (DEBUG) printf("sem %s initialized\n", sem->name);
 }
 
 // P 操作，count 减 1，如果计数器数值小于零则线程睡眠等待
 // ! 线程安全的
 static void sem_wait(sem_t *sem)
 {
+    if (DEBUG) printf("sem %s waiting\n", sem->name);
     kmt->spin_lock(&sem->lock);          // 获得自旋锁
     sem->value--;                        // 自旋锁保证原子性
     int flag = false;                    // 标记是否 P 失效
@@ -176,6 +173,7 @@ static void sem_wait(sem_t *sem)
 // ! 线程/中断安全的
 static void sem_signal(sem_t *sem)
 {
+    if (DEBUG) printf("sem %s signal\n", sem->name);
     spin_lock(&sem->lock);
     sem->value++;
     if (sem->task_num > 0) {
