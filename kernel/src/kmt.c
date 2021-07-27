@@ -167,6 +167,7 @@ static void sem_wait(sem_t *sem)
                   // (注意此时可能有线程执行 V 操作)
         yield();  // 引发一次上下文切换
     }
+    if (DEBUG) printf("done\n");
 }
 
 // V 操作，count 加 1，同时如果有正在睡眠的线程，则把睡眠的线程唤醒
