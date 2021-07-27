@@ -54,7 +54,7 @@ static void idle_entry()
 static void kmt_init()
 {
     int i = 0;
-    for (; i < cpu_count(); i++) {
+    for (; i < cpu_count(); i += 1) {
         // 初始化 idle 进程
         printf("%d, %d\n", sizeof(task_t), cpu_count());
         task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
@@ -63,7 +63,7 @@ static void kmt_init()
         task_head[i]->next = NULL;
         task_head[i]->status = TASK_RUNNABLE;
         // task_head[i]->context = kcontext((Area){&task_head[i]->context + 1, task_head[i] + 1}, idle_entry, NULL);
-        currents[i] = task_head[i];
+        // currents[i] = task_head[i];
         printf("%d\n", i);
     }
     kmt->init(&task_lock, "task_lock");
