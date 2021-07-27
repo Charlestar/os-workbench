@@ -19,7 +19,7 @@
 #define MAX_CPU 8
 // 0~12为页面内的slab分配，大内存因为不涉及细分，不单独记录
 #define SIZE_KIND 13
-#define MAX_TASK 32
+#define MAX_SEM_TASK 32
 
 #define PAGE_SIZE (4 KB)
 #define HDR_SIZE (1 KB)
@@ -78,7 +78,7 @@ typedef struct semaphore {
     const char *name;
     struct spinlock lock;
     int value;
-    union task *task_list[MAX_TASK];
+    union task *task_list[MAX_SEM_TASK];
     int task_num;
 } sem_t;
 

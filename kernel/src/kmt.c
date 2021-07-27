@@ -139,7 +139,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
     sem->name = name;
     kmt->spin_init(&sem->lock, name);
     sem->value = value;
-    for (int i = 0; i < MAX_TASK; i++) {
+    for (int i = 0; i < MAX_SEM_TASK; i++) {
         sem->task_list[i] = NULL;
     }
     sem->task_num = 0;
