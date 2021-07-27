@@ -47,8 +47,8 @@ static Context *kmt_schedule(Event ev, Context *context)
 
 static void idle_entry()
 {
-    // iset(true);
-    // while (1) yield();
+    iset(true);
+    while (1) yield();
 }
 
 static void kmt_init()
@@ -63,6 +63,7 @@ static void kmt_init()
         task_head[i]->status = TASK_RUNNABLE;
         task_head[i]->context = kcontext((Area){&task_head[i]->context + 1, task_head[i] + 1}, idle_entry, NULL);
         currents[i] = task_head[i];
+        printf("%d", i);
     }
     kmt->init(&task_lock, "task_lock");
     os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
