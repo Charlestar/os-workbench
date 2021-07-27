@@ -8,7 +8,7 @@
 #include <stdbool.h>
 
 #define DEBUG 1
-#define DEBUG_PMM 1
+#define DEBUG_PMM 0
 // #define TEST
 // #define TRIVIAL_PMM
 
