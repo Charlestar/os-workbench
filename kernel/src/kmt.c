@@ -47,8 +47,8 @@ static Context *kmt_schedule(Event ev, Context *context)
 
 static void idle_entry()
 {
-    iset(true);
-    while (1) yield();
+    // iset(true);
+    // while (1) yield();
 }
 
 static void kmt_init()
