@@ -111,6 +111,7 @@ static void spin_init(spinlock_t *lk, const char *name)
 {
     lk->name = name;
     lk->locked = 0;
+    if (DEBUG) printf("lock %s initialized\n", lk->name);
 }
 
 // 会关闭处理器的中断，因此对一个处理器而言，持有任何一个自旋锁之后就不会再发生线程切换
