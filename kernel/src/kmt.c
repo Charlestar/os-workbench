@@ -45,23 +45,23 @@ static Context *kmt_schedule(Event ev, Context *context)
     // return current->context;
 }
 
-static void idle_entry()
-{
-    iset(true);
-    while (1) yield();
-}
+// static void idle_entry()
+// {
+//     iset(true);
+//     while (1) yield();
+// }
 
 static void kmt_init()
 {
     int i = 0;
     for (; i < cpu_count(); i += 1) {
         // 初始化 idle 进程
-        printf("%d, %d\n", sizeof(task_t), cpu_count());
-        task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
-        if (DEBUG) printf("pmm alloc success at %p\n", task_head[i]);
-        task_head[i]->entry = idle_entry;
-        task_head[i]->next = NULL;
-        task_head[i]->status = TASK_RUNNABLE;
+        // printf("%d, %d\n", sizeof(task_t), cpu_count());
+        // task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
+        // if (DEBUG) printf("pmm alloc success at %p\n", task_head[i]);
+        // task_head[i]->entry = idle_entry;
+        // task_head[i]->next = NULL;
+        // task_head[i]->status = TASK_RUNNABLE;
         // task_head[i]->context = kcontext((Area){&task_head[i]->context + 1, task_head[i] + 1}, idle_entry, NULL);
         // currents[i] = task_head[i];
         printf("%d\n", i);
