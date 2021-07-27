@@ -41,7 +41,10 @@ static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
 static void os_init()
 {
     pmm->init();
+    if (DEBUG) printf("pmm init finished\n");
     kmt->init();
+    if (DEBUG) printf("kmt init finished\n");
+
     if (DEBUG) printf("init finished\n");
 
 #ifdef TEST

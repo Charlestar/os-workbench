@@ -63,22 +63,25 @@ typedef struct page {
 enum { TASK_BLOCKED, TASK_RUNNABLE } task_status;
 
 // 使用union和4096，保证一个 task 占据一个页面，利于 pmm 创建和维护
-typedef union task {
-    struct {
-        int status;
-        const char *name;
-        union task *next;
-        void (*entry)(void *);
-        Context *context;
+// 由于不拷贝 kernel.h 必须实现成 struct，相当与多嵌套了一层
+typedef struct task {
+    union {
+        struct {
+            int status;
+            const char *name;
+            struct task *next;
+            void (*entry)(void *);
+            Context *context;
+        };
+        uint8_t stack[4096];
     };
-    uint8_t stack[4096];
 } task_t;
 
 typedef struct semaphore {
     const char *name;
     struct spinlock lock;
     int value;
-    union task *task_list[MAX_SEM_TASK];
+    struct task *task_list[MAX_SEM_TASK];
     int task_num;
 } sem_t;
 
