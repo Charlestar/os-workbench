@@ -56,7 +56,7 @@ static void kmt_init()
     for (int i = 0; i < cpu_count(); i++) {
         // 初始化 idle 进程
         printf("%d, %d\n", sizeof(task_t), cpu_count());
-        task_head[i] = pmm->alloc(sizeof(task_t));
+        task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
         if (DEBUG) printf("pmm alloc success\n");
         task_head[i]->entry = idle_entry;
         task_head[i]->next = NULL;
