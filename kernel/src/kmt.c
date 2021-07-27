@@ -11,7 +11,6 @@ task_t *task_head[MAX_CPU];
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
 {
-    assert(ev.event == EVENT_NULL);
     current->context = context;
     return NULL;
 }
@@ -19,7 +18,6 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
-    assert(ev.event == EVENT_NULL);
     task_t *now = current_head;
     bool found = false;
     while (now->next != NULL) {
@@ -67,7 +65,6 @@ static void kmt_init()
         task_head[i]->status = TASK_RUNNABLE;
         task_head[i]->context = kcontext((Area){&task_head[i]->context + 1, task_head[i] + 1}, idle_entry, NULL);
         currents[i] = task_head[i];
-        printf("%p\n", &i);
     }
 }
 
