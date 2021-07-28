@@ -31,7 +31,7 @@ static Context *kmt_schedule(Event ev, Context *context)
     list_head *list = current_head->list.next;
     while (1) {
         int jump_num = rand() % task_num;
-        while (jump_num-- > 0) list = list->next;
+        for (int i = 0; i < jump_num; i++) list = list->next;
         task_t *task = CONTAINING_RECORD(list, task_t, list);
         if (task->status == TASK_RUNNABLE) {
             current = task;
@@ -143,8 +143,10 @@ static void kmt_teardown(task_t *task)
     if (DEBUG) printf("task %s teardown\n", task->name);
     kmt->spin_lock(&task_lock);
 
-    task->list.prev->next = task->list.next;
-    if (task->list.next) task->list.next->prev = task->list.prev;
+    list_head *next = task->list.next;
+    list_head *prev = task->list.prev;
+    prev->next = next;
+    if (next != NULL) next->prev = prev;
     pmm->free(task);
     task_head[task->cpu_id]->list.node_num--;
 
@@ -200,6 +202,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
 // ! 线程安全的
 static void sem_wait(sem_t *sem)
 {
+    assert(sem != NULL);
     if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
@@ -226,6 +229,7 @@ static void sem_wait(sem_t *sem)
 // ! 线程/中断安全的
 static void sem_signal(sem_t *sem)
 {
+    assert(sem != NULL);
     if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);
