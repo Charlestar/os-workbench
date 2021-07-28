@@ -203,9 +203,8 @@ static void sem_wait(sem_t *sem)
     if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
-    sem->value--;                // 自旋锁保证原子性
     int flag = false;            // 标记是否 P 失效
-    if (sem->value < 0) {        // 没有资源，需要等待
+    if (sem->value == 0) {       // 没有资源，需要等待
         kmt->spin_lock(&task_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
         sem->task_list[sem->task_num++] = current;
@@ -219,6 +218,7 @@ static void sem_wait(sem_t *sem)
         yield();  // 引发一次上下文切换
         kmt->spin_lock(&sem->lock);
     }
+    sem->value--;  // 自旋锁保证原子性
     kmt->spin_unlock(&sem->lock);
 }
 
