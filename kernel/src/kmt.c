@@ -24,6 +24,7 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
+    if (DEBUG) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
 
     bool flag = false;
@@ -57,6 +58,7 @@ static Context *kmt_schedule(Event ev, Context *context)
     }
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
+    if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, current->cpu_id);
 
     return current->context;
 }
@@ -186,7 +188,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
 // ! 线程安全的
 static void sem_wait(sem_t *sem)
 {
-    if (DEBUG) printf("sem %s waiting\n", sem->name);
+    // if (DEBUG) printf("sem %s waiting\n", sem->name);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     sem->value--;                // 自旋锁保证原子性
@@ -210,7 +212,7 @@ static void sem_wait(sem_t *sem)
 // ! 线程/中断安全的
 static void sem_signal(sem_t *sem)
 {
-    if (DEBUG) printf("sem %s signal\n", sem->name);
+    // if (DEBUG) printf("sem %s signal\n", sem->name);
 
     kmt->spin_lock(&sem->lock);
     sem->value++;
