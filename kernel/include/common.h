@@ -7,9 +7,9 @@
 #include <limits.h>
 #include <stdbool.h>
 
-#define DEBUG 0
+#define DEBUG 1
 #define DEBUG_PMM 0
-// #define TEST
+#define TEST
 // #define TRIVIAL_PMM
 
 #define KB *(1 << 10)
@@ -23,6 +23,9 @@
 
 #define PAGE_SIZE (4 KB)
 #define HDR_SIZE (1 KB)
+
+// zzcc 的 MAGIC 值
+#define MAGIC 0x7a7a6363
 
 /*
 addr: 结构体中某个成员变量的地址
@@ -68,9 +71,11 @@ typedef struct task {
     union {
         struct {
             int status;
+            int cpu_id;
             const char *name;
             list_head list;
             Context *context;
+            uint32_t canary;
         };
         uint8_t stack[4096];
     };

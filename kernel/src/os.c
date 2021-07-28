@@ -16,6 +16,8 @@ spinlock_t os_trap_lock;
 //     }
 // }
 
+#ifdef TEST
+
 sem_t empty, fill;
 
 void producer(void *arg)
@@ -37,6 +39,8 @@ void consumer(void *arg)
 
 static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
 
+#endif
+
 // finish all necessary initialization
 // 只在系统启动时被启动的第一个处理器调用，不用担心数据竞争
 static void os_init()
@@ -52,17 +56,16 @@ static void os_init()
     if (DEBUG) printf("init finished\n");
 
 #ifdef TEST
-        // dev->init();
-        // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
-        // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
-#endif
-
+    // dev->init();
+    // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
+    // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
     kmt->sem_init(&empty, "empty", 5);  // 缓冲区大小为 5
     kmt->sem_init(&fill, "fill", 0);
     for (int i = 0; i < 4; i++)  // 4 个生产者
         kmt->create(task_alloc(), "producer", producer, NULL);
     for (int i = 0; i < 5; i++)  // 5 个消费者
         kmt->create(task_alloc(), "consumer", consumer, NULL);
+#endif
 }
 
 // OS启动后每个处理器都必须执行的代码
