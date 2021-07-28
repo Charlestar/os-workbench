@@ -72,10 +72,6 @@ static void idle_entry()
 
 static void kmt_init()
 {
-    kmt->spin_init(&task_lock, "task_lock");
-    os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
-    os->on_irq(INT_MAX, EVENT_NULL, kmt_schedule);      // 总是最后调用
-
     for (int i = 0; i < cpu_count(); i++) {
         // 初始化 idle 进程
         task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
@@ -87,6 +83,10 @@ static void kmt_init()
         task_head[i]->context = kcontext((Area){&task_head[i]->canary + 1, task_head[i] + 1}, idle_entry, NULL);
         currents[i] = task_head[i];
     }
+
+    kmt->spin_init(&task_lock, "task_lock");
+    os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
+    os->on_irq(INT_MAX, EVENT_NULL, kmt_schedule);      // 总是最后调用
 }
 
 // 创建一个线程 (task_t 应当事先被分配好)，这个线程立即就可以被调度执行
