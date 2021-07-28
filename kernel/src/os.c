@@ -89,12 +89,13 @@ static void os_run()
 
     iset(true);
 
-    while (1)
-        ;
+    while (1) {
+        yield();
+    }
 }
 
 // 中断/异常处理程序的唯一入口
-// 在调用前AM已将所有寄存器保存到堆栈上，返回后恢复trap返回的寄存器现场
+// 在调用前 AM 已将所有寄存器保存到堆栈上，返回后恢复 trap 返回的寄存器现场
 // os->trap()是被并行执行的，要用锁且小心管理中断标志位
 static Context *os_trap(Event ev, Context *context)
 {

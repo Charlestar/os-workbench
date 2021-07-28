@@ -19,12 +19,6 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
-    if (!current) {
-        current = current_head;
-    } else {
-        current->context = context;
-    }
-
     task_t *now = current_head;
     bool found = false;
     while (now->next != NULL) {
