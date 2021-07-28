@@ -147,7 +147,7 @@ static void on_irq(int seq, int event, handler_t handler)
             irq_ptr->next = new_irq;
         }
     }
-    if (DEBUG) printf("register callback: seq = %d, event = %d\n", seq, event);
+    if (DEBUG) printf("register callback: seq = %d, event = %d\n", new_irq->seq, new_irq->event);
 }
 
 MODULE_DEF(os) = {
