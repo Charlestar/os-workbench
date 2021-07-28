@@ -19,19 +19,39 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
-    task_t *now = current_head;
-    bool found = false;
-    while (now->next != NULL) {
-        now = now->next;
-        if (now->status == TASK_RUNNABLE) {
-            current = now;
-            found = true;
-            break;
+    kmt->spin_lock(&task_lock);
+
+    bool flag = false;
+    if (current && current->list.next) {
+        list_head *list = current->list.next;
+        while (list) {
+            task_t *task = CONTAINING_RECORD(list, task_t, list);
+            if (task->status == TASK_RUNNABLE) {
+                current = task;
+                flag = true;
+                break;
+            }
+            list = list->next;
         }
     }
-    if (!found) {
+    if (!flag) {
+        task_t *now = current_head;
+        list_head *list = now->list.next;
+        while (list && list != &current->list) {
+            now = CONTAINING_RECORD(list, task_t, list);
+            if (now->status == TASK_RUNNABLE) {
+                current = now;
+                flag = true;
+                break;
+            }
+            list = list->next;
+        }
+    }
+    if (!flag) {
         current = current_head;
     }
+    kmt->spin_unlock(&task_lock);
+
     return current->context;
 }
 
@@ -47,12 +67,10 @@ static void kmt_init()
     os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
     os->on_irq(INT_MAX, EVENT_NULL, kmt_schedule);      // 总是最后调用
 
-    int cpu_num = cpu_count();
-    for (int i = 0; i < cpu_num; i++) {
+    for (int i = 0; i < cpu_count(); i++) {
         // 初始化 idle 进程
         task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
-        task_head[i]->entry = idle_entry;
-        task_head[i]->next = NULL;
+        task_head[i]->list.next = task_head[i]->list.prev = NULL;
         task_head[i]->status = TASK_RUNNABLE;
         task_head[i]->context = kcontext((Area){&task_head[i]->context + 1, task_head[i] + 1}, idle_entry, NULL);
         currents[i] = task_head[i];
@@ -69,10 +87,13 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
 
     task->status = TASK_RUNNABLE;
     task->name = name;
-    task->entry = entry;
     task->context = kcontext((Area){&task->context + 1, task + 1}, entry, arg);
-    task->next = current_head->next;
-    current_head->next = task;
+
+    task->list.next = task->list.prev = NULL;
+    list_head *list = &current_head->list;
+    while (list->next != NULL) list = list->next;
+    list->next = &task->list;
+    task->list.prev = list;
 
     kmt->spin_unlock(&task_lock);
 
@@ -90,9 +111,8 @@ static void kmt_teardown(task_t *task)
     if (DEBUG) printf("task %s teardown\n", task->name);
     kmt->spin_lock(&task_lock);
 
-    task_t *now = current_head;
-    while (now->next != task) now = now->next;
-    now->next = task->next;
+    task->list.prev->next = task->list.next;
+    if (task->list.next) task->list.next->prev = task->list.prev;
     pmm->free(task);
 
     kmt->spin_unlock(&task_lock);
@@ -103,6 +123,7 @@ static void spin_init(spinlock_t *lk, const char *name)
 {
     lk->name = name;
     lk->locked = 0;
+    lk->interrupt = false;
     if (DEBUG) printf("lock %s initialized\n", lk->name);
 }
 
@@ -148,14 +169,15 @@ static void sem_wait(sem_t *sem)
 {
     if (DEBUG) printf("sem %s waiting\n", sem->name);
 
-    kmt->spin_lock(&sem->lock);          // 获得自旋锁
-    sem->value--;                        // 自旋锁保证原子性
-    int flag = false;                    // 标记是否 P 失效
-    if (sem->value < 0) {                // 没有资源，需要等待
-                                         // TODO 直接赋值是否存在问题？
+    kmt->spin_lock(&sem->lock);  // 获得自旋锁
+    sem->value--;                // 自旋锁保证原子性
+    int flag = false;            // 标记是否 P 失效
+    if (sem->value < 0) {        // 没有资源，需要等待
+        kmt->spin_lock(&task_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
         sem->task_list[sem->task_num++] = current;
         flag = true;
+        kmt->spin_unlock(&task_lock);
     }
     kmt->spin_unlock(&sem->lock);
 
@@ -171,15 +193,17 @@ static void sem_signal(sem_t *sem)
 {
     if (DEBUG) printf("sem %s signal\n", sem->name);
 
-    spin_lock(&sem->lock);
+    kmt->spin_lock(&sem->lock);
     sem->value++;
     if (sem->task_num > 0) {
+        kmt->spin_lock(&task_lock);
         int task_id = rand() % sem->task_num;
         current = sem->task_list[task_id];
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         current->status = TASK_RUNNABLE;
+        kmt->spin_unlock(&task_lock);
     }
-    spin_unlock(&sem->lock);
+    kmt->spin_unlock(&sem->lock);
 }
 
 MODULE_DEF(kmt) = {
