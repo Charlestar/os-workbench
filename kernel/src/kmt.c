@@ -232,9 +232,9 @@ static void sem_signal(sem_t *sem)
         kmt->spin_lock(&task_lock);
         int task_id = rand() % sem->task_num;
         current = sem->task_list[task_id];
+        current->status = TASK_RUNNABLE;
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         sem->task_list[sem->task_num + 1] = NULL;
-        current->status = TASK_RUNNABLE;
         kmt->spin_unlock(&task_lock);
     }
     kmt->spin_unlock(&sem->lock);
