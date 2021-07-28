@@ -11,8 +11,10 @@ task_t *task_head[MAX_CPU];
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
 {
+    kmt->spin_lock(&task_lock);
     if (!current) current = current_head;
     current->context = context;
+    kmt->spin_unlock(&task_lock);
     return NULL;
 }
 
@@ -48,7 +50,7 @@ static Context *kmt_schedule(Event ev, Context *context)
         }
     }
     if (!flag) {
-        current = current_head;
+        current = current;
     }
     kmt->spin_unlock(&task_lock);
 
@@ -58,7 +60,9 @@ static Context *kmt_schedule(Event ev, Context *context)
 static void idle_entry()
 {
     iset(true);
-    while (1) yield();
+    while (1) {
+        yield();
+    }
 }
 
 static void kmt_init()
