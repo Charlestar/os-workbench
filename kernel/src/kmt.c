@@ -27,35 +27,47 @@ static Context *kmt_schedule(Event ev, Context *context)
     if (DEBUG) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
 
-    bool flag = false;
-    if (current && current->list.next) {
-        list_head *list = current->list.next;
-        while (list) {
-            task_t *task = CONTAINING_RECORD(list, task_t, list);
-            if (task->status == TASK_RUNNABLE) {
-                current = task;
-                flag = true;
-                break;
-            }
-            list = list->next;
+    int task_num = current_head->list.node_num;
+    list_head *list = current_head->list.next;
+    while (1) {
+        int jump_num = rand() % task_num;
+        while (jump_num-- > 0) list = list->next;
+        task_t *task = CONTAINING_RECORD(list, task_t, list);
+        if (task->status == TASK_RUNNABLE) {
+            current = task;
+            break;
         }
     }
-    if (!flag) {
-        task_t *now = current_head;
-        list_head *list = now->list.next;
-        while (list && list != &current->list) {
-            now = CONTAINING_RECORD(list, task_t, list);
-            if (now->status == TASK_RUNNABLE) {
-                current = now;
-                flag = true;
-                break;
-            }
-            list = list->next;
-        }
-    }
-    if (!flag) {
-        current = current;
-    }
+
+    // bool flag = false;
+    // if (current && current->list.next) {
+    //     list_head *list = current->list.next;
+    //     while (list) {
+    //         task_t *task = CONTAINING_RECORD(list, task_t, list);
+    //         if (task->status == TASK_RUNNABLE) {
+    //             current = task;
+    //             flag = true;
+    //             break;
+    //         }
+    //         list = list->next;
+    //     }
+    // }
+    // if (!flag) {
+    //     task_t *now = current_head;
+    //     list_head *list = now->list.next;
+    //     while (list && list != &current->list) {
+    //         now = CONTAINING_RECORD(list, task_t, list);
+    //         if (now->status == TASK_RUNNABLE) {
+    //             current = now;
+    //             flag = true;
+    //             break;
+    //         }
+    //         list = list->next;
+    //     }
+    // }
+    // if (!flag) {
+    //     current = current;
+    // }
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
     if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, current->cpu_id);
