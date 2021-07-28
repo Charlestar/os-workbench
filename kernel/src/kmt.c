@@ -24,7 +24,7 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
-    if (DEBUG) printf("begin kmt schedule\n");
+    // if (DEBUG) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
 
     int task_num = current_head->list.node_num;
@@ -200,7 +200,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
 // ! 线程安全的
 static void sem_wait(sem_t *sem)
 {
-    // if (DEBUG) printf("sem %s waiting\n", sem->name);
+    if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     sem->value--;                // 自旋锁保证原子性
@@ -212,19 +212,21 @@ static void sem_wait(sem_t *sem)
         flag = true;
         kmt->spin_unlock(&task_lock);
     }
-    kmt->spin_unlock(&sem->lock);
 
-    if (flag) {   // 如果 P 失败，不能继续执行
-                  // (注意此时可能有线程执行 V 操作)
+    if (flag) {  // 如果 P 失败，不能继续执行
+        // (注意此时可能有线程执行 V 操作)
+        kmt->spin_unlock(&sem->lock);
         yield();  // 引发一次上下文切换
+        kmt->spin_lock(&sem->lock);
     }
+    kmt->spin_unlock(&sem->lock);
 }
 
 // V 操作，count 加 1，同时如果有正在睡眠的线程，则把睡眠的线程唤醒
 // ! 线程/中断安全的
 static void sem_signal(sem_t *sem)
 {
-    // if (DEBUG) printf("sem %s signal\n", sem->name);
+    if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);
     sem->value++;
