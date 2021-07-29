@@ -7,7 +7,6 @@
 spinlock_t task_lock;
 
 task_t *currents[MAX_CPU];
-task_t *idles[MAX_CPU];
 task_t *task_head;
 
 // 寄存器现场保存
@@ -45,12 +44,13 @@ static Context *kmt_schedule(Event ev, Context *context)
         }
     }
     if (!flag) {
-        list_head *list = &task_head->list;
+        task_t *now = task_head;
+        list_head *list = now->list.next;
         while (list && list != &current->list) {
-            task_t *task = CONTAINING_RECORD(list, task_t, list);
-            if (task->status == TASK_RUNNABLE) {
+            now = CONTAINING_RECORD(list, task_t, list);
+            if (now->status == TASK_RUNNABLE) {
                 current->status = TASK_RUNNABLE;
-                current = task;
+                current = now;
                 current->status = TASK_RUNNING;
                 flag = true;
                 break;
@@ -60,6 +60,7 @@ static Context *kmt_schedule(Event ev, Context *context)
     }
     if (!flag) {
         current = current;
+        current->status = TASK_RUNNING;
     }
 
     chk_canary(current->canary);
@@ -80,15 +81,17 @@ static void idle_entry()
 
 static void kmt_init()
 {
+    // 初始化 idle 进程
+    // TODO 共用一个idle进程是否可行？
+    task_head = (task_t *)pmm->alloc(sizeof(task_t));
+    task_head->list.next = task_head->list.prev = NULL;
+    // task_head->list.node_num = 0;
+    task_head->canary = MAGIC;
+    task_head->status = TASK_RUNNABLE;
+    task_head->context = kcontext((Area){&task_head->canary + 1, task_head + 1}, idle_entry, NULL);
+
     for (int i = 0; i < cpu_count(); i++) {
-        // 初始化 idle 进程
-        idles[i] = (task_t *)pmm->alloc(sizeof(task_t));
-        idles[i]->list.next = task_head->list.prev = NULL;
-        idles[i]->list.node_num = 0;
-        idles[i]->canary = MAGIC;
-        idles[i]->status = TASK_RUNNABLE;
-        idles[i]->context = kcontext((Area){&task_head->canary + 1, task_head + 1}, idle_entry, NULL);
-        currents[i] = idles[i];
+        currents[i] = task_head;
     }
 
     kmt->spin_init(&task_lock, "task_lock");
@@ -107,21 +110,18 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     task->status = TASK_RUNNABLE;
     task->name = name;
     task->context = kcontext((Area){&task->canary + 1, task + 1}, entry, arg);
-    task->cpu_id = -1;
+    task->cpu_id = cpu_current();
     task->canary = MAGIC;
+
     task->list.next = task->list.prev = NULL;
     task->list.node_num = 0;
-
-    if (task_head == NULL) {
-        task_head = task;
-    } else {
-        list_head *list = &task_head->list;
-        while (list->next != NULL) {
-            list = list->next;
-        }
-        list->next = &task->list;
-        task->list.prev = list;
+    list_head *list = &task_head->list;
+    task_head->list.node_num++;
+    while (list->next != NULL) {
+        list = list->next;
     }
+    list->next = &task->list;
+    task->list.prev = list;
 
     kmt->spin_unlock(&task_lock);
 
@@ -141,12 +141,7 @@ static void kmt_teardown(task_t *task)
 
     list_head *next = task->list.next;
     list_head *prev = task->list.prev;
-    if (prev != NULL) {
-        prev->next = next;
-    } else {
-        task_head = CONTAINING_RECORD(next, task_t, list);
-    }
-
+    prev->next = next;
     if (next != NULL) next->prev = prev;
     pmm->free(task);
 
@@ -204,7 +199,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
 static void sem_wait(sem_t *sem)
 {
     assert(sem != NULL);
-    // if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
+    if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     int flag = false;            // 标记是否 P 失效
@@ -228,7 +223,7 @@ static void sem_wait(sem_t *sem)
 static void sem_signal(sem_t *sem)
 {
     assert(sem != NULL);
-    // if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
+    if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);
     sem->value++;
