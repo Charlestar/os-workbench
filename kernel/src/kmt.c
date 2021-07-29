@@ -43,7 +43,7 @@ static Context *kmt_schedule(Event ev, Context *context)
         }
     }
     if (!flag) {
-        list_head *list = task_head->list.next;
+        list_head *list = &task_head->list;
         while (list && list != &current->list) {
             task_t *task = CONTAINING_RECORD(list, task_t, list);
             if (task->status == TASK_RUNNABLE) {
