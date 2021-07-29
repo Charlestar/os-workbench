@@ -16,8 +16,6 @@ static Context *kmt_context_save(Event ev, Context *context)
     assert(current != NULL);
 
     kmt->spin_lock(&task_lock);
-    printf("%d\n", current->status);
-    assert(current->status == TASK_RUNNING);
     current->context = context;
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
