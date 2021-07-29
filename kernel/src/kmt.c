@@ -13,9 +13,10 @@ task_t *task_head;
 static Context *kmt_context_save(Event ev, Context *context)
 {
     assert(ienabled() == false);
-    assert(current->status == TASK_RUNNING);
-    kmt->spin_lock(&task_lock);
     assert(current != NULL);
+
+    kmt->spin_lock(&task_lock);
+    assert(current->status == TASK_RUNNING);
     current->context = context;
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
