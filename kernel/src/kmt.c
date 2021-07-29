@@ -106,7 +106,7 @@ static void kmt_init()
 }
 
 // 创建一个线程 (task_t 应当事先被分配好)，这个线程立即就可以被调度执行
-// (但调用 create 时中断可能处于关闭状态，在打开中断后它才获得被调度执行的权利)
+// ? (但调用 create 时中断可能处于关闭状态，在打开中断后它才获得被调度执行的权利)
 // 创建的线程永不返回——但它有可能在永远不会被调度执行的情况下被调用 kmt->teardown 回收
 // ! 线程安全的：允许任意线程调用，不会在中断处理程序中调用
 static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), void *arg)
@@ -208,6 +208,7 @@ static void sem_wait(sem_t *sem)
     if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
+    sem->value--;                // 自旋锁保证原子性
     int flag = false;            // 标记是否 P 失效
     if (sem->value == 0) {       // 没有资源，需要等待
         kmt->spin_lock(&task_lock);
@@ -219,12 +220,8 @@ static void sem_wait(sem_t *sem)
 
     if (flag) {  // 如果 P 失败，不能继续执行
         // (注意此时可能有线程执行 V 操作)
-        kmt->spin_unlock(&sem->lock);
-        yield();  // 引发一次上下文切换
-        kmt->spin_lock(&sem->lock);
+        yield();  // 引发一次上下文切换;
     }
-    sem->value--;  // 自旋锁保证原子性
-    kmt->spin_unlock(&sem->lock);
 }
 
 // V 操作，count 加 1，同时如果有正在睡眠的线程，则把睡眠的线程唤醒
@@ -239,6 +236,7 @@ static void sem_signal(sem_t *sem)
     if (sem->task_num > 0) {
         kmt->spin_lock(&task_lock);
         int task_id = rand() % sem->task_num;
+        // TODO 为什么要赋值给 current 才算唤醒？
         current = sem->task_list[task_id];
         current->status = TASK_RUNNABLE;
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
