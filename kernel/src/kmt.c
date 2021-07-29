@@ -13,6 +13,7 @@ task_t *task_head;
 static Context *kmt_context_save(Event ev, Context *context)
 {
     assert(ienabled() == false);
+    assert(current->status == TASK_RUNNING);
     kmt->spin_lock(&task_lock);
     assert(current != NULL);
     current->context = context;
@@ -87,7 +88,7 @@ static void kmt_init()
     task_head->list.next = task_head->list.prev = NULL;
     // task_head->list.node_num = 0;
     task_head->canary = MAGIC;
-    task_head->status = TASK_RUNNABLE;
+    task_head->status = TASK_RUNNING;
     task_head->context = kcontext((Area){&task_head->canary + 1, task_head + 1}, idle_entry, NULL);
 
     for (int i = 0; i < cpu_count(); i++) {
