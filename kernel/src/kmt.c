@@ -57,7 +57,6 @@ static Context *kmt_schedule(Event ev, Context *context)
         }
     }
     if (!flag) {
-        current = current;
         current->status = TASK_RUNNING;
     }
     assert(current != NULL);
@@ -157,6 +156,7 @@ static void spin_init(spinlock_t *lk, const char *name)
     lk->name = name;
     lk->locked = 0;
     lk->interrupt = false;
+    lk->cpu_id = -1;
     if (DEBUG) printf("lock %s initialized\n", lk->name);
 }
 
@@ -171,6 +171,7 @@ static void spin_lock(spinlock_t *lk)
         ;
     }
     lk->interrupt = i;
+    lk->cpu_id = cpu_current();
 }
 
 // 在解除最后一个当前处理器持有的自旋锁之后，需要将处理器的中断"状态恢复"
@@ -178,6 +179,7 @@ static void spin_lock(spinlock_t *lk)
 static void spin_unlock(spinlock_t *lk)
 {
     int i = lk->interrupt;
+    lk->cpu_id = -1;
     atomic_xchg(&lk->locked, 0);
     if (i) iset(true);
 }
