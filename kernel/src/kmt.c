@@ -210,19 +210,23 @@ static void sem_wait(sem_t *sem)
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     int flag = false;            // 标记是否 P 失效
-    sem->value--;                // 自旋锁保证原子性
-    if (sem->value < 0) {        // 没有资源，需要等待
+
+    if (sem->value < 0) {  // 没有资源，需要等待
         kmt->spin_lock(&task_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
         sem->task_list[sem->task_num++] = current;
         flag = true;
         kmt->spin_unlock(&task_lock);
     }
-    kmt->spin_unlock(&sem->lock);
+
     if (flag) {  // 如果 P 失败，不能继续执行
         // (注意此时可能有线程执行 V 操作)
-        yield();  // 引发一次上下文切换
+        kmt->spin_unlock(&sem->lock);
+        yield();                     // 引发一次上下文切换
+        kmt->spin_lock(&sem->lock);  // 获得自旋锁
     }
+    sem->value--;  // 自旋锁保证原子性
+    kmt->spin_unlock(&sem->lock);
 }
 
 // V 操作，count 加 1，同时如果有正在睡眠的线程，则把睡眠的线程唤醒
