@@ -6,6 +6,7 @@
 #include <klib.h>
 #include <limits.h>
 #include <stdbool.h>
+#include <time.h>
 
 #define DEBUG 1
 #define DEBUG_PMM 0
@@ -41,6 +42,7 @@ typedef struct spinlock {
     const char *name;
     int locked;
     bool interrupt;
+    int cpu_id;
 } spinlock_t;
 
 typedef struct listhead {

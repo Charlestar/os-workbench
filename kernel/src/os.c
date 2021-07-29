@@ -45,6 +45,7 @@ static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
 // 只在系统启动时被启动的第一个处理器调用，不用担心数据竞争
 static void os_init()
 {
+    srand((unsigned)time(NULL));
     pmm->init();
     if (DEBUG) printf("pmm init finished\n");
 

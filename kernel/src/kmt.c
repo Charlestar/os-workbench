@@ -181,8 +181,9 @@ static void spin_lock(spinlock_t *lk)
 // ! 线程/中断安全的
 static void spin_unlock(spinlock_t *lk)
 {
+    int i = lk->interrupt;
     atomic_xchg(&lk->locked, 0);
-    if (lk->interrupt) iset(true);
+    if (i) iset(true);
 }
 
 // 初始时 value == 1 可以把信号量当互斥锁；
