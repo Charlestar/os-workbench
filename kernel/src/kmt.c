@@ -30,20 +30,6 @@ static Context *kmt_schedule(Event ev, Context *context)
     // if (DEBUG) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
 
-    // int task_num = current_head->list.node_num;
-    // list_head *list = current_head->list.next;
-    // while (1) {
-    //     int jump_num = rand() % task_num;
-    //     for (int i = 0; i < jump_num; i++) list = list->next;
-    //     task_t *task = CONTAINING_RECORD(list, task_t, list);
-    //     if (task->status == TASK_RUNNABLE) {
-    //         current->status = TASK_RUNNABLE;
-    //         current = task;
-    //         current->status = TASK_RUNNING;
-    //         break;
-    //     }
-    // }
-
     bool flag = false;
     if (current && current->list.next) {
         list_head *list = current->list.next;
@@ -119,13 +105,13 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     task->status = TASK_RUNNABLE;
     task->name = name;
     task->context = kcontext((Area){&task->canary + 1, task + 1}, entry, arg);
-    task->cpu_id = cpu_current();
+    task->cpu_id = rand() % cpu_count();
     task->canary = MAGIC;
 
     task->list.next = task->list.prev = NULL;
     task->list.node_num = 0;
-    list_head *list = &current_head->list;
-    current_head->list.node_num++;
+    list_head *list = &task_head[task->cpu_id]->list;
+    // current_head->list.node_num++;
     while (list->next != NULL) {
         list = list->next;
     }
