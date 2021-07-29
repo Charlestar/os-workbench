@@ -208,19 +208,19 @@ static void sem_wait(sem_t *sem)
     if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
-    sem->value--;                // 自旋锁保证原子性
     int flag = false;            // 标记是否 P 失效
-    if (sem->value == 0) {       // 没有资源，需要等待
+    sem->value--;                // 自旋锁保证原子性
+    if (sem->value < 0) {        // 没有资源，需要等待
         kmt->spin_lock(&task_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
         sem->task_list[sem->task_num++] = current;
         flag = true;
         kmt->spin_unlock(&task_lock);
     }
-
+    kmt->spin_unlock(&sem->lock);
     if (flag) {  // 如果 P 失败，不能继续执行
         // (注意此时可能有线程执行 V 操作)
-        yield();  // 引发一次上下文切换;
+        yield();  // 引发一次上下文切换
     }
 }
 
@@ -236,7 +236,6 @@ static void sem_signal(sem_t *sem)
     if (sem->task_num > 0) {
         kmt->spin_lock(&task_lock);
         int task_id = rand() % sem->task_num;
-        // TODO 为什么要赋值给 current 才算唤醒？
         sem->task_list[task_id]->status = TASK_RUNNABLE;
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         sem->task_list[sem->task_num + 1] = NULL;
