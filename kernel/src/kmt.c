@@ -237,8 +237,7 @@ static void sem_signal(sem_t *sem)
         kmt->spin_lock(&task_lock);
         int task_id = rand() % sem->task_num;
         // TODO 为什么要赋值给 current 才算唤醒？
-        current = sem->task_list[task_id];
-        current->status = TASK_RUNNABLE;
+        sem->task_list[task_id]->status = TASK_RUNNABLE;
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         sem->task_list[sem->task_num + 1] = NULL;
         kmt->spin_unlock(&task_lock);
