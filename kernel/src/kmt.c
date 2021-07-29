@@ -14,6 +14,7 @@ task_t *task_head[MAX_CPU];
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
 {
+    assert(ienabled() == false);
     kmt->spin_lock(&task_lock);
     assert(current != NULL);
     current->context = context;
@@ -25,6 +26,7 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
+    assert(ienabled() == false);
     // if (DEBUG) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
 
@@ -35,8 +37,9 @@ static Context *kmt_schedule(Event ev, Context *context)
         for (int i = 0; i < jump_num; i++) list = list->next;
         task_t *task = CONTAINING_RECORD(list, task_t, list);
         if (task->status == TASK_RUNNABLE) {
+            current->status = TASK_RUNNABLE;
             current = task;
-            // current->status = TASK_RUNNING;
+            current->status = TASK_RUNNING;
             break;
         }
     }
@@ -210,23 +213,19 @@ static void sem_wait(sem_t *sem)
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     int flag = false;            // 标记是否 P 失效
-
-    if (sem->value < 0) {  // 没有资源，需要等待
+    sem->value--;                // 自旋锁保证原子性
+    if (sem->value < 0) {        // 没有资源，需要等待
         kmt->spin_lock(&task_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
         sem->task_list[sem->task_num++] = current;
         flag = true;
         kmt->spin_unlock(&task_lock);
     }
-
+    kmt->spin_unlock(&sem->lock);
     if (flag) {  // 如果 P 失败，不能继续执行
         // (注意此时可能有线程执行 V 操作)
-        kmt->spin_unlock(&sem->lock);
-        yield();                     // 引发一次上下文切换
-        kmt->spin_lock(&sem->lock);  // 获得自旋锁
+        yield();  // 引发一次上下文切换
     }
-    sem->value--;  // 自旋锁保证原子性
-    kmt->spin_unlock(&sem->lock);
 }
 
 // V 操作，count 加 1，同时如果有正在睡眠的线程，则把睡眠的线程唤醒
