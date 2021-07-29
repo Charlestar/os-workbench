@@ -59,6 +59,7 @@ static Context *kmt_schedule(Event ev, Context *context)
     if (!flag) {
         current = current;
     }
+
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
     if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, current->cpu_id);
@@ -105,13 +106,13 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     task->status = TASK_RUNNABLE;
     task->name = name;
     task->context = kcontext((Area){&task->canary + 1, task + 1}, entry, arg);
-    task->cpu_id = rand() % cpu_count();
+    task->cpu_id = cpu_current();
     task->canary = MAGIC;
 
     task->list.next = task->list.prev = NULL;
     task->list.node_num = 0;
-    list_head *list = &task_head[task->cpu_id]->list;
-    // current_head->list.node_num++;
+    list_head *list = &current_head->list;
+    current_head->list.node_num++;
     while (list->next != NULL) {
         list = list->next;
     }
