@@ -35,7 +35,9 @@ static Context *kmt_schedule(Event ev, Context *context)
         while (list) {
             task_t *task = CONTAINING_RECORD(list, task_t, list);
             if (task->status == TASK_RUNNABLE) {
+                current->status = TASK_RUNNABLE;
                 current = task;
+                current->status = TASK_RUNNING;
                 flag = true;
                 break;
             }
@@ -43,12 +45,13 @@ static Context *kmt_schedule(Event ev, Context *context)
         }
     }
     if (!flag) {
-        task_t *now = task_head;
-        list_head *list = &now->list;
+        list_head *list = &task_head->list;
         while (list && list != &current->list) {
-            now = CONTAINING_RECORD(list, task_t, list);
-            if (now->status == TASK_RUNNABLE) {
-                current = now;
+            task_t *task = CONTAINING_RECORD(list, task_t, list);
+            if (task->status == TASK_RUNNABLE) {
+                current->status = TASK_RUNNABLE;
+                current = task;
+                current->status = TASK_RUNNING;
                 flag = true;
                 break;
             }
@@ -61,7 +64,7 @@ static Context *kmt_schedule(Event ev, Context *context)
 
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
-    if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, current->cpu_id);
+    if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, cpu_current());
 
     return current->context;
 }
