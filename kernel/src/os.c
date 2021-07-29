@@ -48,10 +48,10 @@ static void os_init()
     pmm->init();
     if (DEBUG) printf("pmm init finished\n");
 
+    kmt->spin_init(&os_trap_lock, "os_trap_lock");
+
     kmt->init();
     if (DEBUG) printf("kmt init finished\n");
-
-    kmt->spin_init(&os_trap_lock, "os_trap_lock");
 
     if (DEBUG) printf("init finished\n");
 

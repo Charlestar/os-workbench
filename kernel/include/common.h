@@ -63,7 +63,7 @@ typedef struct page {
     uint64_t bitmap[64];  // 64 * 64 = 4096 bits = 512 bytes
 } page_t;
 
-enum { TASK_BLOCKED, TASK_RUNNABLE } task_status;
+enum { TASK_BLOCKED, TASK_RUNNABLE, TASK_RUNNING } task_status;
 
 // 使用union和4096，保证一个 task 占据一个页面，利于 pmm 创建和维护
 // 由于不拷贝 kernel.h 必须实现成 struct，相当与多嵌套了一层
