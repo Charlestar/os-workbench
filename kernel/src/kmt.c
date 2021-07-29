@@ -206,7 +206,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
 static void sem_wait(sem_t *sem)
 {
     assert(sem != NULL);
-    if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
+    // if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     int flag = false;            // 标记是否 P 失效
@@ -230,7 +230,7 @@ static void sem_wait(sem_t *sem)
 static void sem_signal(sem_t *sem)
 {
     assert(sem != NULL);
-    if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
+    // if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);
     sem->value++;
