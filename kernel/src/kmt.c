@@ -7,6 +7,7 @@
 spinlock_t task_lock;
 
 task_t *currents[MAX_CPU];
+task_t *idles[MAX_CPU];
 task_t *task_head;
 
 // 寄存器现场保存
@@ -91,7 +92,12 @@ static void kmt_init()
     task_head->context = kcontext((Area){&task_head->canary + 1, task_head + 1}, idle_entry, NULL);
 
     for (int i = 0; i < cpu_count(); i++) {
-        currents[i] = task_head;
+        idles[i] = (task_t *)pmm->alloc(sizeof(task_t));
+        idles[i]->list.next = idles[i]->list.prev = NULL;
+        idles[i]->canary = MAGIC;
+        idles[i]->status = TASK_RUNNABLE;
+        idles[i]->context = kcontext((Area){&idles[i]->canary + 1, idles[i] + 1}, idle_entry, NULL);
+        currents[i] = idles[i];
     }
 
     kmt->spin_init(&task_lock, "task_lock");
