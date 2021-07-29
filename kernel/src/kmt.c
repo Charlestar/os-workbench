@@ -1,15 +1,13 @@
 #include <common.h>
 
 #define current currents[cpu_current()]
-#define current_head task_head[cpu_current()]
 
 #define chk_canary(value) assert(MAGIC == (uint32_t)value);
 
 spinlock_t task_lock;
 
 task_t *currents[MAX_CPU];
-// TODO 这样如果在init中创建，就全绑定在0号CPU上了，别的 CPU 无法执行
-task_t *task_head[MAX_CPU];
+task_t *task_head;
 
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
@@ -44,7 +42,7 @@ static Context *kmt_schedule(Event ev, Context *context)
         }
     }
     if (!flag) {
-        task_t *now = current_head;
+        task_t *now = task_head;
         list_head *list = now->list.next;
         while (list && list != &current->list) {
             now = CONTAINING_RECORD(list, task_t, list);
@@ -78,16 +76,17 @@ static void idle_entry()
 
 static void kmt_init()
 {
+    // 初始化 idle 进程
+    // TODO 共用一个idle进程是否可行？
+    task_head = (task_t *)pmm->alloc(sizeof(task_t));
+    task_head->list.next = task_head->list.prev = NULL;
+    // task_head->list.node_num = 0;
+    task_head->canary = MAGIC;
+    task_head->status = TASK_RUNNABLE;
+    task_head->context = kcontext((Area){&task_head->canary + 1, task_head + 1}, idle_entry, NULL);
+
     for (int i = 0; i < cpu_count(); i++) {
-        // 初始化 idle 进程
-        task_head[i] = (task_t *)pmm->alloc(sizeof(task_t));
-        task_head[i]->list.next = task_head[i]->list.prev = NULL;
-        task_head[i]->list.node_num = 0;
-        task_head[i]->cpu_id = i;
-        task_head[i]->canary = MAGIC;
-        task_head[i]->status = TASK_RUNNABLE;
-        task_head[i]->context = kcontext((Area){&task_head[i]->canary + 1, task_head[i] + 1}, idle_entry, NULL);
-        currents[i] = task_head[i];
+        currents[i] = task_head;
     }
 
     kmt->spin_init(&task_lock, "task_lock");
@@ -111,8 +110,8 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
 
     task->list.next = task->list.prev = NULL;
     task->list.node_num = 0;
-    list_head *list = &current_head->list;
-    current_head->list.node_num++;
+    list_head *list = &task_head->list;
+    task_head->list.node_num++;
     while (list->next != NULL) {
         list = list->next;
     }
@@ -140,7 +139,6 @@ static void kmt_teardown(task_t *task)
     prev->next = next;
     if (next != NULL) next->prev = prev;
     pmm->free(task);
-    task_head[task->cpu_id]->list.node_num--;
 
     kmt->spin_unlock(&task_lock);
 }
