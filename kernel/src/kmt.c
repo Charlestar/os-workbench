@@ -182,6 +182,18 @@ static void spin_unlock(spinlock_t *lk)
     if (i) iset(true);
 }
 
+static bool spin_holding(spinlock_t *lk)
+{
+    bool i = ienabled();
+    iset(false);
+    bool hold = false;
+    if (lk->locked && lk->cpu_id == cpu_current()) {
+        hold = true;
+    }
+    iset(i);
+    return hold;
+}
+
 // 初始时 value == 1 可以把信号量当互斥锁；
 // 初始时 value == 0 可以把信号量作为生产者-消费者缓冲区管理实现
 // ! 线程安全的
@@ -231,12 +243,13 @@ static void sem_signal(sem_t *sem)
     kmt->spin_lock(&sem->lock);
     sem->value++;
     if (sem->task_num > 0) {
-        kmt->spin_lock(&os_trap_lock);
+        bool hold = spin_holding(&os_trap_lock);
+        if (!hold) kmt->spin_lock(&os_trap_lock);
         int task_id = rand() % sem->task_num;
         sem->task_list[task_id]->status = TASK_RUNNABLE;
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         sem->task_list[sem->task_num + 1] = NULL;
-        kmt->spin_unlock(&os_trap_lock);
+        if (!hold) kmt->spin_unlock(&os_trap_lock);
     }
     kmt->spin_unlock(&sem->lock);
 }
