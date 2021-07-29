@@ -45,7 +45,6 @@ static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
 // 只在系统启动时被启动的第一个处理器调用，不用担心数据竞争
 static void os_init()
 {
-    srand((unsigned)time(NULL));
     pmm->init();
     if (DEBUG) printf("pmm init finished\n");
 
@@ -60,6 +59,7 @@ static void os_init()
     // dev->init();
     // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
     // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
+    srand((unsigned)time(NULL));
     kmt->sem_init(&empty, "empty", 5);  // 缓冲区大小为 5
     kmt->sem_init(&fill, "fill", 0);
     for (int i = 0; i < 4; i++)  // 4 个生产者
