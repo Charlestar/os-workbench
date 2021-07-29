@@ -4,7 +4,7 @@
 
 #define chk_canary(value) assert(MAGIC == (uint32_t)value);
 
-spinlock_t task_lock;
+extern spinlock_t os_trap_lock;
 
 task_t *currents[MAX_CPU];
 task_t *idles[MAX_CPU];
@@ -16,10 +16,8 @@ static Context *kmt_context_save(Event ev, Context *context)
     assert(ienabled() == false);
     assert(current != NULL);
 
-    kmt->spin_lock(&task_lock);
     current->context = context;
     chk_canary(current->canary);
-    kmt->spin_unlock(&task_lock);
     return NULL;
 }
 
@@ -28,7 +26,6 @@ static Context *kmt_schedule(Event ev, Context *context)
 {
     assert(ienabled() == false);
     // if (DEBUG) printf("begin kmt schedule\n");
-    kmt->spin_lock(&task_lock);
 
     bool flag = false;
     if (current && current->list.next) {
@@ -65,7 +62,7 @@ static Context *kmt_schedule(Event ev, Context *context)
     }
     assert(current != NULL);
     chk_canary(current->canary);
-    kmt->spin_unlock(&task_lock);
+
     if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, cpu_current());
 
     return current->context;
@@ -94,7 +91,6 @@ static void kmt_init()
         currents[i] = idles[i];
     }
 
-    kmt->spin_init(&task_lock, "task_lock");
     os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
     os->on_irq(INT_MAX, EVENT_NULL, kmt_schedule);      // 总是最后调用
 }
@@ -105,7 +101,7 @@ static void kmt_init()
 // ! 线程安全的：允许任意线程调用，不会在中断处理程序中调用
 static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), void *arg)
 {
-    kmt->spin_lock(&task_lock);
+    kmt->spin_lock(&os_trap_lock);
 
     task->status = TASK_RUNNABLE;
     task->name = name;
@@ -126,7 +122,7 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
         task->list.prev = list;
     }
 
-    kmt->spin_unlock(&task_lock);
+    kmt->spin_unlock(&os_trap_lock);
 
     if (DEBUG) printf("create task %s\n", task->name);
 
@@ -140,7 +136,7 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
 static void kmt_teardown(task_t *task)
 {
     if (DEBUG) printf("task %s teardown\n", task->name);
-    kmt->spin_lock(&task_lock);
+    kmt->spin_lock(&os_trap_lock);
 
     list_head *next = task->list.next;
     list_head *prev = task->list.prev;
@@ -152,7 +148,7 @@ static void kmt_teardown(task_t *task)
     if (next != NULL) next->prev = prev;
     pmm->free(task);
 
-    kmt->spin_unlock(&task_lock);
+    kmt->spin_unlock(&os_trap_lock);
 }
 
 // ! 线程/中断安全的
@@ -206,17 +202,17 @@ static void sem_init(sem_t *sem, const char *name, int value)
 static void sem_wait(sem_t *sem)
 {
     assert(sem != NULL);
-    // if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
+    if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     int flag = false;            // 标记是否 P 失效
     sem->value--;                // 自旋锁保证原子性
     if (sem->value < 0) {        // 没有资源，需要等待
-        kmt->spin_lock(&task_lock);
+        kmt->spin_lock(&os_trap_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
         sem->task_list[sem->task_num++] = current;
         flag = true;
-        kmt->spin_unlock(&task_lock);
+        kmt->spin_unlock(&os_trap_lock);
     }
     kmt->spin_unlock(&sem->lock);
     if (flag) {  // 如果 P 失败，不能继续执行
@@ -230,17 +226,17 @@ static void sem_wait(sem_t *sem)
 static void sem_signal(sem_t *sem)
 {
     assert(sem != NULL);
-    // if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
+    if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);
     sem->value++;
     if (sem->task_num > 0) {
-        kmt->spin_lock(&task_lock);
+        kmt->spin_lock(&os_trap_lock);
         int task_id = rand() % sem->task_num;
         sem->task_list[task_id]->status = TASK_RUNNABLE;
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         sem->task_list[sem->task_num + 1] = NULL;
-        kmt->spin_unlock(&task_lock);
+        kmt->spin_unlock(&os_trap_lock);
     }
     kmt->spin_unlock(&sem->lock);
 }
