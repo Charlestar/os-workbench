@@ -86,9 +86,8 @@ static void kmt_init()
     // TODO 共用一个idle进程是否可行？
     task_head = (task_t *)pmm->alloc(sizeof(task_t));
     task_head->list.next = task_head->list.prev = NULL;
-    // task_head->list.node_num = 0;
     task_head->canary = MAGIC;
-    task_head->status = TASK_RUNNING;
+    task_head->status = TASK_RUNNABLE;
     task_head->context = kcontext((Area){&task_head->canary + 1, task_head + 1}, idle_entry, NULL);
 
     for (int i = 0; i < cpu_count(); i++) {
@@ -115,9 +114,8 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     task->canary = MAGIC;
 
     task->list.next = task->list.prev = NULL;
-    task->list.node_num = 0;
     list_head *list = &task_head->list;
-    task_head->list.node_num++;
+
     while (list->next != NULL) {
         list = list->next;
     }
