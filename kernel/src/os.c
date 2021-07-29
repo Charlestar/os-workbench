@@ -59,7 +59,7 @@ static void os_init()
     // dev->init();
     // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
     // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
-    srand((unsigned)time(NULL));
+    // srand((unsigned)time(NULL));
     kmt->sem_init(&empty, "empty", 5);  // 缓冲区大小为 5
     kmt->sem_init(&fill, "fill", 0);
     for (int i = 0; i < 4; i++)  // 4 个生产者
