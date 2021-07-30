@@ -1,4 +1,5 @@
 #include <common.h>
+#include <devices.h>
 
 // static void vfs_init();
 // static int vfs_write(int fd, void *buf, int count);

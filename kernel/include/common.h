@@ -5,6 +5,7 @@
 #include <klib-macros.h>
 #include <klib.h>
 #include <limits.h>
+
 // #include <stdbool.h>
 // #include <time.h>
 
@@ -12,7 +13,7 @@
 #define DEBUG_PMM 0
 #define DEBUG_KMT 0
 // #define TEST_KMT
-// #define TEST
+#define TEST
 // #define TRIVIAL_PMM
 
 #define KB *(1 << 10)

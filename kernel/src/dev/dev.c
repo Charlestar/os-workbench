@@ -1,4 +1,3 @@
-#include <devices.h>
 #include <os.h>
 
 // imput 支持读取键盘的输入

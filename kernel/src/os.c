@@ -1,9 +1,12 @@
 #include <common.h>
+#include <devices.h>
 
 irq_t *irq_head = NULL;
 spinlock_t os_trap_lock;
 
 #ifdef TEST
+static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
+
 static void tty_reader(void *arg)
 {
     device_t *tty = dev->lookup(arg);
@@ -69,7 +72,6 @@ static void os_init()
     dev->init();
     kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
     kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
-    srand((unsigned)time(NULL));
 #endif
     if (DEBUG) printf("init finished\n");
 }

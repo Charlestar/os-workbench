@@ -1,5 +1,7 @@
-#include <common.h>
+#ifndef DEVICES_H__
+#define DEVICES_H__
 
+#include <common.h>
 typedef struct devops {
     int (*init)(device_t *dev);
     int (*read)(device_t *dev, int offset, void *buf, int count);
@@ -7,12 +9,12 @@ typedef struct devops {
 } devops_t;
 extern devops_t tty_ops, fb_ops, sd_ops, input_ops;
 
-typedef struct device {
+struct device {
     const char *name;
     int id;
     void *ptr;
     devops_t *ops;
-} device_t;
+};
 
 // Input
 // -------------------------------------------------------------------
@@ -101,3 +103,5 @@ typedef struct {
     uint32_t blkcnt, blksz;
     uint8_t *buf;
 } sd_t;
+
+#endif
