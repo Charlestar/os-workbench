@@ -49,8 +49,8 @@ static Context *kmt_context_save(Event ev, Context *context)
     }
     assert(current != NULL);
     current->context = context;
+    if (current->status == TASK_RUNNING) current->status = TASK_SLEEPING;
     if (current != idle) {
-        if (current->status == TASK_RUNNING) current->status = TASK_SLEEPING;
         last = current;
     }
     chk_canary(current->canary);
