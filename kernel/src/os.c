@@ -51,11 +51,10 @@ static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
 // 只在系统启动时被启动的第一个处理器调用，不用担心数据竞争
 static void os_init()
 {
-    pmm->init();
-    if (DEBUG) printf("pmm init finished\n");
-
     kmt->spin_init(&os_trap_lock, "os_trap_lock");
 
+    pmm->init();
+    if (DEBUG) printf("pmm init finished\n");
     kmt->init();
     if (DEBUG) printf("kmt init finished\n");
 
@@ -70,9 +69,14 @@ static void os_init()
 
 #ifdef TEST
     dev->init();
+    if (DEBUG) printf("dev init finished\n");
     kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
     kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
 #endif
+
+    vfs->init();
+    if (DEBUG) printf("vfs init finished\n");
+
     if (DEBUG) printf("init finished\n");
 }
 
