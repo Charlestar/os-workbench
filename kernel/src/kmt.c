@@ -44,7 +44,7 @@ static Context *kmt_context_save(Event ev, Context *context)
     kmt->spin_lock(&task_lock);
 
     if (last) {
-        if (last != idle) add_task(last);
+        add_task(last);
         last = NULL;
     }
     assert(current != NULL);
@@ -74,7 +74,7 @@ static Context *kmt_schedule(Event ev, Context *context)
         list = list->next;
     }
 
-    if (current != idle) del_task(current);
+    del_task(current);
 
     assert(current != NULL);
     chk_canary(current->canary);
