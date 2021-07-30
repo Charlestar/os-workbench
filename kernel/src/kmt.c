@@ -232,8 +232,10 @@ static void sem_wait(sem_t *sem)
     kmt->spin_unlock(&sem->lock);
     if (flag) {  // 如果 P 失败，不能继续执行
         // (注意此时可能有线程执行 V 操作)
-        yield();  // 引发一次上下文切换
-        assert(current->status != TASK_RUNNABLE);
+        while (current->status == TASK_BLOCKED) {
+            yield();  // 引发一次上下文切换
+        }
+        assert(current->status == TASK_RUNNING);
     }
 }
 
