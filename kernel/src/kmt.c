@@ -13,18 +13,36 @@ task_t *idles[MAX_CPU];
 list_head *task_head;
 list_head *task_tail;
 
+static void add_task(task_t *task)
+{
+    assert(task_tail->next == NULL);
+    task_tail->next = &task->list;
+    task->list.prev = task_tail;
+    task_tail = &task->list;
+}
+
+static void del_task(task_t *task)
+{
+    list_head *next = task->list.next;
+    list_head *prev = task->list.prev;
+    prev->next = next;
+
+    if (next != NULL) {
+        next->prev = prev;
+    } else {
+        assert(task_tail == &task->list);
+        task_tail = prev;
+    }
+    task->list.next = task->list.prev = NULL;
+}
+
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
 {
     kmt->spin_lock(&task_lock);
 
     if (last) {
-        list_head *list = task_tail;
-        assert(list->next == NULL);
-        list->next = &last->list;
-        last->list.prev = list;
-        task_tail = &last->list;
-        task_tail->next = NULL;
+        add_task(last);
         last = NULL;
     }
     assert(current != NULL);
@@ -53,15 +71,7 @@ static Context *kmt_schedule(Event ev, Context *context)
         list = list->next;
     }
 
-    list_head *next = current->list.next;
-    list_head *prev = current->list.prev;
-    prev->next = next;
-
-    if (next != NULL) {
-        next->prev = prev;
-    } else {
-        task_tail = prev;
-    }
+    del_task(current);
 
     assert(current != NULL);
     chk_canary(current->canary);
@@ -117,10 +127,7 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     task->canary = MAGIC;
     task->list.next = task->list.prev = NULL;
 
-    assert(task_tail->next == NULL);
-    task_tail->next = &task->list;
-    task->list.prev = task_tail;
-    task_tail = &task->list;
+    add_task(task);
 
     if (DEBUG) printf("create task %s\n", task->name);
 
@@ -137,17 +144,10 @@ static void kmt_teardown(task_t *task)
     if (DEBUG) printf("task %s teardown\n", task->name);
 
     kmt->spin_lock(&task_lock);
-    list_head *next = task->list.next;
-    list_head *prev = task->list.prev;
-    prev->next = next;
 
-    if (next != NULL) {
-        next->prev = prev;
-    } else {
-        assert(&task->list == task_tail);
-        task_tail = prev;
-    }
+    del_task(task);
     pmm->free(task);
+
     kmt->spin_unlock(&task_lock);
 }
 
