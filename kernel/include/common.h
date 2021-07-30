@@ -73,7 +73,6 @@ typedef struct task {
     union {
         struct {
             int status;
-            bool suspended;
             int cpu_id;
             const char *name;
             list_head list;

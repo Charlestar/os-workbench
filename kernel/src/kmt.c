@@ -10,21 +10,25 @@ spinlock_t task_lock;
 task_t *currents[MAX_CPU];
 task_t *lasts[MAX_CPU];
 task_t *idles[MAX_CPU];
-task_t *task_head;
+list_head *task_head;
+list_head *task_tail;
 
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
 {
     kmt->spin_lock(&task_lock);
-    assert(ienabled() == false);
 
     if (last) {
-        last->suspended = false;
+        list_head *list = task_tail;
+        assert(list->next == NULL);
+        list->next = &last->list;
+        last->list.prev = list;
+        task_tail = &last->list;
+        task_tail->next = NULL;
         last = NULL;
     }
     assert(current != NULL);
     current->context = context;
-    current->suspended = true;
     if (current->status == TASK_RUNNING) current->status = TASK_SLEEPING;
     last = current;
     chk_canary(current->canary);
@@ -37,37 +41,28 @@ static Context *kmt_schedule(Event ev, Context *context)
 {
     // if (DEBUG) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
-    assert(ienabled() == false);
-    bool flag = false;
-    if (current && current->list.next) {
-        list_head *list = current->list.next;
-        while (list) {
-            task_t *task = CONTAINING_RECORD(list, task_t, list);
-            if (task->status == TASK_SLEEPING && task->suspended == false) {
-                current = task;
-                current->status = TASK_RUNNING;
-                flag = true;
-                break;
-            }
-            list = list->next;
+
+    list_head *list = task_head->next;
+    while (list) {
+        task_t *task = CONTAINING_RECORD(list, task_t, list);
+        if (task->status == TASK_SLEEPING) {
+            current = task;
+            current->status = TASK_RUNNING;
+            break;
         }
+        list = list->next;
     }
-    if (!flag) {
-        list_head *list = &task_head->list;
-        while (list && list != &current->list) {
-            task_t *task = CONTAINING_RECORD(list, task_t, list);
-            if (task->status == TASK_SLEEPING && task->suspended == false) {
-                current = task;
-                current->status = TASK_RUNNING;
-                flag = true;
-                break;
-            }
-            list = list->next;
-        }
+
+    list_head *next = current->list.next;
+    list_head *prev = current->list.prev;
+    prev->next = next;
+
+    if (next != NULL) {
+        next->prev = prev;
+    } else {
+        task_tail = prev;
     }
-    if (!flag) {
-        current->status = TASK_RUNNING;
-    }
+
     assert(current != NULL);
     chk_canary(current->canary);
     if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, cpu_current());
@@ -87,17 +82,20 @@ static void idle_entry()
 
 static void kmt_init()
 {
-    task_head = NULL;
+    task_head = (list_head *)pmm->alloc(sizeof(list_head));
+    task_head->next = task_head->prev = NULL;
+    task_tail = task_head;
 
     for (int i = 0; i < cpu_count(); i++) {
         // 初始化 idle 进程
         idles[i] = (task_t *)pmm->alloc(sizeof(task_t));
         idles[i]->list.next = idles[i]->list.prev = NULL;
         idles[i]->canary = MAGIC;
-        idles[i]->status = TASK_SLEEPING;
+        idles[i]->status = TASK_RUNNING;
         idles[i]->context = kcontext((Area){&idles[i]->canary + 1, idles[i] + 1}, idle_entry, NULL);
         currents[i] = idles[i];
     }
+
     kmt->spin_init(&task_lock, "task_lock");
     os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
     os->on_irq(INT_MAX, EVENT_NULL, kmt_schedule);      // 总是最后调用
@@ -110,6 +108,7 @@ static void kmt_init()
 static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), void *arg)
 {
     assert(task != NULL);
+
     kmt->spin_lock(&task_lock);
     task->status = TASK_SLEEPING;
     task->name = name;
@@ -117,19 +116,12 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     task->cpu_id = cpu_current();
     task->canary = MAGIC;
     task->list.next = task->list.prev = NULL;
-    task->suspended = false;
 
-    if (task_head == NULL) {
-        task_head = task;
-    } else {
-        list_head *list = &task_head->list;
+    assert(task_tail->next == NULL);
+    task_tail->next = &task->list;
+    task->list.prev = task_tail;
+    task_tail = &task->list;
 
-        while (list->next != NULL) {
-            list = list->next;
-        }
-        list->next = &task->list;
-        task->list.prev = list;
-    }
     if (DEBUG) printf("create task %s\n", task->name);
 
     kmt->spin_unlock(&task_lock);
@@ -143,16 +135,18 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
 static void kmt_teardown(task_t *task)
 {
     if (DEBUG) printf("task %s teardown\n", task->name);
+
     kmt->spin_lock(&task_lock);
     list_head *next = task->list.next;
     list_head *prev = task->list.prev;
-    if (prev != NULL) {
-        prev->next = next;
+    prev->next = next;
+
+    if (next != NULL) {
+        next->prev = prev;
     } else {
-        assert(task_head == task);
-        task_head = CONTAINING_RECORD(next, task_t, list);
+        assert(&task->list == task_tail);
+        task_tail = prev;
     }
-    if (next != NULL) next->prev = prev;
     pmm->free(task);
     kmt->spin_unlock(&task_lock);
 }
@@ -231,7 +225,6 @@ static void sem_wait(sem_t *sem)
 
         kmt->spin_lock(&task_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
-        current->suspended = true;
         kmt->spin_unlock(&task_lock);
 
         sem->task_list[sem->task_num++] = current;
