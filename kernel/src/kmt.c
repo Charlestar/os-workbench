@@ -21,8 +21,14 @@ static Context *kmt_context_save(Event ev, Context *context)
     kmt->spin_lock(&task_lock);
     assert(ienabled() == false);
     assert(current != NULL);
+    if (last) {
+        last->suspended = 0;
+        last = NULL;
+    }
 
     current->context = context;
+    current->suspended = 1;
+    last = current;
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
     return NULL;
@@ -39,8 +45,8 @@ static Context *kmt_schedule(Event ev, Context *context)
         list_head *list = current->list.next;
         while (list) {
             task_t *task = CONTAINING_RECORD(list, task_t, list);
-            if (task->status == TASK_RUNNABLE) {
-                current->status = TASK_RUNNABLE;
+            if (task->status == TASK_SLEEPING && task->suspended == 0) {
+                current->status = TASK_SLEEPING;
                 current = task;
                 current->status = TASK_RUNNING;
                 flag = true;
@@ -53,8 +59,8 @@ static Context *kmt_schedule(Event ev, Context *context)
         list_head *list = &task_head->list;
         while (list && list != &current->list) {
             task_t *task = CONTAINING_RECORD(list, task_t, list);
-            if (task->status == TASK_RUNNABLE) {
-                current->status = TASK_RUNNABLE;
+            if (task->status == TASK_SLEEPING && task->suspended == 0) {
+                current->status = TASK_SLEEPING;
                 current = task;
                 current->status = TASK_RUNNING;
                 flag = true;
@@ -92,7 +98,7 @@ static void kmt_init()
         idles[i] = (task_t *)pmm->alloc(sizeof(task_t));
         idles[i]->list.next = idles[i]->list.prev = NULL;
         idles[i]->canary = MAGIC;
-        idles[i]->status = TASK_RUNNABLE;
+        idles[i]->status = TASK_SLEEPING;
         idles[i]->context = kcontext((Area){&idles[i]->canary + 1, idles[i] + 1}, idle_entry, NULL);
         currents[i] = idles[i];
     }
@@ -109,12 +115,13 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
 {
     assert(task != NULL);
     kmt->spin_lock(&task_lock);
-    task->status = TASK_RUNNABLE;
+    task->status = TASK_SLEEPING;
     task->name = name;
     task->context = kcontext((Area){&task->canary + 1, task + 1}, entry, arg);
     task->cpu_id = cpu_current();
     task->canary = MAGIC;
     task->list.next = task->list.prev = NULL;
+    task->suspended = 0;
 
     if (task_head == NULL) {
         task_head = task;
@@ -250,7 +257,7 @@ static void sem_signal(sem_t *sem)
     if (sem->task_num > 0) {
         kmt->spin_lock(&task_lock);
         int task_id = rand() % sem->task_num;
-        sem->task_list[task_id]->status = TASK_RUNNABLE;
+        sem->task_list[task_id]->status = TASK_SLEEPING;
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         sem->task_list[sem->task_num + 1] = NULL;
         kmt->spin_unlock(&task_lock);
