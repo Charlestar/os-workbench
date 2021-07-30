@@ -2,21 +2,24 @@
 
 irq_t *irq_head = NULL;
 spinlock_t os_trap_lock;
-// static void tty_reader(void *arg)
-// {
-//     device_t *tty = dev->lookup(arg);
-//     char cmd[128], resp[128], ps[16];
-//     snprintf(ps, 16, "(%s) $ ", arg);
-//     while (1) {
-//         tty->ops->write(tty, 0, ps, strlen(ps));
-//         int nread = tty->ops->read(tty, 0, cmd, sizeof(cmd) - 1);
-//         cmd[nread] = '\0';
-//         sprintf(resp, "tty reader task: got %d character(s).\n", strlen(cmd));
-//         tty->ops->write(tty, 0, resp, strlen(resp));
-//     }
-// }
 
 #ifdef TEST
+static void tty_reader(void *arg)
+{
+    device_t *tty = dev->lookup(arg);
+    char cmd[128], resp[128], ps[16];
+    snprintf(ps, 16, "(%s) $ ", arg);
+    while (1) {
+        tty->ops->write(tty, 0, ps, strlen(ps));
+        int nread = tty->ops->read(tty, 0, cmd, sizeof(cmd) - 1);
+        cmd[nread] = '\0';
+        sprintf(resp, "tty reader task: got %d character(s).\n", strlen(cmd));
+        tty->ops->write(tty, 0, resp, strlen(resp));
+    }
+}
+#endif
+
+#ifdef TEST_KMT
 
 sem_t empty, fill;
 
@@ -53,13 +56,7 @@ static void os_init()
     kmt->init();
     if (DEBUG) printf("kmt init finished\n");
 
-    if (DEBUG) printf("init finished\n");
-
-#ifdef TEST
-    // dev->init();
-    // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
-    // kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
-    // srand((unsigned)time(NULL));
+#ifdef TEST_KMT
     kmt->sem_init(&empty, "empty", 5);  // 缓冲区大小为 5
     kmt->sem_init(&fill, "fill", 0);
     for (int i = 0; i < 4; i++)  // 4 个生产者
@@ -67,6 +64,14 @@ static void os_init()
     for (int i = 0; i < 5; i++)  // 5 个消费者
         kmt->create(task_alloc(), "consumer", consumer, NULL);
 #endif
+
+#ifdef TEST
+    dev->init();
+    kmt->create(task_alloc(), "tty_reader", tty_reader, "tty1");
+    kmt->create(task_alloc(), "tty_reader", tty_reader, "tty2");
+    srand((unsigned)time(NULL));
+#endif
+    if (DEBUG) printf("init finished\n");
 }
 
 // OS启动后每个处理器都必须执行的代码
