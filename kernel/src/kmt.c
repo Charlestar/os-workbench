@@ -2,6 +2,7 @@
 
 #define current currents[cpu_current()]
 #define last lasts[cpu_current()]
+#define idle idles[cpu_current()]
 
 #define chk_canary(value) assert(MAGIC == (uint32_t)value);
 
@@ -19,6 +20,7 @@ static void add_task(task_t *task)
     task_tail->next = &task->list;
     task->list.prev = task_tail;
     task_tail = &task->list;
+    task_tail->next = NULL;
 }
 
 static void del_task(task_t *task)
@@ -64,6 +66,7 @@ static Context *kmt_schedule(Event ev, Context *context)
     while (list) {
         task_t *task = CONTAINING_RECORD(list, task_t, list);
         if (task->status == TASK_SLEEPING) {
+            assert(current->status != TASK_RUNNING);
             current = task;
             current->status = TASK_RUNNING;
             break;
@@ -71,7 +74,7 @@ static Context *kmt_schedule(Event ev, Context *context)
         list = list->next;
     }
 
-    del_task(current);
+    if (current != idle) del_task(current);
 
     assert(current != NULL);
     chk_canary(current->canary);
