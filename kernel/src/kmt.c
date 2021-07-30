@@ -44,15 +44,13 @@ static Context *kmt_context_save(Event ev, Context *context)
     kmt->spin_lock(&task_lock);
 
     if (last) {
-        add_task(last);
+        if (last != idle) add_task(last);
         last = NULL;
     }
     assert(current != NULL);
     current->context = context;
     if (current->status == TASK_RUNNING) current->status = TASK_SLEEPING;
-    if (current != idle) {
-        last = current;
-    }
+    last = current;
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
     return NULL;
@@ -86,15 +84,6 @@ static Context *kmt_schedule(Event ev, Context *context)
     return current->context;
 }
 
-// os_run() 已经写明了，是否有必要重新写一个?
-static void idle_entry()
-{
-    iset(true);
-    while (1) {
-        yield();
-    }
-}
-
 static void kmt_init()
 {
     task_head = (list_head *)pmm->alloc(sizeof(list_head));
@@ -107,7 +96,7 @@ static void kmt_init()
         idles[i]->list.next = idles[i]->list.prev = NULL;
         idles[i]->canary = MAGIC;
         idles[i]->status = TASK_RUNNING;
-        idles[i]->context = kcontext((Area){&idles[i]->canary + 1, idles[i] + 1}, idle_entry, NULL);
+        idles[i]->context = NULL;
         idles[i]->name = "idle";
         currents[i] = idles[i];
     }
