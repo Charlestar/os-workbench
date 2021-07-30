@@ -163,7 +163,7 @@ static void spin_lock(spinlock_t *lk)
     bool i = ienabled();
     iset(false);
     while (atomic_xchg(&lk->locked, 1)) {
-        yield();
+        // yield();
         ;
     }
     lk->interrupt = i;
