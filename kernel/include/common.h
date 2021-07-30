@@ -42,6 +42,7 @@ typedef struct spinlock {
     const char *name;
     int locked;
     int cpu_id;
+    bool interrupt;
 } spinlock_t;
 
 typedef struct listhead {
