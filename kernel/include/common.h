@@ -10,6 +10,7 @@
 
 #define DEBUG 0
 #define DEBUG_PMM 0
+#define DEBUG_KMT 0
 // #define TEST
 // #define TRIVIAL_PMM
 

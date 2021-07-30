@@ -59,7 +59,7 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
-    // if (DEBUG) printf("begin kmt schedule\n");
+    // if (DEBUG_KMT) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
 
     list_head *list = task_head->next;
@@ -78,7 +78,7 @@ static Context *kmt_schedule(Event ev, Context *context)
 
     assert(current != NULL);
     chk_canary(current->canary);
-    if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, cpu_current());
+    if (DEBUG_KMT) printf("task %s scheduled to cpu %d\n", current->name, cpu_current());
 
     kmt->spin_unlock(&task_lock);
     return current->context;
@@ -133,7 +133,7 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
 
     add_task(task);
 
-    if (DEBUG) printf("create task %s\n", task->name);
+    if (DEBUG_KMT) printf("create task %s\n", task->name);
 
     kmt->spin_unlock(&task_lock);
     return 0;
@@ -145,7 +145,7 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
 // ! 线程安全的：允许任意线程调用，不会在中断处理程序中调用
 static void kmt_teardown(task_t *task)
 {
-    if (DEBUG) printf("task %s teardown\n", task->name);
+    if (DEBUG_KMT) printf("task %s teardown\n", task->name);
 
     kmt->spin_lock(&task_lock);
 
@@ -161,7 +161,7 @@ static void spin_init(spinlock_t *lk, const char *name)
     lk->name = name;
     lk->locked = 0;
     lk->cpu_id = -1;
-    if (DEBUG) printf("lock %s initialized\n", lk->name);
+    if (DEBUG_KMT) printf("lock %s initialized\n", lk->name);
 }
 
 // 会关闭处理器的中断，因此对一个处理器而言，持有任何一个自旋锁之后就不会再发生线程切换
@@ -212,7 +212,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
         sem->task_list[i] = NULL;
     }
     sem->task_num = 0;
-    if (DEBUG) printf("sem %s initialized\n", sem->name);
+    if (DEBUG_KMT) printf("sem %s initialized\n", sem->name);
 }
 
 // P 操作，count 减 1，如果计数器数值小于零则线程睡眠等待
@@ -220,7 +220,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
 static void sem_wait(sem_t *sem)
 {
     assert(sem != NULL);
-    if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
+    if (DEBUG_KMT) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     bool flag = false;           // 标记是否 P 失效
@@ -246,7 +246,7 @@ static void sem_wait(sem_t *sem)
 static void sem_signal(sem_t *sem)
 {
     assert(sem != NULL);
-    if (DEBUG) printf("sem %s signal, value = %d\n", sem->name, sem->value);
+    if (DEBUG_KMT) printf("sem %s signal, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);
     sem->value++;
