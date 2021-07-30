@@ -61,10 +61,11 @@ static Context *kmt_schedule(Event ev, Context *context)
     // if (DEBUG_KMT) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
 
+    int pick_first = rand() % 2;
     list_head *list = task_head->next;
     while (list) {
         task_t *task = CONTAINING_RECORD(list, task_t, list);
-        if (task->status == TASK_SLEEPING) {
+        if (task->status == TASK_SLEEPING && pick_first++ > 0) {
             assert(current->status != TASK_RUNNING);
             current = task;
             current->status = TASK_RUNNING;
