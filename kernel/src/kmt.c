@@ -31,9 +31,9 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
-    assert(ienabled() == false);
     // if (DEBUG) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
+    assert(ienabled() == false);
     bool flag = false;
     if (current && current->list.next) {
         list_head *list = current->list.next;
