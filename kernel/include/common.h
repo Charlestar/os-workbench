@@ -41,7 +41,6 @@ field: 结构体的某个成员
 typedef struct spinlock {
     const char *name;
     int locked;
-    bool interrupt;
     int cpu_id;
 } spinlock_t;
 

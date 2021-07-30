@@ -10,6 +10,9 @@ task_t *currents[MAX_CPU];
 task_t *idles[MAX_CPU];
 task_t *task_head;
 
+bool inter_buf[32];
+int inter_num = 0;
+
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
 {
@@ -155,7 +158,6 @@ static void spin_init(spinlock_t *lk, const char *name)
 {
     lk->name = name;
     lk->locked = 0;
-    lk->interrupt = false;
     lk->cpu_id = -1;
     if (DEBUG) printf("lock %s initialized\n", lk->name);
 }
@@ -170,7 +172,8 @@ static void spin_lock(spinlock_t *lk)
         // yield();
         ;
     }
-    lk->interrupt = i;
+    inter_buf[inter_num++] = i;
+    assert(inter_num < 32);
     lk->cpu_id = cpu_current();
 }
 
@@ -178,7 +181,7 @@ static void spin_lock(spinlock_t *lk)
 // ! 线程/中断安全的
 static void spin_unlock(spinlock_t *lk)
 {
-    int i = lk->interrupt;
+    bool i = inter_buf[--inter_num];
     lk->cpu_id = -1;
     atomic_xchg(&lk->locked, 0);
     if (i) iset(true);
