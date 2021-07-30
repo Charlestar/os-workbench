@@ -187,17 +187,17 @@ static void spin_unlock(spinlock_t *lk)
     if (i) iset(true);
 }
 
-static bool spin_holding(spinlock_t *lk)
-{
-    bool i = ienabled();
-    iset(false);
-    bool hold = false;
-    if (lk->locked && lk->cpu_id == cpu_current()) {
-        hold = true;
-    }
-    iset(i);
-    return hold;
-}
+// static bool spin_holding(spinlock_t *lk)
+// {
+//     bool i = ienabled();
+//     iset(false);
+//     bool hold = false;
+//     if (lk->locked && lk->cpu_id == cpu_current()) {
+//         hold = true;
+//     }
+//     iset(i);
+//     return hold;
+// }
 
 // 初始时 value == 1 可以把信号量当互斥锁；
 // 初始时 value == 0 可以把信号量作为生产者-消费者缓冲区管理实现
@@ -221,20 +221,19 @@ static void sem_wait(sem_t *sem)
     assert(sem != NULL);
     if (DEBUG) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
-    kmt->spin_lock(&sem->lock);  // 获得自旋锁
-    int flag = false;            // 标记是否 P 失效
-    sem->value--;                // 自旋锁保证原子性
-    if (sem->value < 0) {        // 没有资源，需要等待
-        kmt->spin_lock(&os_trap_lock);
-        current->status = TASK_BLOCKED;  // 当前线程不能再执行
+    kmt->spin_lock(&sem->lock);                       // 获得自旋锁
+    int flag = false;                                 // 标记是否 P 失效
+    sem->value--;                                     // 自旋锁保证原子性
+    if (sem->value < 0) {                             // 没有资源，需要等待
+        atomic_xchg(&current->status, TASK_BLOCKED);  // 当前线程不能再执行
         sem->task_list[sem->task_num++] = current;
         flag = true;
-        kmt->spin_unlock(&os_trap_lock);
     }
     kmt->spin_unlock(&sem->lock);
     if (flag) {  // 如果 P 失败，不能继续执行
         // (注意此时可能有线程执行 V 操作)
         yield();  // 引发一次上下文切换
+        assert(current->status != TASK_RUNNABLE);
     }
 }
 
@@ -248,13 +247,10 @@ static void sem_signal(sem_t *sem)
     kmt->spin_lock(&sem->lock);
     sem->value++;
     if (sem->task_num > 0) {
-        bool hold = spin_holding(&os_trap_lock);
-        if (!hold) kmt->spin_lock(&os_trap_lock);
         int task_id = rand() % sem->task_num;
-        sem->task_list[task_id]->status = TASK_RUNNABLE;
+        atomic_xchg(&sem->task_list[task_id]->status, TASK_RUNNABLE);
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         sem->task_list[sem->task_num + 1] = NULL;
-        if (!hold) kmt->spin_unlock(&os_trap_lock);
     }
     kmt->spin_unlock(&sem->lock);
 }
