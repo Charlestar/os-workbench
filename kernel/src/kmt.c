@@ -106,6 +106,7 @@ static void kmt_init()
         idles[i]->canary = MAGIC;
         idles[i]->status = TASK_RUNNING;
         idles[i]->context = kcontext((Area){&idles[i]->canary + 1, idles[i] + 1}, idle_entry, NULL);
+        idles[i]->name = "idle";
         currents[i] = idles[i];
     }
 
