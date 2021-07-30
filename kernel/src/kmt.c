@@ -44,7 +44,7 @@ static Context *kmt_context_save(Event ev, Context *context)
     kmt->spin_lock(&task_lock);
 
     if (last) {
-        add_task(last);
+        if (last != idle) add_task(last);
         last = NULL;
     }
     assert(current != NULL);
