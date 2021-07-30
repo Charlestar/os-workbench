@@ -234,6 +234,7 @@ static void sem_wait(sem_t *sem)
     if (sem->value < 0) {        // 没有资源，需要等待
         kmt->spin_lock(&task_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
+        current->suspended = 1;
         sem->task_list[sem->task_num++] = current;
         flag = true;
         kmt->spin_unlock(&task_lock);
