@@ -111,6 +111,7 @@ static void kmt_init()
     kmt->spin_init(&task_lock, "task_lock");
     os->on_irq(INT_MIN, EVENT_NULL, kmt_context_save);  // 总是最先调用
     os->on_irq(INT_MAX, EVENT_NULL, kmt_schedule);      // 总是最后调用
+    srand(rand());
 }
 
 // 创建一个线程 (task_t 应当事先被分配好)，这个线程立即就可以被调度执行
@@ -218,7 +219,7 @@ static void sem_init(sem_t *sem, const char *name, int value)
 static void sem_wait(sem_t *sem)
 {
     assert(sem != NULL);
-    if (DEBUG_KMT) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
+    // if (DEBUG_KMT) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);  // 获得自旋锁
     bool flag = false;           // 标记是否 P 失效
@@ -244,7 +245,7 @@ static void sem_wait(sem_t *sem)
 static void sem_signal(sem_t *sem)
 {
     assert(sem != NULL);
-    if (DEBUG_KMT) printf("sem %s signal, value = %d\n", sem->name, sem->value);
+    // if (DEBUG_KMT) printf("sem %s signal, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);
     sem->value++;
