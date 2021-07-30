@@ -1,7 +1,6 @@
 #include <common.h>
 
 irq_t *irq_head = NULL;
-spinlock_t os_trap_lock;
 // static void tty_reader(void *arg)
 // {
 //     device_t *tty = dev->lookup(arg);
@@ -47,8 +46,6 @@ static void os_init()
 {
     pmm->init();
     if (DEBUG) printf("pmm init finished\n");
-
-    kmt->spin_init(&os_trap_lock, "os_trap_lock");
 
     kmt->init();
     if (DEBUG) printf("kmt init finished\n");
@@ -106,7 +103,6 @@ static void os_run()
 // os->trap()是被并行执行的，要用锁且小心管理中断标志位
 static Context *os_trap(Event ev, Context *context)
 {
-    kmt->spin_lock(&os_trap_lock);
     Context *next = NULL;
     for (irq_t *h = irq_head; h != NULL; h = h->next) {
         if (h->event == EVENT_NULL || h->event == ev.event) {
@@ -117,7 +113,6 @@ static Context *os_trap(Event ev, Context *context)
     }
     panic_on(!next, "returning NULL context");
     // panic_on(sane_context(next), "returning to invalid context");
-    kmt->spin_unlock(&os_trap_lock);
     return next;
 }
 
