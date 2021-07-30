@@ -10,8 +10,8 @@
 
 #define DEBUG 0
 #define DEBUG_PMM 0
-#define DEBUG_KMT 1
-#define TEST
+#define DEBUG_KMT 0
+// #define TEST
 // #define TRIVIAL_PMM
 
 #define KB *(1 << 10)
