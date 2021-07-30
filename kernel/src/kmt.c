@@ -85,6 +85,14 @@ static Context *kmt_schedule(Event ev, Context *context)
     return current->context;
 }
 
+static void idle_entry()
+{
+    iset(true);
+    while (1) {
+        yield();
+    }
+}
+
 static void kmt_init()
 {
     task_head = (list_head *)pmm->alloc(sizeof(list_head));
@@ -97,8 +105,7 @@ static void kmt_init()
         idles[i]->list.next = idles[i]->list.prev = NULL;
         idles[i]->canary = MAGIC;
         idles[i]->status = TASK_RUNNING;
-        idles[i]->context = NULL;
-        idles[i]->name = "idle";
+        idles[i]->context = kcontext((Area){&idles[i]->canary + 1, idles[i] + 1}, idle_entry, NULL);
         currents[i] = idles[i];
     }
 
