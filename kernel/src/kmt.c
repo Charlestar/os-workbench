@@ -20,14 +20,15 @@ static Context *kmt_context_save(Event ev, Context *context)
 {
     kmt->spin_lock(&task_lock);
     assert(ienabled() == false);
-    assert(current != NULL);
+
     if (last) {
-        last->suspended = 0;
+        last->suspended = false;
         last = NULL;
     }
-
+    assert(current != NULL);
     current->context = context;
-    current->suspended = 1;
+    current->suspended = true;
+    if (current->status == TASK_RUNNING) current->status = TASK_SLEEPING;
     last = current;
     chk_canary(current->canary);
     kmt->spin_unlock(&task_lock);
@@ -45,8 +46,7 @@ static Context *kmt_schedule(Event ev, Context *context)
         list_head *list = current->list.next;
         while (list) {
             task_t *task = CONTAINING_RECORD(list, task_t, list);
-            if (task->status == TASK_SLEEPING && task->suspended == 0) {
-                current->status = TASK_SLEEPING;
+            if (task->status == TASK_SLEEPING && task->suspended == false) {
                 current = task;
                 current->status = TASK_RUNNING;
                 flag = true;
@@ -59,8 +59,7 @@ static Context *kmt_schedule(Event ev, Context *context)
         list_head *list = &task_head->list;
         while (list && list != &current->list) {
             task_t *task = CONTAINING_RECORD(list, task_t, list);
-            if (task->status == TASK_SLEEPING && task->suspended == 0) {
-                current->status = TASK_SLEEPING;
+            if (task->status == TASK_SLEEPING && task->suspended == false) {
                 current = task;
                 current->status = TASK_RUNNING;
                 flag = true;
@@ -74,8 +73,8 @@ static Context *kmt_schedule(Event ev, Context *context)
     }
     assert(current != NULL);
     chk_canary(current->canary);
-
     if (DEBUG) printf("task %s scheduled to cpu %d\n", current->name, cpu_current());
+
     kmt->spin_unlock(&task_lock);
     return current->context;
 }
@@ -121,7 +120,7 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     task->cpu_id = cpu_current();
     task->canary = MAGIC;
     task->list.next = task->list.prev = NULL;
-    task->suspended = 0;
+    task->suspended = false;
 
     if (task_head == NULL) {
         task_head = task;
@@ -153,6 +152,7 @@ static void kmt_teardown(task_t *task)
     if (prev != NULL) {
         prev->next = next;
     } else {
+        assert(task_head == task);
         task_head = CONTAINING_RECORD(next, task_t, list);
     }
     if (next != NULL) next->prev = prev;
@@ -232,12 +232,14 @@ static void sem_wait(sem_t *sem)
     bool flag = false;           // 标记是否 P 失效
     sem->value--;                // 自旋锁保证原子性
     if (sem->value < 0) {        // 没有资源，需要等待
+
         kmt->spin_lock(&task_lock);
         current->status = TASK_BLOCKED;  // 当前线程不能再执行
-        current->suspended = 1;
+        current->suspended = true;
+        kmt->spin_unlock(&task_lock);
+
         sem->task_list[sem->task_num++] = current;
         flag = true;
-        kmt->spin_unlock(&task_lock);
     }
     kmt->spin_unlock(&sem->lock);
     if (flag) {   // 如果 P 失败，不能继续执行
@@ -256,12 +258,14 @@ static void sem_signal(sem_t *sem)
     kmt->spin_lock(&sem->lock);
     sem->value++;
     if (sem->task_num > 0) {
-        kmt->spin_lock(&task_lock);
         int task_id = rand() % sem->task_num;
+
+        kmt->spin_lock(&task_lock);
         sem->task_list[task_id]->status = TASK_SLEEPING;
+        kmt->spin_unlock(&task_lock);
+
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
         sem->task_list[sem->task_num + 1] = NULL;
-        kmt->spin_unlock(&task_lock);
     }
     kmt->spin_unlock(&sem->lock);
 }
