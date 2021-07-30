@@ -60,21 +60,39 @@ static Context *kmt_schedule(Event ev, Context *context)
 {
     // if (DEBUG_KMT) printf("begin kmt schedule\n");
     kmt->spin_lock(&task_lock);
-
-    int pick_first = rand() % 2;
+    int runnable_num = 0;
     list_head *list = task_head->next;
     while (list) {
         task_t *task = CONTAINING_RECORD(list, task_t, list);
-        if (task->status == TASK_SLEEPING && pick_first++ > 0) {
-            assert(current->status != TASK_RUNNING);
-            current = task;
-            current->status = TASK_RUNNING;
-            break;
+        if (task->status == TASK_SLEEPING) {
+            runnable_num++;
+            // assert(current->status != TASK_RUNNING);
+            // current = task;
+            // current->status = TASK_RUNNING;
+            // break;
         }
         list = list->next;
     }
+    if (runnable_num == 0) {
+        current = idle;
+    } else {
+        int pick = rand() % runnable_num;
+        list = task_head->next;
+        while (list) {
+            task_t *task = CONTAINING_RECORD(list, task_t, list);
+            if (task->status == TASK_SLEEPING) {
+                if (pick == 0) {
+                    assert(current->status != TASK_RUNNING);
+                    current = task;
+                    current->status = TASK_RUNNING;
+                    break;
+                }
+                pick--;
+            }
+            list = list->next;
+        }
+    }
 
-    if (list == NULL) current = idle;
     if (current != idle) del_task(current);
 
     assert(current != NULL);
