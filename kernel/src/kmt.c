@@ -264,12 +264,6 @@ static void sem_signal(sem_t *sem)
     kmt->spin_unlock(&sem->lock);
 }
 
-static void mutex_init(sem_t *lk, const char *name) { kmt->sem_init(lk, name, 1); }
-
-static void mutex_lock(sem_t *lk) { kmt->sem_wait(lk); }
-
-static void mutex_unlock(sem_t *lk) { kmt->sem_signal(lk); }
-
 MODULE_DEF(kmt) = {
     .init = kmt_init,
     .create = kmt_create,
@@ -280,7 +274,4 @@ MODULE_DEF(kmt) = {
     .sem_init = sem_init,
     .sem_wait = sem_wait,
     .sem_signal = sem_signal,
-    .mutex_init = mutex_init,
-    .mutex_lock = mutex_lock,
-    .mutex_unlock = mutex_unlock,
 };

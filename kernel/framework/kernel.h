@@ -40,9 +40,6 @@ MODULE(kmt)
     void (*sem_init)(sem_t * sem, const char *name, int value);
     void (*sem_wait)(sem_t * sem);
     void (*sem_signal)(sem_t * sem);
-    void (*mutex_init)(sem_t * lk, const char *name);
-    void (*mutex_lock)(sem_t * lk);
-    void (*mutex_unlock)(sem_t * lk);
 };
 
 typedef struct device device_t;

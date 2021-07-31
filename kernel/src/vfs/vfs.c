@@ -12,20 +12,26 @@ extern task_t *idles[MAX_CPU];
 
 sem_t fs_lock;
 
+static void mutex_init(sem_t *lk, const char *name) { kmt->sem_init(lk, name, 1); }
+
+static void mutex_lock(sem_t *lk) { kmt->sem_wait(lk); }
+
+static void mutex_unlock(sem_t *lk) { kmt->sem_signal(lk); }
+
 // ! 除了模块的初始化 (init)之外，系统中创建的线程都可以并发地访问操作系统中的对象
 // ! 但注意每个线程都有一份文件描述符的副本
 
 // 完成 /proc 和 /dev 的挂载
-static void vfs_init() { kmt->mutex_init(&fs_lock, "fs_lock"); }
+static void vfs_init() { mutex_init(&fs_lock, "fs_lock"); }
 
 //=================== 路径与文件描述符 ============================
 // 关闭一个文件描述符
 static int vfs_close(int fd)
 {
     assert(fd >= 0 && fd < MAX_FD);
-    kmt->mutex_lock(&fs_lock);
+    mutex_lock(&fs_lock);
 
-    kmt->mutex_unlock(&fs_lock);
+    mutex_unlock(&fs_lock);
     return 0;
 }
 
