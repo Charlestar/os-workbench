@@ -24,6 +24,7 @@
 // 0~12为页面内的slab分配，大内存因为不涉及细分，不单独记录
 #define SIZE_KIND 13
 #define MAX_SEM_TASK 32
+#define MAX_FD 16
 
 #define PAGE_SIZE (4 KB)
 #define HDR_SIZE (1 KB)
@@ -68,6 +69,12 @@ typedef struct page {
     uint64_t bitmap[64];  // 64 * 64 = 4096 bits = 512 bytes
 } page_t;
 
+typedef struct file_descriptor {
+    uint32_t inode;    // 文件的inode编号
+    uint32_t *offset;  // 文件游标相对文件开头的总偏移量
+    bool used;
+} fd_t;
+
 enum { TASK_BLOCKED, TASK_SLEEPING, TASK_RUNNING } task_status;
 
 // 使用union和4096，保证一个 task 占据一个页面，利于 pmm 创建和维护
@@ -76,8 +83,11 @@ typedef struct task {
     union {
         struct {
             int status;
+            int pid;
             int cpu_id;
             const char *name;
+            fd_t fd[MAX_FD];      // 文件描述符列表
+            uint32_t path_inode;  // 当前工作路径的 inode 编号
             list_head list;
             Context *context;
             uint32_t canary;

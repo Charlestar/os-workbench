@@ -13,6 +13,7 @@ task_t *lasts[MAX_CPU];
 task_t *idles[MAX_CPU];
 list_head *task_head;
 list_head *task_tail;
+int task_num = 0;
 
 static void add_task(task_t *task)
 {
@@ -129,13 +130,26 @@ static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), 
     task->cpu_id = cpu_current();
     task->canary = MAGIC;
     task->list.next = task->list.prev = NULL;
+    task->pid = task_num++;
+    for (int i = 0; i < MAX_FD; i++) {
+        task->fd[i].inode = 0;
+        task->fd[i].offset = 0;
+        task->fd[i].used = false;
+    }
+    if (current == idle) {
+        // TODO 默认的路径是什么
+        task->path_inode = 0;
+    } else {
+        task->path_inode = current->path_inode;
+    }
+    // TODO 在 /proc 中创建相应目录
 
     add_task(task);
 
     if (DEBUG_KMT) printf("create task %s\n", task->name);
 
     kmt->spin_unlock(&task_lock);
-    return 0;
+    return task->pid;
 }
 
 // teardown 相应回收为线程分配的资源
@@ -186,18 +200,6 @@ static void spin_unlock(spinlock_t *lk)
     atomic_xchg(&lk->locked, 0);
     if (i) iset(true);
 }
-
-// static bool spin_holding(spinlock_t *lk)
-// {
-//     bool i = ienabled();
-//     iset(false);
-//     bool hold = false;
-//     if (lk->locked && lk->cpu_id == cpu_current()) {
-//         hold = true;
-//     }
-//     iset(i);
-//     return hold;
-// }
 
 // 初始时 value == 1 可以把信号量当互斥锁；
 // 初始时 value == 0 可以把信号量作为生产者-消费者缓冲区管理实现
@@ -262,6 +264,12 @@ static void sem_signal(sem_t *sem)
     kmt->spin_unlock(&sem->lock);
 }
 
+static void mutex_init(sem_t *lk, const char *name) { kmt->sem_init(lk, name, 1); }
+
+static void mutex_lock(sem_t *lk) { kmt->sem_wait(lk); }
+
+static void mutex_unlock(sem_t *lk) { kmt->sem_signal(lk); }
+
 MODULE_DEF(kmt) = {
     .init = kmt_init,
     .create = kmt_create,
@@ -272,4 +280,7 @@ MODULE_DEF(kmt) = {
     .sem_init = sem_init,
     .sem_wait = sem_wait,
     .sem_signal = sem_signal,
+    .mutex_init = mutex_init,
+    .mutex_lock = mutex_lock,
+    .mutex_unlock = mutex_unlock,
 };
