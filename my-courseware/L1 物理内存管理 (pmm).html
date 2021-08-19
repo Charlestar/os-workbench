@@ -1,0 +1,1674 @@
+<html class="h-100"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link href="L1%20%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%20(pmm)_files/fira_code.css" rel="stylesheet">
+  <link href="L1%20%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%20(pmm)_files/css.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="http://jyywiki.cn/static/img/favicon.png" type="image/x-icon">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        processEscapes: true
+      },
+      options: {
+        renderActions: {
+          addMenu: [0, '', '']
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async="" src="L1%20%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%20(pmm)_files/tex-chtml.js"></script>
+  
+
+<link href="L1%20%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%20(pmm)_files/bootstrap.css" rel="stylesheet">
+<link href="L1%20%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%20(pmm)_files/wiki.html" rel="stylesheet">
+
+<style>
+main > .container {
+  padding: 50px 35px 25px 35px;
+  max-width: 768px;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 0 20px #ddd;
+}
+
+.article {
+  text-align: justify;
+  line-height: 1.65em;
+}
+
+.article h1, .article h2, .article h3, .article h4 {
+  font-family: 'Voces', 'SimHei', 'Sans Serif';
+}
+
+.article strong {
+  font-family: 'Gentium Basic', 'STHeiti', 'SimHei', 'Serif';
+}
+
+.article a {
+  color: rgba(63, 69, 215);
+}
+.article p, .article li {
+  font-size: 12.5pt;
+  font-family: 'Gentium Basic', 'Songti SC', 'SimSun', 'Serif';
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.article li p {
+  text-indent: 0;
+  margin-bottom: 0;
+}
+.article p {
+  text-indent: 2em;
+  margin-bottom: 5px;
+}
+
+.submission p {
+  text-indent: 0;
+}
+
+.article blockquote p {
+  text-indent: 0em;
+  line-height: 1.55em;
+  font-family: 'Gentium Basic', 'STKaiti', 'KaiTi', 'Serif';
+}
+
+.article blockquote li {
+  font-family: 'Gentium Basic', 'STKaiti', 'KaiTi', 'Serif';
+}
+
+.article blockquote p strong {
+  font-family: inherit;
+}
+
+.article h1 {
+  padding-top: 15px;
+  font-size: 175%;
+}
+
+.article h2 {
+  padding-top: 10px;
+  font-size: 150%;
+}
+
+.article h3 {
+  padding-top: 10px;
+  font-size: 135%;
+}
+
+.article h4 {
+  font-size: 115%;
+}
+
+pre {
+  background-color: #eee;
+  border-radius: 5px;
+  line-height: 150%;
+  padding: 5px 10px 5px 10px;
+}
+
+code {
+  font-size: 85%;
+  color: inherit;
+}
+
+.article .center {
+  display: block;
+  margin: 0 auto;
+}
+
+.article .btn-link {
+  color: inherit;
+}
+
+.article blockquote {
+  background-color: rgba(175, 0, 95, 0.10);
+  border-radius: 5px;
+  padding: 5px 10px 5px 10px;
+}
+
+.article blockquote p {
+  font-size: 100%;
+}
+
+.article blockquote h4 {
+  border-bottom: 1px solid #777;
+  margin-top: 5px;
+  text-shadow: 1px 1px 1px #ccc;
+}
+
+.box        { border-radius: 2px; padding: 1px 4px 2px 4px; }
+.box-blue   { background-color: rgba(66, 139, 202, 0.5); }
+.box-green  { background-color: rgba(92, 184, 92, 0.5); }
+.box-red    { background-color: rgba(217, 83, 79, 0.5); }
+.box-yellow { background-color: rgba(240, 173, 78, 0.5); }
+.box-gray   { background-color: #a0a0a0; }
+
+.navbar {
+  padding: 0 16px 0 16px;
+  font-size: 85%;
+}
+
+.navbar-brand {
+  font-size: 18px;
+}
+
+footer > .container {
+  font-size: 75%;
+}
+
+.footer {
+  background-color: #f5f5f5;
+}
+
+.footer > .container {
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+.article .float-right {
+  padding-left: 15px;
+}
+
+.article .card-header, .article .card-header .mb-0 {
+  padding: 0 0 0 0;
+}
+.article .card-header .btn:focus {
+  box-shadow: none;
+}
+
+</style>
+
+
+  <title>L1: 物理内存管理 (pmm)</title>
+
+  <style>
+    .watermark {
+      position: fixed;
+      opacity: 0.1;
+      font-size: 128px;
+      width: 100%;
+      text-align: center;
+      z-index: 1000;
+      pointer-events: none;
+  }
+  red { color: red; }
+  green { color: green; }
+  blue { color: blue; }
+  .float-right { float: right; }
+  .float-left  { float: left; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite .c { color: #408080; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #408080; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #408080; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #BC7A00 } /* Comment.Preproc */
+.codehilite .cpf { color: #408080; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #408080; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #408080; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #7D9029 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #0000FF; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #880000 } /* Name.Constant */
+.codehilite .nd { color: #AA22FF } /* Name.Decorator */
+.codehilite .ni { color: #999999; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #D2413A; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #0000FF } /* Name.Function */
+.codehilite .nl { color: #A0A000 } /* Name.Label */
+.codehilite .nn { color: #0000FF; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #AA22FF; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #666666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #BB6622; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #BB6688; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #BB6688 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #0000FF } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666666 } /* Literal.Number.Integer.Long */
+  </style>
+<style type="text/css">.CtxtMenu_InfoClose {  top:.2em; right:.2em;}
+.CtxtMenu_InfoContent {  overflow:auto; text-align:left; font-size:80%;  padding:.4em .6em; border:1px inset; margin:1em 0px;  max-height:20em; max-width:30em; background-color:#EEEEEE;  white-space:normal;}
+.CtxtMenu_Info.CtxtMenu_MousePost {outline:none;}
+.CtxtMenu_Info {  position:fixed; left:50%; width:auto; text-align:center;  border:3px outset; padding:1em 2em; background-color:#DDDDDD;  color:black;  cursor:default; font-family:message-box; font-size:120%;  font-style:normal; text-indent:0; text-transform:none;  line-height:normal; letter-spacing:normal; word-spacing:normal;  word-wrap:normal; white-space:nowrap; float:none; z-index:201;  border-radius: 15px;                     /* Opera 10.5 and IE9 */  -webkit-border-radius:15px;               /* Safari and Chrome */  -moz-border-radius:15px;                  /* Firefox */  -khtml-border-radius:15px;                /* Konqueror */  box-shadow:0px 10px 20px #808080;         /* Opera 10.5 and IE9 */  -webkit-box-shadow:0px 10px 20px #808080; /* Safari 3 & Chrome */  -moz-box-shadow:0px 10px 20px #808080;    /* Forefox 3.5 */  -khtml-box-shadow:0px 10px 20px #808080;  /* Konqueror */  filter:progid:DXImageTransform.Microsoft.dropshadow(OffX=2, OffY=2, Color="gray", Positive="true"); /* IE */}
+</style><style type="text/css">.CtxtMenu_MenuClose {  position:absolute;  cursor:pointer;  display:inline-block;  border:2px solid #AAA;  border-radius:18px;  -webkit-border-radius: 18px;             /* Safari and Chrome */  -moz-border-radius: 18px;                /* Firefox */  -khtml-border-radius: 18px;              /* Konqueror */  font-family: "Courier New", Courier;  font-size:24px;  color:#F0F0F0}
+.CtxtMenu_MenuClose span {  display:block; background-color:#AAA; border:1.5px solid;  border-radius:18px;  -webkit-border-radius: 18px;             /* Safari and Chrome */  -moz-border-radius: 18px;                /* Firefox */  -khtml-border-radius: 18px;              /* Konqueror */  line-height:0;  padding:8px 0 6px     /* may need to be browser-specific */}
+.CtxtMenu_MenuClose:hover {  color:white!important;  border:2px solid #CCC!important}
+.CtxtMenu_MenuClose:hover span {  background-color:#CCC!important}
+.CtxtMenu_MenuClose:hover:focus {  outline:none}
+</style><style type="text/css">.CtxtMenu_Menu {  position:absolute;  background-color:white;  color:black;  width:auto; padding:5px 0px;  border:1px solid #CCCCCC; margin:0; cursor:default;  font: menu; text-align:left; text-indent:0; text-transform:none;  line-height:normal; letter-spacing:normal; word-spacing:normal;  word-wrap:normal; white-space:nowrap; float:none; z-index:201;  border-radius: 5px;                     /* Opera 10.5 and IE9 */  -webkit-border-radius: 5px;             /* Safari and Chrome */  -moz-border-radius: 5px;                /* Firefox */  -khtml-border-radius: 5px;              /* Konqueror */  box-shadow:0px 10px 20px #808080;         /* Opera 10.5 and IE9 */  -webkit-box-shadow:0px 10px 20px #808080; /* Safari 3 & Chrome */  -moz-box-shadow:0px 10px 20px #808080;    /* Forefox 3.5 */  -khtml-box-shadow:0px 10px 20px #808080;  /* Konqueror */}
+.CtxtMenu_MenuItem {  padding: 1px 2em;  background:transparent;}
+.CtxtMenu_MenuArrow {  position:absolute; right:.5em; padding-top:.25em; color:#666666;  font-family: null; font-size: .75em}
+.CtxtMenu_MenuActive .CtxtMenu_MenuArrow {color:white}
+.CtxtMenu_MenuArrow.CtxtMenu_RTL {left:.5em; right:auto}
+.CtxtMenu_MenuCheck {  position:absolute; left:.7em;  font-family: null}
+.CtxtMenu_MenuCheck.CtxtMenu_RTL { right:.7em; left:auto }
+.CtxtMenu_MenuRadioCheck {  position:absolute; left: .7em;}
+.CtxtMenu_MenuRadioCheck.CtxtMenu_RTL {  right: .7em; left:auto}
+.CtxtMenu_MenuInputBox {  padding-left: 1em; right:.5em; color:#666666;  font-family: null;}
+.CtxtMenu_MenuInputBox.CtxtMenu_RTL {  left: .1em;}
+.CtxtMenu_MenuComboBox {  left:.1em; padding-bottom:.5em;}
+.CtxtMenu_MenuLabel {  padding: 1px 2em 3px 1.33em;  font-style:italic}
+.CtxtMenu_MenuRule {  border-top: 1px solid #DDDDDD;  margin: 4px 3px;}
+.CtxtMenu_MenuDisabled {  color:GrayText}
+.CtxtMenu_MenuActive {  background-color: #606872;  color: white;}
+.CtxtMenu_MenuDisabled:focus {  background-color: #E8E8E8}
+.CtxtMenu_MenuLabel:focus {  background-color: #E8E8E8}
+.CtxtMenu_ContextMenu:focus {  outline:none}
+.CtxtMenu_ContextMenu .CtxtMenu_MenuItem:focus {  outline:none}
+.CtxtMenu_Menu .CtxtMenu_MenuClose {  top:-10px; left:-10px}
+</style><style id="MJX-CHTML-styles">
+mjx-container[jax="CHTML"] {
+  line-height: 0;
+}
+
+mjx-container [space="1"] {
+  margin-left: .111em;
+}
+
+mjx-container [space="2"] {
+  margin-left: .167em;
+}
+
+mjx-container [space="3"] {
+  margin-left: .222em;
+}
+
+mjx-container [space="4"] {
+  margin-left: .278em;
+}
+
+mjx-container [space="5"] {
+  margin-left: .333em;
+}
+
+mjx-container [rspace="1"] {
+  margin-right: .111em;
+}
+
+mjx-container [rspace="2"] {
+  margin-right: .167em;
+}
+
+mjx-container [rspace="3"] {
+  margin-right: .222em;
+}
+
+mjx-container [rspace="4"] {
+  margin-right: .278em;
+}
+
+mjx-container [rspace="5"] {
+  margin-right: .333em;
+}
+
+mjx-container [size="s"] {
+  font-size: 70.7%;
+}
+
+mjx-container [size="ss"] {
+  font-size: 50%;
+}
+
+mjx-container [size="Tn"] {
+  font-size: 60%;
+}
+
+mjx-container [size="sm"] {
+  font-size: 85%;
+}
+
+mjx-container [size="lg"] {
+  font-size: 120%;
+}
+
+mjx-container [size="Lg"] {
+  font-size: 144%;
+}
+
+mjx-container [size="LG"] {
+  font-size: 173%;
+}
+
+mjx-container [size="hg"] {
+  font-size: 207%;
+}
+
+mjx-container [size="HG"] {
+  font-size: 249%;
+}
+
+mjx-container [width="full"] {
+  width: 100%;
+}
+
+mjx-box {
+  display: inline-block;
+}
+
+mjx-block {
+  display: block;
+}
+
+mjx-itable {
+  display: inline-table;
+}
+
+mjx-row {
+  display: table-row;
+}
+
+mjx-row > * {
+  display: table-cell;
+}
+
+mjx-mtext {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-mstyle {
+  display: inline-block;
+}
+
+mjx-merror {
+  display: inline-block;
+  color: red;
+  background-color: yellow;
+}
+
+mjx-mphantom {
+  visibility: hidden;
+}
+
+mjx-assistive-mml {
+  position: absolute !important;
+  top: 0px;
+  left: 0px;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 1px 0px 0px 0px !important;
+  border: 0px !important;
+  display: block !important;
+  width: auto !important;
+  overflow: hidden !important;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+mjx-assistive-mml[display="block"] {
+  width: 100% !important;
+}
+
+mjx-math {
+  display: inline-block;
+  text-align: left;
+  line-height: 0;
+  text-indent: 0;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 100%;
+  font-size-adjust: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  word-spacing: normal;
+  white-space: nowrap;
+  direction: ltr;
+  padding: 1px 0;
+}
+
+mjx-container[jax="CHTML"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="CHTML"][display="true"][width="full"] {
+  display: flex;
+}
+
+mjx-container[jax="CHTML"][display="true"] mjx-math {
+  padding: 0;
+}
+
+mjx-container[jax="CHTML"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="CHTML"][justify="right"] {
+  text-align: right;
+}
+
+mjx-mi {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-mo {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-stretchy-h {
+  display: inline-table;
+  width: 100%;
+}
+
+mjx-stretchy-h > * {
+  display: table-cell;
+  width: 0;
+}
+
+mjx-stretchy-h > * > mjx-c {
+  display: inline-block;
+  transform: scalex(1.0000001);
+}
+
+mjx-stretchy-h > * > mjx-c::before {
+  display: inline-block;
+  padding: .001em 0;
+  width: initial;
+}
+
+mjx-stretchy-h > mjx-ext {
+  overflow: hidden;
+  width: 100%;
+}
+
+mjx-stretchy-h > mjx-ext > mjx-c::before {
+  transform: scalex(500);
+}
+
+mjx-stretchy-h > mjx-ext > mjx-c {
+  width: 0;
+}
+
+mjx-stretchy-h > mjx-beg > mjx-c {
+  margin-right: -.1em;
+}
+
+mjx-stretchy-h > mjx-end > mjx-c {
+  margin-left: -.1em;
+}
+
+mjx-stretchy-v {
+  display: inline-block;
+}
+
+mjx-stretchy-v > * {
+  display: block;
+}
+
+mjx-stretchy-v > mjx-beg {
+  height: 0;
+}
+
+mjx-stretchy-v > mjx-end > mjx-c {
+  display: block;
+}
+
+mjx-stretchy-v > * > mjx-c {
+  transform: scaley(1.0000001);
+  transform-origin: left center;
+  overflow: hidden;
+}
+
+mjx-stretchy-v > mjx-ext {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0px solid transparent;
+  overflow: hidden;
+}
+
+mjx-stretchy-v > mjx-ext > mjx-c::before {
+  width: initial;
+}
+
+mjx-stretchy-v > mjx-ext > mjx-c {
+  transform: scaleY(500) translateY(.1em);
+  overflow: visible;
+}
+
+mjx-mark {
+  display: inline-block;
+  height: 0px;
+}
+
+mjx-mn {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-msub {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-msup {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-munder {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-over {
+  text-align: left;
+}
+
+mjx-munder:not([limits="false"]) {
+  display: inline-table;
+}
+
+mjx-munder > mjx-row {
+  text-align: left;
+}
+
+mjx-under {
+  padding-bottom: .1em;
+}
+
+mjx-mover {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-mover:not([limits="false"]) {
+  padding-top: .1em;
+}
+
+mjx-mover:not([limits="false"]) > * {
+  display: block;
+  text-align: left;
+}
+
+mjx-TeXAtom {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-c {
+  display: inline-block;
+}
+
+mjx-utext {
+  display: inline-block;
+  padding: .75em 0 .2em 0;
+}
+
+mjx-c::before {
+  display: block;
+  width: 0;
+}
+
+.MJX-TEX {
+  font-family: MJXZERO, MJXTEX;
+}
+
+.TEX-B {
+  font-family: MJXZERO, MJXTEX-B;
+}
+
+.TEX-I {
+  font-family: MJXZERO, MJXTEX-I;
+}
+
+.TEX-MI {
+  font-family: MJXZERO, MJXTEX-MI;
+}
+
+.TEX-BI {
+  font-family: MJXZERO, MJXTEX-BI;
+}
+
+.TEX-S1 {
+  font-family: MJXZERO, MJXTEX-S1;
+}
+
+.TEX-S2 {
+  font-family: MJXZERO, MJXTEX-S2;
+}
+
+.TEX-S3 {
+  font-family: MJXZERO, MJXTEX-S3;
+}
+
+.TEX-S4 {
+  font-family: MJXZERO, MJXTEX-S4;
+}
+
+.TEX-A {
+  font-family: MJXZERO, MJXTEX-A;
+}
+
+.TEX-C {
+  font-family: MJXZERO, MJXTEX-C;
+}
+
+.TEX-CB {
+  font-family: MJXZERO, MJXTEX-CB;
+}
+
+.TEX-FR {
+  font-family: MJXZERO, MJXTEX-FR;
+}
+
+.TEX-FRB {
+  font-family: MJXZERO, MJXTEX-FRB;
+}
+
+.TEX-SS {
+  font-family: MJXZERO, MJXTEX-SS;
+}
+
+.TEX-SSB {
+  font-family: MJXZERO, MJXTEX-SSB;
+}
+
+.TEX-SSI {
+  font-family: MJXZERO, MJXTEX-SSI;
+}
+
+.TEX-SC {
+  font-family: MJXZERO, MJXTEX-SC;
+}
+
+.TEX-T {
+  font-family: MJXZERO, MJXTEX-T;
+}
+
+.TEX-V {
+  font-family: MJXZERO, MJXTEX-V;
+}
+
+.TEX-VB {
+  font-family: MJXZERO, MJXTEX-VB;
+}
+
+mjx-stretchy-v mjx-c, mjx-stretchy-h mjx-c {
+  font-family: MJXZERO, MJXTEX-S1, MJXTEX-S4, MJXTEX, MJXTEX-A ! important;
+}
+
+@font-face /* 0 */ {
+  font-family: MJXZERO;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Zero.woff") format("woff");
+}
+
+@font-face /* 1 */ {
+  font-family: MJXTEX;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Regular.woff") format("woff");
+}
+
+@font-face /* 2 */ {
+  font-family: MJXTEX-B;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Bold.woff") format("woff");
+}
+
+@font-face /* 3 */ {
+  font-family: MJXTEX-I;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Math-Italic.woff") format("woff");
+}
+
+@font-face /* 4 */ {
+  font-family: MJXTEX-MI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Italic.woff") format("woff");
+}
+
+@font-face /* 5 */ {
+  font-family: MJXTEX-BI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Math-BoldItalic.woff") format("woff");
+}
+
+@font-face /* 6 */ {
+  font-family: MJXTEX-S1;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size1-Regular.woff") format("woff");
+}
+
+@font-face /* 7 */ {
+  font-family: MJXTEX-S2;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size2-Regular.woff") format("woff");
+}
+
+@font-face /* 8 */ {
+  font-family: MJXTEX-S3;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size3-Regular.woff") format("woff");
+}
+
+@font-face /* 9 */ {
+  font-family: MJXTEX-S4;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size4-Regular.woff") format("woff");
+}
+
+@font-face /* 10 */ {
+  font-family: MJXTEX-A;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_AMS-Regular.woff") format("woff");
+}
+
+@font-face /* 11 */ {
+  font-family: MJXTEX-C;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Calligraphic-Regular.woff") format("woff");
+}
+
+@font-face /* 12 */ {
+  font-family: MJXTEX-CB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Calligraphic-Bold.woff") format("woff");
+}
+
+@font-face /* 13 */ {
+  font-family: MJXTEX-FR;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Fraktur-Regular.woff") format("woff");
+}
+
+@font-face /* 14 */ {
+  font-family: MJXTEX-FRB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Fraktur-Bold.woff") format("woff");
+}
+
+@font-face /* 15 */ {
+  font-family: MJXTEX-SS;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Regular.woff") format("woff");
+}
+
+@font-face /* 16 */ {
+  font-family: MJXTEX-SSB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Bold.woff") format("woff");
+}
+
+@font-face /* 17 */ {
+  font-family: MJXTEX-SSI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Italic.woff") format("woff");
+}
+
+@font-face /* 18 */ {
+  font-family: MJXTEX-SC;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Script-Regular.woff") format("woff");
+}
+
+@font-face /* 19 */ {
+  font-family: MJXTEX-T;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Typewriter-Regular.woff") format("woff");
+}
+
+@font-face /* 20 */ {
+  font-family: MJXTEX-V;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Vector-Regular.woff") format("woff");
+}
+
+@font-face /* 21 */ {
+  font-family: MJXTEX-VB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Vector-Bold.woff") format("woff");
+}
+
+mjx-c.mjx-c28::before {
+  padding: 0.75em 0.389em 0.25em 0;
+  content: "(";
+}
+
+mjx-c.mjx-c29::before {
+  padding: 0.75em 0.389em 0.25em 0;
+  content: ")";
+}
+
+mjx-c.mjx-c2C::before {
+  padding: 0.121em 0.278em 0.194em 0;
+  content: ",";
+}
+
+mjx-c.mjx-c2E::before {
+  padding: 0.12em 0.278em 0 0;
+  content: ".";
+}
+
+mjx-c.mjx-c30::before {
+  padding: 0.666em 0.5em 0.022em 0;
+  content: "0";
+}
+
+mjx-c.mjx-c31::before {
+  padding: 0.666em 0.5em 0 0;
+  content: "1";
+}
+
+mjx-c.mjx-c32::before {
+  padding: 0.666em 0.5em 0 0;
+  content: "2";
+}
+
+mjx-c.mjx-c3C::before {
+  padding: 0.54em 0.778em 0.04em 0;
+  content: "<";
+}
+
+mjx-c.mjx-c3D::before {
+  padding: 0.583em 0.778em 0.082em 0;
+  content: "=";
+}
+
+mjx-c.mjx-c5B::before {
+  padding: 0.75em 0.278em 0.25em 0;
+  content: "[";
+}
+
+mjx-c.mjx-cA0::before {
+  padding: 0 0.25em 0 0;
+  content: "\A0";
+}
+
+mjx-c.mjx-c2026::before {
+  padding: 0.12em 1.172em 0 0;
+  content: "\2026";
+}
+
+mjx-c.mjx-c2032::before {
+  padding: 0.56em 0.275em 0 0;
+  content: "\2032";
+}
+
+mjx-c.mjx-c2113::before {
+  padding: 0.705em 0.417em 0.02em 0;
+  content: "\2113";
+}
+
+mjx-c.mjx-c2200::before {
+  padding: 0.694em 0.556em 0.022em 0;
+  content: "\2200";
+}
+
+mjx-c.mjx-c2208::before {
+  padding: 0.54em 0.667em 0.04em 0;
+  content: "\2208";
+}
+
+mjx-c.mjx-c2216::before {
+  padding: 0.75em 0.5em 0.25em 0;
+  content: "\2216";
+}
+
+mjx-c.mjx-c2229::before {
+  padding: 0.598em 0.667em 0.022em 0;
+  content: "\2229";
+}
+
+mjx-c.mjx-c222A::before {
+  padding: 0.598em 0.667em 0.022em 0;
+  content: "\222A";
+}
+
+mjx-c.mjx-c2264::before {
+  padding: 0.636em 0.778em 0.138em 0;
+  content: "\2264";
+}
+
+mjx-c.mjx-c2265::before {
+  padding: 0.636em 0.778em 0.138em 0;
+  content: "\2265";
+}
+
+mjx-c.mjx-c1D43B.TEX-I::before {
+  padding: 0.683em 0.888em 0 0;
+  content: "H";
+}
+
+[noIC] mjx-c.mjx-c1D43B.TEX-I:last-child::before {
+  padding-right: 0.831em;
+}
+
+mjx-c.mjx-c1D43F.TEX-I::before {
+  padding: 0.683em 0.681em 0 0;
+  content: "L";
+}
+
+mjx-c.mjx-c1D445.TEX-I::before {
+  padding: 0.683em 0.759em 0.021em 0;
+  content: "R";
+}
+
+mjx-c.mjx-c1D456.TEX-I::before {
+  padding: 0.661em 0.345em 0.011em 0;
+  content: "i";
+}
+
+mjx-c.mjx-c1D45B.TEX-I::before {
+  padding: 0.442em 0.6em 0.011em 0;
+  content: "n";
+}
+
+mjx-c.mjx-c1D45F.TEX-I::before {
+  padding: 0.442em 0.451em 0.011em 0;
+  content: "r";
+}
+
+mjx-c.mjx-c1D460.TEX-I::before {
+  padding: 0.442em 0.469em 0.01em 0;
+  content: "s";
+}
+
+mjx-c.mjx-c7B.TEX-S1::before {
+  padding: 0.85em 0.583em 0.349em 0;
+  content: "{";
+}
+
+mjx-c.mjx-c7D.TEX-S1::before {
+  padding: 0.85em 0.583em 0.349em 0;
+  content: "}";
+}
+
+mjx-c.mjx-c2205.TEX-A::before {
+  padding: 0.587em 0.778em 0 0;
+  content: "\2205";
+}
+</style></head>
+
+<body class="d-flex flex-column h-100">
+  <script src="L1%20%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%20(pmm)_files/jquery.js"></script>
+  
+  
+
+<header>
+  <!-- Fixed navbar -->
+  <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+    <a class="navbar-brand" href="http://jyywiki.cn/">Yanyan's Wiki</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item active"> <a class="nav-link" href="http://jyywiki.cn/OS/2021/">操作系统 (2021)</a> </li>
+      </ul>
+    </div>
+    <form class="form-inline" autocomplete="off" style="margin-bottom: 0;">
+      <input id="token-input" type="text" oninput="login();" maxlength="9" data-toggle="tooltip" data-placement="bottom" title="用于确定身份的作业提交 SHA-1 hash digest。更改后回车或刷新网页生效" style="background-color: #ddd; font-family: Inconsolata; width: 75px; text-align: center; border: 1px solid #fff; border-radius: 1px;" value="1R7WbZtD">
+    </form>
+  </nav>
+</header>
+
+
+<!-- Begin page content -->
+<main role="main" class="flex-shrink-0">
+  <div class="container">
+    <div class="article">
+      <h1 id="l1-pmm">L1: 物理内存管理 (pmm)</h1>
+
+<blockquote>
+<h4 id="_1">⚠️ 难度警告</h4>
+<p>并发编程比想象中困难——尤其是 Online Judge 的测试用例相当强。请仔细阅读实验要求和正确性标准，确保没有误解实验。不要拖延！！</p>
+<p>关于实验环境设置、提交方法、评分规则等，请阅读<a href="http://jyywiki.cn/OS/2021/labs/Labs">实验须知</a>。获取代码后，在 <code>os-workbench</code> 中执行 <code>git pull origin L1</code> 下载代码。由于 kernel 目录将在后续的操作系统实验中使用，<strong>本次实验提交时，需要设置环境变量 <code>MODULE</code> 为 <code>L1</code></strong>。</p>
+<hr>
+<p>Soft Deadline: 2020 年 4 月 25 日 23:59:59。</p>
+</blockquote>
+
+<p><oj-status course="OS2021" module="L1"></oj-status></p><div class="accordion submission" id="accordionExample">
+  <div class="card">
+    <div class="card-header" style="padding: 5px 10px 5px 15px">
+      OS2021-L1 提交结果
+    </div>
+  </div>
+ 
+  
+</div><p></p>
+
+<p>本实验需要提交以学号命名的 .pdf 格式实验报告 (保存在 <code>kernel/</code> 目录下)，之后的 OSLabs 将不断在此实验报告基础上添加。除非特殊情况，本次实验的实验报告<strong>不建议超过 2 页 A4 纸</strong>。请在实验报告中描述你在实验中遇到的特别值得一提的事件，例如你代码的架构设计、特别精巧的实现、遇到印象深刻的 bug 等。</p>
+
+<h2 id="1">1. 背景</h2>
+
+<blockquote>
+<h4 id="_2">操作系统之旅正式开始</h4>
+<p>这次我们真的来写操作系统了，有点小激动嘛！框架代码的目录名也变成了 “kernel”。在《操作系统》课程中，我们遵循的是 
+“一步一个脚印”，自底向上实现一个基础坚实的操作系统。因此，在内核里实现很酷的 “分时多线程” (即并发运行多个状态机) 
+之前，我们先做多处理器上的热身练习——物理内存管理，具体完成物理内存的分配和回收。</p>
+</blockquote>
+
+<p>在实现操作系统内核时，我们经常会需要为操作系统中新增的对象分配存储空间。在这些对象不再使用时，我们需要将它们的内存回收。我们在 M2 中调用 <code>co_start</code> 中调用 <code>malloc</code> 为协程分配寄存器现场、堆栈等资源，在 <code>co_wait</code> 时回收；打开一个文件时，需要开辟内存空间保存文件描述符的偏移量等信息。对迷你自制操作系统来说，每种类型的资源都手工分配和释放并不是个大问题，但实现内存的分配和释放能简化操作系统内核中很多地方的代码实现，因此对大家来说依然是值得的。</p>
+
+<p>在这个实验里，大家会亲手体验大家所熟悉的 malloc/free 应该怎样实现。在多处理器系统中，各个处理器上的代码会<strong>并发</strong>地
+申请或释放内存。这就给内存分配和释放带来额外的挑战：一方面，我们希望不同处理器能并行、高效地申请内存，不会因为同时申请而发生一个处理器等另一个处
+理器的情况，且在很短的时间内完成分配；另一方面，这又要求 malloc/free 
+不能简单粗暴地用一把互斥锁来保护。好准备好了？做不好也得做好了啦。</p>
+
+<h2 id="2">2. 实验描述</h2>
+
+<blockquote>
+<h4 id="1_1">实验要求 1：实现多处理器安全的内存分配和回收</h4>
+<p>类似于 malloc/free，在 bare-metal 上实现内存分配/回收的函数：</p>
+<div class="codehilite"><pre><span></span><code><span class="k">static</span> <span class="kt">void</span> <span class="o">*</span><span class="n">kalloc</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">size</span><span class="p">)</span> <span class="p">{</span>
+  <span class="c1">// 内存分配</span>
+<span class="p">}</span>
+
+<span class="k">static</span> <span class="kt">void</span> <span class="n">kfree</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="n">ptr</span><span class="p">)</span> <span class="p">{</span>
+  <span class="c1">// 内存释放</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+</blockquote>
+
+<p>在 AbstractMachine 启动后，<code>[heap.start, heap.end)</code> 都是可用的物理内存 (堆区)，kalloc 返回的内存必须位于这个区间中。具体来说这个实验中你需要实现一个数据结构 (抽象数据类型)，维护一个不相交区间的集合 (堆区)</p>
+
+<p><mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" display="true" role="presentation"><mjx-math display="true" style="margin-left: 0px; margin-right: 0px;" class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c3D"></mjx-c></mjx-mo><mjx-texatom space="4" texclass="ORD"><mjx-mo class="mjx-sop"><mjx-c class="mjx-c7B TEX-S1"></mjx-c></mjx-mo></mjx-texatom><mjx-mo class="mjx-n"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-msub><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mn class="mjx-n" size="s"><mjx-c class="mjx-c30"></mjx-c></mjx-mn></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-msub space="2"><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mn class="mjx-n" size="s"><mjx-c class="mjx-c30"></mjx-c></mjx-mn></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="2"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-msub><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mn class="mjx-n" size="s"><mjx-c class="mjx-c31"></mjx-c></mjx-mn></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-msub space="2"><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mn class="mjx-n" size="s"><mjx-c class="mjx-c31"></mjx-c></mjx-mn></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="2"><mjx-c class="mjx-c2026"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="2"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="2"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-msub><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mi class="mjx-i" size="s"><mjx-c class="mjx-c1D45B TEX-I"></mjx-c></mjx-mi></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-msub space="2"><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mi class="mjx-i" size="s"><mjx-c class="mjx-c1D45B TEX-I"></mjx-c></mjx-mi></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-texatom texclass="ORD"><mjx-mo class="mjx-sop"><mjx-c class="mjx-c7D TEX-S1"></mjx-c></mjx-mo></mjx-texatom><mjx-mo class="mjx-n" space="4"><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, serif;" variant="normal">。</mjx-utext></mjx-mo></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>H</mi><mo>=</mo><mrow data-mjx-texclass="ORD"><mo minsize="1.2em" maxsize="1.2em">{</mo></mrow><mo stretchy="false">[</mo><msub><mi>ℓ</mi><mn>0</mn></msub><mo>,</mo><msub><mi>r</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>,</mo><mo stretchy="false">[</mo><msub><mi>ℓ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>r</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>,</mo><mo>…</mo><mo>,</mo><mo stretchy="false">[</mo><msub><mi>ℓ</mi><mi>n</mi></msub><mo>,</mo><msub><mi>r</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mrow data-mjx-texclass="ORD"><mo minsize="1.2em" maxsize="1.2em">}</mo></mrow><mo>。</mo></math></mjx-assistive-mml></mjx-container></p>
+
+<p>初始时，堆区为空。假设当前堆区为 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi></math></mjx-assistive-mml></mjx-container>，<code>heap.start</code><mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mtext class="mjx-n"><mjx-c class="mjx-cA0"></mjx-c></mjx-mtext><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c3D"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D43F TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>&nbsp;</mtext><mo>=</mo><mi>L</mi></math></mjx-assistive-mml></mjx-container>, <code>heap.end</code><mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mtext class="mjx-n"><mjx-c class="mjx-cA0"></mjx-c></mjx-mtext><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c3D"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D445 TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mtext>&nbsp;</mtext><mo>=</mo><mi>R</mi></math></mjx-assistive-mml></mjx-container>:</p>
+
+<ul>
+<li>kalloc(<mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D460 TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math></mjx-assistive-mml></mjx-container>) 分配 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D460 TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math></mjx-assistive-mml></mjx-container> 字节的内存 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mo class="mjx-n"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-mi class="mjx-i"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="2"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo stretchy="false">[</mo><mi>ℓ</mi><mo>,</mo><mi>r</mi><mo stretchy="false">)</mo></math></mjx-assistive-mml></mjx-container> 满足
+    <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" display="true" role="presentation"><mjx-math display="true" style="margin-left: 0px; margin-right: 0px;" class="MJX-TEX" aria-hidden="true"><mjx-mo class="mjx-n"><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">分</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">配</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">发</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">生</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">在</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">堆</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">区</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">中</mjx-utext></mjx-mo><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c28"></mjx-c></mjx-mo><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D43F TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c2264"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c3C"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c3C"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D445 TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mo>分配发生在堆区中</mo><mo stretchy="false">(</mo><mi>L</mi><mo>≤</mo><mi>ℓ</mi><mo>&lt;</mo><mi>r</mi><mo>&lt;</mo><mi>R</mi><mo stretchy="false">)</mo><mo>,</mo></math></mjx-assistive-mml></mjx-container>
+    <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" display="true" role="presentation"><mjx-math display="true" style="margin-left: 0px; margin-right: 0px;" class="MJX-TEX" aria-hidden="true"><mjx-mo class="mjx-n"><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">分</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">配</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">的</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">内</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">存</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">不</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">与</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">已</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">分</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">配</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">内</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">存</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">重</mjx-utext><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">叠</mjx-utext></mjx-mo><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c28"></mjx-c></mjx-mo><mjx-mi class="mjx-n"><mjx-c class="mjx-c2200"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-msub><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mi class="mjx-i" size="s"><mjx-c class="mjx-c1D456 TEX-I"></mjx-c></mjx-mi></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-msub space="2"><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mi class="mjx-i" size="s"><mjx-c class="mjx-c1D456 TEX-I"></mjx-c></mjx-mi></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c2208"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c2E"></mjx-c></mjx-mo><mjx-mtext class="mjx-n" space="2"><mjx-c class="mjx-cA0"></mjx-c></mjx-mtext><mjx-mo class="mjx-n"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-mi class="mjx-i"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="2"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="3"><mjx-c class="mjx-c2229"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="3"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-msub><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mi class="mjx-i" size="s"><mjx-c class="mjx-c1D456 TEX-I"></mjx-c></mjx-mi></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-msub space="2"><mjx-mi class="mjx-i" noic="true"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-script style="vertical-align: -0.15em;"><mjx-mi class="mjx-i" size="s"><mjx-c class="mjx-c1D456 TEX-I"></mjx-c></mjx-mi></mjx-script></mjx-msub><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c3D"></mjx-c></mjx-mo><mjx-mi class="mjx-var" space="4"><mjx-c class="mjx-c2205 TEX-A"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="4"><mjx-utext style="font-size: 81.9%; padding: 0.916em 0px 0.244em; font-family: MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, MJXZERO, serif;" variant="normal">，</mjx-utext></mjx-mo></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mo>分配的内存不与已分配内存重叠</mo><mo stretchy="false">(</mo><mi mathvariant="normal">∀</mi><mo stretchy="false">[</mo><msub><mi>ℓ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>∈</mo><mi>H</mi><mo>.</mo><mtext>&nbsp;</mtext><mo stretchy="false">[</mo><mi>ℓ</mi><mo>,</mo><mi>r</mi><mo stretchy="false">)</mo><mo>∩</mo><mo stretchy="false">[</mo><msub><mi>ℓ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>r</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi data-mjx-alternate="1">∅</mi><mo stretchy="false">)</mo><mo>，</mo></math></mjx-assistive-mml></mjx-container>
+    得到新的堆区 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" display="true" role="presentation"><mjx-math display="true" style="margin-left: 0px; margin-right: 0px;" class="MJX-TEX" aria-hidden="true"><mjx-msup><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi><mjx-script style="vertical-align: 0.413em; margin-left: 0.053em;"><mjx-mo class="mjx-n" size="s"><mjx-c class="mjx-c2032"></mjx-c></mjx-mo></mjx-script></mjx-msup><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c3D"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n" space="3"><mjx-c class="mjx-c222A"></mjx-c></mjx-mo><mjx-texatom space="3" texclass="ORD"><mjx-mo class="mjx-sop"><mjx-c class="mjx-c7B TEX-S1"></mjx-c></mjx-mo></mjx-texatom><mjx-mo class="mjx-n"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-mi class="mjx-i"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="2"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-texatom texclass="ORD"><mjx-mo class="mjx-sop"><mjx-c class="mjx-c7D TEX-S1"></mjx-c></mjx-mo></mjx-texatom></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msup><mi>H</mi><mo>′</mo></msup><mo>=</mo><mi>H</mi><mo>∪</mo><mrow data-mjx-texclass="ORD"><mo minsize="1.2em" maxsize="1.2em">{</mo></mrow><mo stretchy="false">[</mo><mi>ℓ</mi><mo>,</mo><mi>r</mi><mo stretchy="false">)</mo><mrow data-mjx-texclass="ORD"><mo minsize="1.2em" maxsize="1.2em">}</mo></mrow></math></mjx-assistive-mml></mjx-container> 并返回分配区间的左端点 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℓ</mi></math></mjx-assistive-mml></mjx-container>。</li>
+<li>kfree(<mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℓ</mi></math></mjx-assistive-mml></mjx-container>) 删除一个已有区间 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mo class="mjx-n"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-mi class="mjx-i"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="2"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c2208"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mo stretchy="false">[</mo><mi>ℓ</mi><mo>,</mo><mi>r</mi><mo stretchy="false">)</mo><mo>∈</mo><mi>H</mi></math></mjx-assistive-mml></mjx-container>，得到新的堆区
+    <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" display="true" role="presentation"><mjx-math display="true" style="margin-left: 0px; margin-right: 0px;" class="MJX-TEX" aria-hidden="true"><mjx-msup><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi><mjx-script style="vertical-align: 0.413em; margin-left: 0.053em;"><mjx-mo class="mjx-n" size="s"><mjx-c class="mjx-c2032"></mjx-c></mjx-mo></mjx-script></mjx-msup><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c3D"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n" space="3"><mjx-c class="mjx-c2216"></mjx-c></mjx-mo><mjx-texatom space="3" texclass="ORD"><mjx-mo class="mjx-sop"><mjx-c class="mjx-c7B TEX-S1"></mjx-c></mjx-mo></mjx-texatom><mjx-mo class="mjx-n"><mjx-c class="mjx-c5B"></mjx-c></mjx-mo><mjx-mi class="mjx-i"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c2C"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="2"><mjx-c class="mjx-c1D45F TEX-I"></mjx-c></mjx-mi><mjx-mo class="mjx-n"><mjx-c class="mjx-c29"></mjx-c></mjx-mo><mjx-texatom texclass="ORD"><mjx-mo class="mjx-sop"><mjx-c class="mjx-c7D TEX-S1"></mjx-c></mjx-mo></mjx-texatom><mjx-mo class="mjx-n"><mjx-c class="mjx-c2E"></mjx-c></mjx-mo></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msup><mi>H</mi><mo>′</mo></msup><mo>=</mo><mi>H</mi><mo>∖</mo><mrow data-mjx-texclass="ORD"><mo minsize="1.2em" maxsize="1.2em">{</mo></mrow><mo stretchy="false">[</mo><mi>ℓ</mi><mo>,</mo><mi>r</mi><mo stretchy="false">)</mo><mrow data-mjx-texclass="ORD"><mo minsize="1.2em" maxsize="1.2em">}</mo></mrow><mo>.</mo></math></mjx-assistive-mml></mjx-container>
+当 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c2113"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℓ</mi></math></mjx-assistive-mml></mjx-container> 不是 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D43B TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi></math></mjx-assistive-mml></mjx-container> 中任何一个区间左端点时，产生 undefined behavior。</li>
+</ul>
+
+<p>如果仅看上面的抽象描述，这看起来就是一道大家做过的 Online Judge 题目嘛！别急。虽然数学模型简单，但还有很多地方没有规定好，例如在有大量空余空间时，我们到底应该返回哪一个。这部分内容交给大家自由探索，我们只有一些作为<strong>计算机系统软件基础设施</strong>的要求：</p>
+
+<ul>
+<li>对于大小为 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D460 TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math></mjx-assistive-mml></mjx-container> 的内存分配请求，返回的内存地址必须对齐到 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-msup><mjx-mn class="mjx-n"><mjx-c class="mjx-c32"></mjx-c></mjx-mn><mjx-script style="vertical-align: 0.363em;"><mjx-mi class="mjx-i" size="s"><mjx-c class="mjx-c1D456 TEX-I"></mjx-c></mjx-mi></mjx-script></mjx-msup></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>2</mn><mi>i</mi></msup></math></mjx-assistive-mml></mjx-container>，其中 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-i"><mjx-c class="mjx-c1D456 TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math></mjx-assistive-mml></mjx-container> 是最小的正整数满足 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-msup><mjx-mn class="mjx-n"><mjx-c class="mjx-c32"></mjx-c></mjx-mn><mjx-script style="vertical-align: 0.363em;"><mjx-mi class="mjx-i" size="s"><mjx-c class="mjx-c1D456 TEX-I"></mjx-c></mjx-mi></mjx-script></mjx-msup><mjx-mo class="mjx-n" space="4"><mjx-c class="mjx-c2265"></mjx-c></mjx-mo><mjx-mi class="mjx-i" space="4"><mjx-c class="mjx-c1D460 TEX-I"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>2</mn><mi>i</mi></msup><mo>≥</mo><mi>s</mi></math></mjx-assistive-mml></mjx-container>。例如，4 KiB 的内存分配请求返回的地址必须是 4,096 的整数倍 (页面边界)。例如，分配 17 字节内存返回的地址必须是 32 的整数倍。这么要求其实简化了大家的实现。</li>
+<li>在你的分配算法不能找到足够的内存可以分配时，返回 <code>NULL</code> (<code>0</code>)。<ul>
+<li>受分配算法的局限，可能系统中仍然有空闲的内存，但形成了碎片的内存，或是你的算法不能找到它从而分配失败。这是允许的；但在系统内存压力很小的时候依然频繁分配失败，可能导致 hard test failure。</li>
+</ul>
+</li>
+<li>由于我们在自制的操作系统内核中使用，你可以直接拒绝超过 16 MiB 的内存分配。</li>
+<li>不必初始化返回的内存，当然，对返回的内存赋上初始值 (例如零) 也许是个不错的主意。</li>
+<li>最重要的要求在于<strong>允许多处理器并行地调用 kalloc/kfree</strong>：<ul>
+<li>不同的处理器可能同时执行 kalloc 分配大小不同的内存；</li>
+<li>不同的处理器可能同时执行 kfree 释放内存；</li>
+<li>在一个处理器分配的内存，可能在另一个处理器上释放；但我们保证我们的测试代码中不存在数据竞争；</li>
+<li>在 kalloc/kfree 实现正确的前提下，尽可能使不同处理器上的内存分配能够并行。如果你代码的性能过低 (例如用全局的锁保护空闲链表，并用遍历链表的方式寻找可用的内存)，可能会导致 hard test failure。</li>
+</ul>
+</li>
+</ul>
+
+<blockquote>
+<h4 id="2-abstractmachine-klib">实验要求 2 (非强制完成)：实现 AbstractMachine 中 klib 中缺失的函数</h4>
+<p>在 Lab0 中，我们已经提出了这个实验要求。从现在开始，我们正式建议大家实现 klib 里缺失的函数——没有 printf, sprintf 等函数，你根本就是在用汇编语言写操作系统，你不会 survive 到最后的。</p>
+<ul>
+<li>我们不会检查大家的 klib 实现，但请大家不要抄袭——虽然互联网上有很多代码，但自己写一遍依然是掌握这些库函数原理的最好方式。</li>
+<li>学期中我们将会上线自动 Git 记录检查工具，并在我们检测到潜在的异常行为时报告。如果你的确是独立完成的，请忽略看到的警告。</li>
+</ul>
+</blockquote>
+
+<h2 id="3">3. 正确性标准</h2>
+
+<h3 id="31">3.1. 测试用例说明</h3>
+
+<p>从这个实验开始，正确性将变得非常重要——如果你的 kalloc/kfree 
+不正确，之后的实验可以说是难以为继了。为了帮助大家为后续的实验打下良好的基础，我们会使用来自类似于真实操作系统系统内核的 workload 
+(多处理器) 来测试大家的程序。系统/workload 的一些假设：</p>
+
+<p>为了强迫大家使用动态的方式管理大小不同的堆区，我们规定你使用的所有静态内存 (64-bit 模式下的代码、数据、bss) 不能超过 1 
+MiB。我们将会在运行之前对内核使用 size 命令进行检查，并拒绝过大的 kernel。管理堆区的数据结构应当在堆区中而不是静态区中进行分配。</p>
+
+<ul>
+<li>不超过 8 个处理器、不少于 64 MiB、不多于 4 GiB 内存的堆区；</li>
+<li>大量、频繁的小内存分配/释放；其中绝大部分不超过 128 字节；</li>
+<li>较为频繁的，以物理页面大小为单位的分配/释放 (4 KiB)；</li>
+<li>非常罕见的大内存分配。</li>
+</ul>
+
+<p>我们预期你的 kalloc/kfree 具有足够的 robustness，足以承载操作系统内核的实现:</p>
+
+<ol>
+<li>
+<p>Safety: 我们预期你的 kalloc/kfree 实现是正确的。一旦以下情况发生，将被立即被 Online Judge 判定为错误：</p>
+<ul>
+<li>虚拟机重启、crash、测试代码中的 assert fail 等 (通常由 undefined behavior 触发，例如数据竞争)</li>
+<li>kalloc 的返回值不满足 API 规约，例如分配的内存不位于堆区、错误的内存对齐等</li>
+<li>kalloc 返回一段尚未被 kfree 的内存</li>
+</ul>
+</li>
+<li>
+<p>Liveness: 我们还需要系统有一定的 liveness，即系统中有充足剩余内存时，内存分配不应过于频繁的频繁失败。这是为了防止你为了 safety 进行一些 “投机取巧”：对所有 kalloc 都返回 <code>NULL</code>，safety trivially 被满足。</p>
+<ul>
+<li>liveness 并不是一个 “硬性” 的要求。在合理的 workload 上，你程序的表现只要不比一个 (实现得非常一般) 的 baseline 差太多 (你依然允许在某些你认为无法满足的 kalloc 上返回 <code>NULL</code>)，就会被判定为正确</li>
+</ul>
+</li>
+</ol>
+
+<p>与 L0 类似，我们会链接我们 klib 的参考实现，因此你不必担心你的 klib 有些许问题；但你要保持 klib 库函数的行为与 libc 一致。注意 native 会链接系统本地的 glibc (而非 klib)。</p>
+
+<blockquote>
+<h4 id="hard-test">Hard Test 很难？</h4>
+<p>如果你觉得能力实在有限，未必一定要搞定所有的 test cases。例如，如果你实在感到困难，可以考虑不实现 kfree:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">static</span> <span class="kt">void</span> <span class="n">kfree</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="n">ptr</span><span class="p">)</span> <span class="p">{}</span>
+</code></pre></div>
+
+
+<p>这样 kalloc 的实现就非常简单了——简单到只需要维护一个指针即可，依然能确保有 easy tests 通过，按时提交可以获得 35%
+ 的得分 
+(实现得稍稍更好一些，就可以获得更多的分数)。我们不严格禁止这样的实现，而且你会发现，如果内存充足，你之后编写的操作系统依然是可以运行的 
+(只是运行一段时间以后，就会 out of memory 无法再运行下去，会影响后续实验测试用例的得分)。</p>
+</blockquote>
+
+<h3 id="32-online-judge">3.2. Online Judge 运行测试代码的方式</h3>
+
+<p>我们会替换 <code>framework/main.c</code> 的代码，但保持的 <code>src/</code> 目录下的文件不变。因此，你自己的测试用例 (在 <code>os_run()</code> 中) 可以不必修改。测试时，我们会改变 <code>mpe_init</code> 的入口 (不再从 <code>os-&gt;run</code> 开始执行，而是直接运行测试的 workload)。因此你必须在 <code>os-&gt;init()</code> 中完成所有必要的初始化，例如调用 <code>pmm-&gt;init()</code>。</p>
+
+<p>以下是一个我们测试代码的例子，它会不断生成随机的 kalloc/kfree 请求 (你可以假设我们的生成器总是生成合法的请求，例如不会发生
+ double-free 等)，并且检查 kalloc/kfree 返回结果的合法性；当检测到问题后会 assert fail 
+退出，然后你可能会得到诸如 “Runtime Error (Exit Early)” 这样的错误信息。</p>
+
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span> <span class="cpf">&lt;common.h&gt;</span><span class="cp"></span>
+<span class="cp">#include</span> <span class="cpf">&lt;klib.h&gt;</span><span class="cp"></span>
+
+<span class="k">enum</span> <span class="n">ops</span> <span class="p">{</span> <span class="n">OP_ALLOC</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">OP_FREE</span> <span class="p">};</span>
+<span class="k">struct</span> <span class="nc">malloc_op</span> <span class="p">{</span>
+  <span class="k">enum</span> <span class="n">ops</span> <span class="n">type</span><span class="p">;</span>
+  <span class="k">union</span> <span class="p">{</span> <span class="kt">size_t</span> <span class="n">sz</span><span class="p">;</span> <span class="kt">void</span> <span class="o">*</span><span class="n">addr</span><span class="p">;</span> <span class="p">};</span>
+<span class="p">};</span>
+
+<span class="kt">void</span> <span class="nf">stress_test</span><span class="p">()</span> <span class="p">{</span>
+  <span class="k">while</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">struct</span> <span class="nc">malloc_op</span> <span class="n">op</span> <span class="o">=</span> <span class="n">random_op</span><span class="p">();</span>
+    <span class="k">switch</span> <span class="p">(</span><span class="n">op</span><span class="p">.</span><span class="n">type</span><span class="p">)</span> <span class="p">{</span>
+      <span class="k">case</span> <span class="nl">OP_ALLOC</span><span class="p">:</span> <span class="n">alloc_check</span><span class="p">(</span><span class="n">pmm</span><span class="o">-&gt;</span><span class="n">alloc</span><span class="p">(</span><span class="n">op</span><span class="p">.</span><span class="n">sz</span><span class="p">),</span> <span class="n">op</span><span class="p">.</span><span class="n">sz</span><span class="p">);</span> <span class="k">break</span><span class="p">;</span>
+      <span class="k">case</span> <span class="nl">OP_FREE</span><span class="p">:</span>  <span class="n">free</span><span class="p">(</span><span class="n">op</span><span class="p">.</span><span class="n">addr</span><span class="p">);</span> <span class="k">break</span><span class="p">;</span>
+    <span class="p">}</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="n">os</span><span class="o">-&gt;</span><span class="n">init</span><span class="p">();</span>
+  <span class="n">mpe_init</span><span class="p">(</span><span class="n">stress_test</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<h2 id="4">4. 实验指南</h2>
+
+<h3 id="41">4.1. 代码组织与运行</h3>
+
+<p>实验框架代码由三个目录组成：</p>
+
+<div class="codehilite"><pre><span></span><code>.
+├── framework  -&gt; 框架代码；可以在本地修改，但 Online Judge 评测时会被替换成我们的版本
+│&nbsp;&nbsp; ├── kernel.h
+│&nbsp;&nbsp; └── main.c
+├── include    -&gt; 头文件；可以自由修改/创建文件 (Online Judge 会复制)
+│&nbsp;&nbsp; └── common.h
+├── Makefile
+└── src        -&gt; 源文件；可以自由修改/创建文件 (Online Judge 会复制)
+    ├── os.c
+    └── pmm.c
+</code></pre></div>
+
+
+
+<p>理解框架代码的编译，最好的办法是看 Makefile 啦。在<a href="http://jyywiki.cn/OS/2021/slides/C2.slides">代码课 C2</a>
+ 中，我们已经讲解了如何阅读 Makefile (大家可以查看视频回看)，并讲解了镜像的生成过程。好奇操作系统是如何被 “编译” 
+出来的？如果觉得阅读 Makefile (和里面奇奇怪怪的语法) 有点困难，我们不妨把 make 
+工具的执行也想象成是状态机——没错，程序就是状态机，而我们如果观测这个状态机的执行，我们最关心的当然是 make 
+工具执行的所有命令了，因为是这些命令产生了我们编译出的 <code>.o</code> 文件、链接得到的 ELF 二进制文件，以及我们的操作系统镜像。</p>
+
+<p>GNU make 自然为我们提供了这个功能：</p>
+
+<div class="codehilite"><pre><span></span><code>$ make -nB # RTFM!
+... (完全不可读的输出)
+</code></pre></div>
+
+
+
+<p>但如果你稍稍对输出做一些处理</p>
+
+<div class="codehilite"><pre><span></span><code>make -nB | grep -v '^mkdir' | vim -
+</code></pre></div>
+
+
+
+<p>并且在 Vim 里做一些你舒适的文本处理，例如 <code>:%s/^/\r</code> 在命令之间插入空行；<code>:%s/ /\r  /g</code> 将命令的参数缩进排版……你很快就会得到 “可读” 的代码，例如编译一个 .c 文件的命令：</p>
+
+<div class="codehilite"><pre><span></span><code>x86_64-linux-gnu-gcc
+  -std=gnu11 -O2
+  -MMD -Wall -Werror -ggdb
+  -Iinclude/ -Iframework/ -I$KERNEL/include -I$AM/am/include/ -I$AM/klib/include/
+  -D__ISA__=\"x86_64\"
+  -D__ISA_X86_64__
+  -D__ARCH__=x86_64-qemu
+  -D__ARCH_X86_64_QEMU
+  -D__PLATFORM__=qemu
+  -D__PLATFORM_QEMU
+  -DARCH_H=\"arch/x86_64-qemu.h\"
+  -fno-asynchronous-unwind-tables -fno-builtin -fno-stack-protector -Wno-main -m64 -fPIC -mno-sse
+  -c -o $BUILD/x86_64-qemu/framework/main.o
+  $KERNEL/framework/main.c
+</code></pre></div>
+
+
+
+<p>链接生成 ELF 文件的命令：</p>
+
+<div class="codehilite"><pre><span></span><code>x86_64-linux-gnu-ld
+  -melf_x86_64 -N
+  -Ttext-segment=0x00100000
+  -o $BUILD/kernel-x86_64-qemu.elf
+  $BUILD/x86_64-qemu/framework/main.o
+  $BUILD/x86_64-qemu/./src/pmm.o
+  $BUILD/x86_64-qemu/./src/os.o
+  $AM/am/build/am-x86_64-qemu.a
+  $AM/klib/build/klib-x86_64-qemu.a
+</code></pre></div>
+
+
+
+<p>以及最终生成可运行的磁盘镜像的过程：</p>
+
+<div class="codehilite"><pre><span></span><code>( cat $AM/am/src/x86/qemu/boot/bootblock.o;
+  head -c 1024 /dev/zero;
+  cat $BUILD/kernel-x86_64-qemu.elf
+) &gt; $BUILD/kernel-x86_64-qemu
+</code></pre></div>
+
+
+
+<p>哇哦！操作系统好像也没有那么可怕了。真的是《计算机系统基础》课上学过的编译-链接，对照着手册，就能知道个大概了 (个别参数的具体含义也并不需要理解得非常清楚，只需要知道这些是用于编译出一个 “不借助操作系统” 能直接运行在硬件上的程序的就够了)。</p>
+
+<p>使用 <code>make run</code> 编译运行，你将会看到一个处理器输出 Hello World：</p>
+
+<div class="codehilite"><pre><span></span><code>$ make run ARCH=x86_64-qemu
+# Building kernel-image [x86_64-qemu]
+...
+Got 125 MiB heap: [0x300000, 0x8000000)
+Hello World from CPU #0
+</code></pre></div>
+
+
+
+<p>如果要启动多个处理器，可以为 <code>make run</code> 传递 <code>smp</code> 环境变量，例如 <code>smp=2</code> 代表启动 2 个处理器；<code>smp=4</code> 代表启动 4 个处理器：</p>
+
+<div class="codehilite"><pre><span></span><code>$ make run ARCH=x86_64 smp=4
+...
+Got 125 MiB heap: [0x300000, 0x8000000)
+Hello World from CPU #1
+Hello World from CPU #2
+Hello World from CPU #3
+Hello World from CPU #0
+</code></pre></div>
+
+
+
+<h3 id="42">4.2. 框架代码导读</h3>
+
+<p>框架代码很短，它的 <code>main</code> 函数首先执行 <code>os</code> 的初始化，然后启动多个处理器，每个处理器都跳转到 <code>os-&gt;run</code> 执行：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kt">int</span> <span class="n">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="n">os</span><span class="o">-&gt;</span><span class="n">init</span><span class="p">();</span>
+  <span class="n">mpe_init</span><span class="p">(</span><span class="n">os</span><span class="o">-&gt;</span><span class="n">run</span><span class="p">);</span>
+  <span class="k">return</span> <span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p><code>os</code> 是一个操作系统的 “模块”，可以看成是我们用 C 实现的面向对象编程，能增加代码的可读性。整个框架代码中唯一有些难以理解的部分就是模块的声明和定义 (<code>framework/kernel.h</code>)：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="cp">#define MODULE(mod) \</span>
+<span class="cp">  typedef struct mod_##mod##_t mod_##mod##_t; \</span>
+<span class="cp">  extern mod_##mod##_t *mod; \</span>
+<span class="cp">  struct mod_##mod##_t</span>
+
+<span class="cp">#define MODULE_DEF(mod) \</span>
+<span class="cp">  extern mod_##mod##_t __##mod##_obj; \</span>
+<span class="cp">  mod_##mod##_t *mod = &amp;__##mod##_obj; \</span>
+<span class="cp">  mod_##mod##_t __##mod##_obj</span>
+</code></pre></div>
+
+
+
+<p>我们用 <code>MODULE</code> 声明一个模块，用 <code>MODULE_DEF</code> 实际定义它。</p>
+
+<p>这个宏的视觉效果很差，为了阅读它，大家不妨可以在刚才看到的编译命令中把 <code>-c -o ...</code> 替换成 <code>-E</code>，就得到了预编译后的代码：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">typedef</span> <span class="k">struct</span> <span class="nc">mod_os_t</span> <span class="n">mod_os_t</span><span class="p">;</span>
+<span class="k">extern</span> <span class="n">mod_os_t</span> <span class="o">*</span><span class="n">os</span><span class="p">;</span>
+<span class="k">struct</span> <span class="nc">mod_os_t</span> <span class="p">{</span>
+  <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">init</span><span class="p">)();</span>
+  <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">run</span><span class="p">)();</span>
+<span class="p">};</span>
+
+<span class="p">...</span>
+
+<span class="k">extern</span> <span class="n">mod_os_t</span> <span class="n">__os_obj</span><span class="p">;</span>
+<span class="n">mod_os_t</span> <span class="o">*</span><span class="n">os</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">__os_obj</span><span class="p">;</span>
+<span class="n">mod_os_t</span> <span class="n">__os_obj</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="p">.</span><span class="n">init</span> <span class="o">=</span> <span class="n">os_init</span><span class="p">,</span>
+  <span class="p">.</span><span class="n">run</span> <span class="o">=</span> <span class="n">os_run</span><span class="p">,</span>
+<span class="p">};</span>
+</code></pre></div>
+
+
+
+<p>然后你就可以对照着阅读预编译的代码 (用对了方法，也就没有那么难了)，只需要记住以下两点：</p>
+
+<ol>
+<li>宏是字面替换，<code>MODULE(mod)</code> 中所有的 “<code>mod</code>” 都会被替换掉；</li>
+<li><code>##</code> 是 C 语言用来拼接标识符的机制，<code>sys ## tem</code> 将会得到 <code>system</code>;</li>
+</ol>
+
+<p>如果你阅读上述代码感到障碍，你可能需要补充：(1) <code>typedef</code> 类型别名定义, (2) <code>extern</code> 关键字, (3) C11 结构体初始化的知识。另外，下划线 <code>_</code> 也可以是标识符的一部分。</p>
+
+<p>随着实验的进展，你会发现模块机制清晰地勾勒出了操作系统中各个部分以及它们之间的交互，能够帮助大家更好地理解操作系统的实现原理。</p>
+
+<h3 id="43">4.3. 框架代码的执行</h3>
+
+<blockquote>
+<h4 id="_3">好消息：实验做出的简化</h4>
+<p>在这个实验中，我们只启动了 AbstractMachine 中的 TRM 和 MPE，因此你不必考虑中断和多处理器同时带来的诸多麻烦 (下一个实验才开始考虑)。你不妨把每个处理器想象成一个线程。</p>
+</blockquote>
+
+<p>我们的操作系统内核，目前只有两个函数：</p>
+
+<ul>
+<li><code>os-&gt;init()</code> 完成操作系统所有部分的初始化。<code>os-&gt;init()</code> 运行在系统启动后的第一个处理器上，中断处于关闭状态；此时系统中的其他处理器尚未被启动。因此在 <code>os-&gt;init</code> 的实现中，你完全不必考虑数据竞争等多处理器上的问题。</li>
+<li><code>os-&gt;run()</code> 是所有处理器的入口，在初始化完成后，框架代码调用 <code>_mpe_init(os-&gt;run)</code> 启动所有处理器执行。框架代码中，<code>os-&gt;run</code> 只是打印 Hello World 之后就开始死循环；你之后可以在 <code>os-&gt;run</code> 中添加各种测试代码。</li>
+</ul>
+
+<p>所以就想象成是你的 <code>os-&gt;run()</code> 就是 <code>threads.h</code> 里创建的一个线程，仅此而已！</p>
+
+<h3 id="44-kallockfree">4.4. 实现 kalloc/kfree</h3>
+
+<p>我们的实现主要在 pmm (physical memory management) 模块：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="n">MODULE</span><span class="p">(</span><span class="n">pmm</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kt">void</span>  <span class="p">(</span><span class="o">*</span><span class="n">init</span><span class="p">)();</span>
+  <span class="kt">void</span> <span class="o">*</span><span class="p">(</span><span class="o">*</span><span class="n">alloc</span><span class="p">)(</span><span class="kt">size_t</span> <span class="n">size</span><span class="p">);</span>
+  <span class="kt">void</span>  <span class="p">(</span><span class="o">*</span><span class="n">free</span><span class="p">)(</span><span class="kt">void</span> <span class="o">*</span><span class="n">ptr</span><span class="p">);</span>
+<span class="p">};</span>
+</code></pre></div>
+
+
+
+<p>模块包含三个函数指针：</p>
+
+<ul>
+<li><code>pmm-&gt;init()</code> 初始化 pmm 模块，它应当在多处理器启动前 (<code>os-&gt;init()</code> 中) 调用。你会在这里完成数据结构、锁的初始化等；</li>
+<li><code>pmm-&gt;alloc()</code> 对应实验要求中的 kalloc；</li>
+<li><code>pmm-&gt;free()</code> 对应实验要求中的 kfree。</li>
+</ul>
+
+<p>框架代码中包含了 “空的” pmm 实现，它对任何内存分配的请求都返回失败，因此它满足 safety，但完全没有 liveness，仿佛堆区的大小为零：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">static</span> <span class="kt">void</span> <span class="o">*</span><span class="n">kalloc</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">size</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="nb">NULL</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="n">kfree</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="n">ptr</span><span class="p">)</span> <span class="p">{</span> <span class="p">}</span> 
+<span class="k">static</span> <span class="kt">void</span> <span class="n">pmm_init</span><span class="p">()</span> <span class="p">{</span> <span class="p">}</span> 
+<span class="n">MODULE_DEF</span><span class="p">(</span><span class="n">pmm</span><span class="p">)</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="p">.</span><span class="n">init</span>  <span class="o">=</span> <span class="n">pmm_init</span><span class="p">,</span>
+  <span class="p">.</span><span class="n">alloc</span> <span class="o">=</span> <span class="n">kalloc</span><span class="p">,</span>
+  <span class="p">.</span><span class="n">free</span>  <span class="o">=</span> <span class="n">kfree</span><span class="p">,</span>
+<span class="p">};</span>
+</code></pre></div>
+
+
+
+<blockquote>
+<h4 id="static">思考题：static 函数</h4>
+<p>为什么 kalloc/kfree/pmm_init 声明成了 <code>static</code>？我把 <code>static</code> 去掉依然可以编译呀？</p>
+<p>这是一个好的编程习惯，在 C 这样缺少 module/package/namespace 机制的编程语言上有效减少意外发生。</p>
+</blockquote>
+
+<p>我们在讲解 “并发数据结构” 时讲解了 kalloc/free 的算法和实现。你应该阅读：</p>
+
+<ul>
+<li>教科书第 29 章 (并发数据结构)，学习如何对数据结构进行并发控制；</li>
+<li>教科书第 17 章 (空闲空间管理)，学习如何管理物理内存；</li>
+<li>互联网上的其他资料，例如教科书第 17 章中的参考文献。</li>
+</ul>
+
+<h3 id="45">4.5. 测试/调试你的代码</h3>
+
+<h4 id="451">4.5.1. 做一个测试框架</h4>
+
+<p>AbstractMachine 代码的调试并不容易——不论是 native 还是运行在模拟器里，AM APIs 都和系统有紧密的耦合。大家有没有想过，你们的代码是否可以链接 <code>threads.h</code> 直接运行测试呢？答案当然是肯定的！在这个实验里，做一个测试框架对你找到 bug 其实是非常有用的。</p>
+
+<p>你可以创建一个 test 目录，用于存放和测试相关的代码，例如我们提供的 <code>threads.h</code>:</p>
+
+<div class="codehilite"><pre><span></span><code>$ tree test 
+test
+├── am.h # 一个空的 am.h
+├── common.h
+├── test.c
+└── threads.h # 上课时给出的代码
+</code></pre></div>
+
+
+
+<p>除此之外，所有的操作系统/框架代码等都和之前保持一致——我们通过最小的、非侵入式的项目修改确保你在任何时候都可以通过 <code>make submit</code> 直接提交代码而不需要做出任何额外的修改。这些自动工具/代码框架对于做实验 (包括做 Online Judge) 都是非常值得的。</p>
+
+<p>为了让我们的代码能够兼容，你可以需要增加一些条件编译，例如，在 <code>pmm.c</code> 中，虽然你的 <code>kalloc</code> 和 <code>kfree</code> 的实现可以保持不变，但初始化代码则需要不同：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="cp">#ifndef TEST</span>
+<span class="c1">// 框架代码中的 pmm_init (在 AbstractMachine 中运行)</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="n">pmm_init</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kt">uintptr_t</span> <span class="n">pmsize</span> <span class="o">=</span> <span class="p">((</span><span class="kt">uintptr_t</span><span class="p">)</span><span class="n">heap</span><span class="p">.</span><span class="n">end</span> <span class="o">-</span> <span class="p">(</span><span class="kt">uintptr_t</span><span class="p">)</span><span class="n">heap</span><span class="p">.</span><span class="n">start</span><span class="p">);</span>
+  <span class="n">printf</span><span class="p">(</span><span class="s">"Got %d MiB heap: [%p, %p)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <span class="n">pmsize</span> <span class="o">&gt;&gt;</span> <span class="mi">20</span><span class="p">,</span> <span class="n">heap</span><span class="p">.</span><span class="n">start</span><span class="p">,</span> <span class="n">heap</span><span class="p">.</span><span class="n">end</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="cp">#else</span>
+<span class="c1">// 测试代码的 pmm_init ()</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="n">pmm_init</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kt">char</span> <span class="o">*</span><span class="n">ptr</span>  <span class="o">=</span> <span class="n">malloc</span><span class="p">(</span><span class="n">HEAP_SIZE</span><span class="p">);</span>
+  <span class="n">heap</span><span class="p">.</span><span class="n">start</span> <span class="o">=</span> <span class="n">ptr</span><span class="p">;</span>
+  <span class="n">heap</span><span class="p">.</span><span class="n">end</span>   <span class="o">=</span> <span class="n">ptr</span> <span class="o">+</span> <span class="n">HEAP_SIZE</span><span class="p">;</span>
+  <span class="n">printf</span><span class="p">(</span><span class="s">"Got %d MiB heap: [%p, %p)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <span class="n">HEAP_SIZE</span> <span class="o">&gt;&gt;</span> <span class="mi">20</span><span class="p">,</span> <span class="n">heap</span><span class="p">.</span><span class="n">start</span><span class="p">,</span> <span class="n">heap</span><span class="p">.</span><span class="n">end</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="cp">#endif</span>
+</code></pre></div>
+
+
+
+<p>在你相应完成两个不同环境的条件编译后，在你的 Makefile 里增加一个编译目标 (我们添加了 git 的依赖，使得你的提交被正确追踪)：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nf">test</span><span class="o">:</span> <span class="n">git</span>
+        @gcc <span class="k">$(</span>shell find src/ -name <span class="s2">"*.c"</span><span class="k">)</span>  <span class="se">\</span>
+             <span class="k">$(</span>shell find test/ -name <span class="s2">"*.c"</span><span class="k">)</span> <span class="se">\</span>
+             -Iframework -Itest -DTEST -lpthread <span class="se">\</span>
+             -o build/test
+        @build/test
+</code></pre></div>
+
+
+
+<p>然后就可以愉快地写测试代码啦 (<code>test.c</code>):</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">static</span> <span class="kt">void</span> <span class="n">entry</span><span class="p">(</span><span class="kt">int</span> <span class="n">tid</span><span class="p">)</span> <span class="p">{</span> <span class="n">pmm</span><span class="o">-&gt;</span><span class="n">alloc</span><span class="p">(</span><span class="mi">128</span><span class="p">);</span> <span class="p">}</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="n">goodbye</span><span class="p">()</span>      <span class="p">{</span> <span class="n">printf</span><span class="p">(</span><span class="s">"End.</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span> <span class="p">}</span>
+<span class="kt">int</span> <span class="n">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="n">pmm</span><span class="o">-&gt;</span><span class="n">init</span><span class="p">();</span>
+  <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span>
+    <span class="n">create</span><span class="p">(</span><span class="n">entry</span><span class="p">);</span>
+  <span class="n">join</span><span class="p">(</span><span class="n">goodbye</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<blockquote>
+<h4 id="_4">把时间投资在框架建设上</h4>
+<p>你可能需要花一点时间才能完成 <code>make</code> 和 <code>make test</code> 共用同一份 kalloc/kfree 代码的框架。但这绝对是值得的。一旦完成，直接测试/调试本地代码的好处是巨大的——它节省了编译、运行、调试……整个开发流程的 overhead。任何想用 “蛮力” 把实验糊弄过去都将导致巨大的时间浪费。</p>
+</blockquote>
+
+<h3 id="452">4.5.2. 设计测试用例</h3>
+
+<p>如果不想被 Online Judge 折磨得死去活来，你应当设计一个自己的测试框架，尝试不同类型的测试，例如：</p>
+
+<ul>
+<li>针对数据结构的单元测试；</li>
+<li>最基本的 smoke test，测试单线程版本是否正确；</li>
+<li>基本的并发测试，例如多个处理器并发地分配 (但不回收)；</li>
+<li>针对回收专门设计的测试；</li>
+<li>极端情况下的压力测试 (我们会这么做！)<ul>
+<li>在多个处理器上模拟各种不同类型的内存访问模式<ul>
+<li>频繁的小内存申请；</li>
+<li>频繁的大内存申请；</li>
+<li>混合的内存申请；</li>
+<li>多处理器竞争的申请/释放……</li>
+</ul>
+</li>
+<li>你还需要有个办法验证你的 kalloc/free 是否正确<ul>
+<li>一个可行的方案是，每次分配/释放都用 printf 打印一条记录，然后再写一个小脚本解析记录，确保例如同一段内存没有被分配给两个 kalloc。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+<p>这时候，代码框架的威力就显示出来了！你可以很容易地批量运行很多测试，例如</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span> <span class="nf">main</span><span class="p">(</span><span class="kt">int</span> <span class="n">argc</span><span class="p">,</span> <span class="kt">char</span> <span class="o">*</span><span class="n">argv</span><span class="p">[])</span> <span class="p">{</span>
+  <span class="k">if</span> <span class="p">(</span><span class="n">argc</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">)</span> <span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+  <span class="k">switch</span><span class="p">(</span><span class="n">atoi</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span> <span class="p">{</span>
+    <span class="k">case</span> <span class="mi">0</span><span class="o">:</span> <span class="n">do_test_0</span><span class="p">();</span>
+    <span class="k">case</span> <span class="mi">1</span><span class="o">:</span> <span class="n">do_test_1</span><span class="p">();</span>
+    <span class="p">...</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>然后在你的 Makefile 里批量运行它们：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nf">testall</span><span class="o">:</span> <span class="n">test</span>
+        @build/test <span class="m">0</span>
+        @build/test <span class="m">1</span>
+        @build/test <span class="m">2</span>
+        ...
+</code></pre></div>
+
+
+
+<blockquote>
+<h4 id="_5">警惕并发</h4>
+<p>很可能你的顺序测试完全通过，但多处理器跑起来就挂了。不要慌，多加点 printf 
+logs，慢慢诊断可能的问题。然后你可能会惊奇地发现，也许加了一个 printf，错误就不见了。此时的建议是调整 
+workloads、增加延迟等保证 bug 的稳定再现，然后再进行诊断。如果你希望实现各种 fancy 的算法，不妨从一把大锁保护 
+kalloc/free 开始。这是个不错的主意——这样你一开始就只需要关注单线程 kalloc/free 
+的正确性。当你需要性能的时候，再逐步把锁拆开。</p>
+</blockquote>
+
+<h3 id="453">4.5.3 性能调优</h3>
+
+<blockquote>
+<h4 id="workload">抛开 workload 谈优化，就是耍流氓</h4>
+<p><em>Premature optimization is the root of all evil.</em> —— D. E. Knuth</p>
+<p>要考虑好你优化的场景，否则一切都是空谈。</p>
+</blockquote>
+
+<p>你需要选取适当的 workload 进行调优，并且理解你程序的性能瓶颈在哪里。这时候，靠 “猜” 
+和随机修改程序以获得性能提升的方式是不专业的表现。理解程序性能的最好方法是使用正确的工具：profiler。作为本地进程运行的测试用例也能更容易
+地 profile——你可以用 Linux 系统自带的各种工具找到你实现的性能瓶颈。当然，这个实验对性能的要求并不高，大家体验一下即可。</p>
+
+<p>当然，这个实验给大家的剧透是：如果数据结构选择得不太差，性能瓶颈就主要在于多个线程并发访问时的互斥，由于多个线程都需要获得同一把锁，就会出
+现 “一核出力、他人围观” 的情况。正如课本上所说，现代 malloc/free 实现的主要思想就是区分 fast/slow path，使得 
+fast path 分配在线程本地完成，从而不会造成锁的争抢。你也可以为每个 CPU 分配页面的缓存——可以借鉴 
+slab，也可以预先把页面分配给 CPU，在内存不足时再上锁从其他 CPU “偷取” 页面。</p>
+
+<h2 id="5">5. 操作系统中的内存管理</h2>
+
+<p>很多现代编程语言都运行在自动管理内存的的运行时环境上：Java, Python, Javascript, ...它们的特点是：没有 raw
+ pointer，也没有 API 用于 “释放” 内存。当一个对象从一系列的 root objects (例如栈上的局部变量、全局变量等……) 
+通过引用关系不可达，它们就会自动被运行时环境回收。这真是程序员的福音——再也没有 use-after-free, double-free 
+等问题了，memory leak 的可能性也大大降低 (虽然依然可能会有)。</p>
+
+<p>当然，自动内存管理带来的问题是内存回收是个 highly non-trivial 
+的问题，至今仍然不能算彻底完美地解决，生产系统依然经常受到垃圾回收 (回收不可达对象) 
+停顿/降低性能的困扰。由于操作系统的性能至关重要，让垃圾回收占据处理器运行似乎不是个好主意……未必！</p>
+
+<ul>
+<li>阅读材料：Cody Cutler, M. Frans Kaashoek, and Robert T. Morris. <a href="https://www.usenix.org/conference/osdi18/presentation/cutler">The benefits and costs of writing a POSIX kernel in a high-level language</a>. In <em>Proc. of OSDI</em>, 2018. (硬核/专业人士警告)</li>
+</ul>
+
+<p>当然，操作系统内核的有趣故事也没有停过：</p>
+
+<ul>
+<li>Kevin Boos, Namitha Liyanage, Ramla Ijaz, and Lin Zhong. <a href="https://www.usenix.org/conference/osdi20/presentation/boos">Theseus: An experiment in operating system structure and state management</a>. In <em>Proc. of OSDI</em>, 2020. </li>
+<li>清华大学的 <a href="https://zhuanlan.zhihu.com/p/137733625">zCore</a> 
+也有很类似的想法 (和我们的 OSLab 一样，zCore 
+的内核可以以进程的方式直接运行在用户态，他们人手也更充足，维护了功能更全的代码)。jyy 也一直在考虑把课程/实验向 Rust 
+迁移的可能性。不过暂时我们还是 “原汁原味”，体会一下老一辈人实现操作系统的困难吧。</li>
+</ul>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer mt-auto py-3">
+  <div class="container">
+    <span class="text-muted">
+      <center><a rel="license" href="http://creativecommons.org/licenses/by-nc/4.0/"><img alt="Creative Commons License" style="border-width:0" src="L1%20%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%20(pmm)_files/cc-4.png"></a>
+      &nbsp;&nbsp;&nbsp;<a style="color:inherit" href="https://beian.miit.gov.cn/">苏ICP备2020049101号</a>
+      </center>
+    </span>
+  </div>
+</footer>
+
+<script src="L1%20%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%20(pmm)_files/bootstrap.js"></script>
+
+<script>
+
+function get_token() {
+  var match = document.cookie.match(new RegExp('(^| )token=([^;]+)'));
+  if (match) return match[2];
+  else return "";
+}
+var token = get_token();
+var hint = "token", box = $("#token-input");
+
+if (token == "") { box.val(hint); }
+else { box.val(token); }
+
+function login() {
+  var token = box.val()
+  document.cookie = 'token=' + token + '; expires=Fri, 31 Dec 9999 23:59:59 GMT;';
+}
+</script>
+
+
+
+</body></html>

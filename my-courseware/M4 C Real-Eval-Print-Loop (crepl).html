@@ -1,0 +1,1125 @@
+<html class="h-100"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link href="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/fira_code.css" rel="stylesheet">
+  <link href="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/css.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="http://jyywiki.cn/static/img/favicon.png" type="image/x-icon">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        processEscapes: true
+      },
+      options: {
+        renderActions: {
+          addMenu: [0, '', '']
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async="" src="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/tex-chtml.js"></script>
+  
+
+<link href="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/bootstrap.css" rel="stylesheet">
+<link href="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/wiki.html" rel="stylesheet">
+
+<style>
+main > .container {
+  padding: 50px 35px 25px 35px;
+  max-width: 768px;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 0 20px #ddd;
+}
+
+.article {
+  text-align: justify;
+  line-height: 1.65em;
+}
+
+.article h1, .article h2, .article h3, .article h4 {
+  font-family: 'Voces', 'SimHei', 'Sans Serif';
+}
+
+.article strong {
+  font-family: 'Gentium Basic', 'STHeiti', 'SimHei', 'Serif';
+}
+
+.article a {
+  color: rgba(63, 69, 215);
+}
+.article p, .article li {
+  font-size: 12.5pt;
+  font-family: 'Gentium Basic', 'Songti SC', 'SimSun', 'Serif';
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.article li p {
+  text-indent: 0;
+  margin-bottom: 0;
+}
+.article p {
+  text-indent: 2em;
+  margin-bottom: 5px;
+}
+
+.submission p {
+  text-indent: 0;
+}
+
+.article blockquote p {
+  text-indent: 0em;
+  line-height: 1.55em;
+  font-family: 'Gentium Basic', 'STKaiti', 'KaiTi', 'Serif';
+}
+
+.article blockquote li {
+  font-family: 'Gentium Basic', 'STKaiti', 'KaiTi', 'Serif';
+}
+
+.article blockquote p strong {
+  font-family: inherit;
+}
+
+.article h1 {
+  padding-top: 15px;
+  font-size: 175%;
+}
+
+.article h2 {
+  padding-top: 10px;
+  font-size: 150%;
+}
+
+.article h3 {
+  padding-top: 10px;
+  font-size: 135%;
+}
+
+.article h4 {
+  font-size: 115%;
+}
+
+pre {
+  background-color: #eee;
+  border-radius: 5px;
+  line-height: 150%;
+  padding: 5px 10px 5px 10px;
+}
+
+code {
+  font-size: 85%;
+  color: inherit;
+}
+
+.article .center {
+  display: block;
+  margin: 0 auto;
+}
+
+.article .btn-link {
+  color: inherit;
+}
+
+.article blockquote {
+  background-color: rgba(175, 0, 95, 0.10);
+  border-radius: 5px;
+  padding: 5px 10px 5px 10px;
+}
+
+.article blockquote p {
+  font-size: 100%;
+}
+
+.article blockquote h4 {
+  border-bottom: 1px solid #777;
+  margin-top: 5px;
+  text-shadow: 1px 1px 1px #ccc;
+}
+
+.box        { border-radius: 2px; padding: 1px 4px 2px 4px; }
+.box-blue   { background-color: rgba(66, 139, 202, 0.5); }
+.box-green  { background-color: rgba(92, 184, 92, 0.5); }
+.box-red    { background-color: rgba(217, 83, 79, 0.5); }
+.box-yellow { background-color: rgba(240, 173, 78, 0.5); }
+.box-gray   { background-color: #a0a0a0; }
+
+.navbar {
+  padding: 0 16px 0 16px;
+  font-size: 85%;
+}
+
+.navbar-brand {
+  font-size: 18px;
+}
+
+footer > .container {
+  font-size: 75%;
+}
+
+.footer {
+  background-color: #f5f5f5;
+}
+
+.footer > .container {
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+.article .float-right {
+  padding-left: 15px;
+}
+
+.article .card-header, .article .card-header .mb-0 {
+  padding: 0 0 0 0;
+}
+.article .card-header .btn:focus {
+  box-shadow: none;
+}
+
+</style>
+
+
+  <title>M4: C Real-Eval-Print-Loop (crepl)</title>
+
+  <style>
+    .watermark {
+      position: fixed;
+      opacity: 0.1;
+      font-size: 128px;
+      width: 100%;
+      text-align: center;
+      z-index: 1000;
+      pointer-events: none;
+  }
+  red { color: red; }
+  green { color: green; }
+  blue { color: blue; }
+  .float-right { float: right; }
+  .float-left  { float: left; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite .c { color: #408080; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #408080; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #408080; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #BC7A00 } /* Comment.Preproc */
+.codehilite .cpf { color: #408080; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #408080; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #408080; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #7D9029 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #0000FF; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #880000 } /* Name.Constant */
+.codehilite .nd { color: #AA22FF } /* Name.Decorator */
+.codehilite .ni { color: #999999; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #D2413A; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #0000FF } /* Name.Function */
+.codehilite .nl { color: #A0A000 } /* Name.Label */
+.codehilite .nn { color: #0000FF; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #AA22FF; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #666666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #BB6622; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #BB6688; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #BB6688 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #0000FF } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666666 } /* Literal.Number.Integer.Long */
+  </style>
+<style type="text/css">.CtxtMenu_InfoClose {  top:.2em; right:.2em;}
+.CtxtMenu_InfoContent {  overflow:auto; text-align:left; font-size:80%;  padding:.4em .6em; border:1px inset; margin:1em 0px;  max-height:20em; max-width:30em; background-color:#EEEEEE;  white-space:normal;}
+.CtxtMenu_Info.CtxtMenu_MousePost {outline:none;}
+.CtxtMenu_Info {  position:fixed; left:50%; width:auto; text-align:center;  border:3px outset; padding:1em 2em; background-color:#DDDDDD;  color:black;  cursor:default; font-family:message-box; font-size:120%;  font-style:normal; text-indent:0; text-transform:none;  line-height:normal; letter-spacing:normal; word-spacing:normal;  word-wrap:normal; white-space:nowrap; float:none; z-index:201;  border-radius: 15px;                     /* Opera 10.5 and IE9 */  -webkit-border-radius:15px;               /* Safari and Chrome */  -moz-border-radius:15px;                  /* Firefox */  -khtml-border-radius:15px;                /* Konqueror */  box-shadow:0px 10px 20px #808080;         /* Opera 10.5 and IE9 */  -webkit-box-shadow:0px 10px 20px #808080; /* Safari 3 & Chrome */  -moz-box-shadow:0px 10px 20px #808080;    /* Forefox 3.5 */  -khtml-box-shadow:0px 10px 20px #808080;  /* Konqueror */  filter:progid:DXImageTransform.Microsoft.dropshadow(OffX=2, OffY=2, Color="gray", Positive="true"); /* IE */}
+</style><style type="text/css">.CtxtMenu_MenuClose {  position:absolute;  cursor:pointer;  display:inline-block;  border:2px solid #AAA;  border-radius:18px;  -webkit-border-radius: 18px;             /* Safari and Chrome */  -moz-border-radius: 18px;                /* Firefox */  -khtml-border-radius: 18px;              /* Konqueror */  font-family: "Courier New", Courier;  font-size:24px;  color:#F0F0F0}
+.CtxtMenu_MenuClose span {  display:block; background-color:#AAA; border:1.5px solid;  border-radius:18px;  -webkit-border-radius: 18px;             /* Safari and Chrome */  -moz-border-radius: 18px;                /* Firefox */  -khtml-border-radius: 18px;              /* Konqueror */  line-height:0;  padding:8px 0 6px     /* may need to be browser-specific */}
+.CtxtMenu_MenuClose:hover {  color:white!important;  border:2px solid #CCC!important}
+.CtxtMenu_MenuClose:hover span {  background-color:#CCC!important}
+.CtxtMenu_MenuClose:hover:focus {  outline:none}
+</style><style type="text/css">.CtxtMenu_Menu {  position:absolute;  background-color:white;  color:black;  width:auto; padding:5px 0px;  border:1px solid #CCCCCC; margin:0; cursor:default;  font: menu; text-align:left; text-indent:0; text-transform:none;  line-height:normal; letter-spacing:normal; word-spacing:normal;  word-wrap:normal; white-space:nowrap; float:none; z-index:201;  border-radius: 5px;                     /* Opera 10.5 and IE9 */  -webkit-border-radius: 5px;             /* Safari and Chrome */  -moz-border-radius: 5px;                /* Firefox */  -khtml-border-radius: 5px;              /* Konqueror */  box-shadow:0px 10px 20px #808080;         /* Opera 10.5 and IE9 */  -webkit-box-shadow:0px 10px 20px #808080; /* Safari 3 & Chrome */  -moz-box-shadow:0px 10px 20px #808080;    /* Forefox 3.5 */  -khtml-box-shadow:0px 10px 20px #808080;  /* Konqueror */}
+.CtxtMenu_MenuItem {  padding: 1px 2em;  background:transparent;}
+.CtxtMenu_MenuArrow {  position:absolute; right:.5em; padding-top:.25em; color:#666666;  font-family: null; font-size: .75em}
+.CtxtMenu_MenuActive .CtxtMenu_MenuArrow {color:white}
+.CtxtMenu_MenuArrow.CtxtMenu_RTL {left:.5em; right:auto}
+.CtxtMenu_MenuCheck {  position:absolute; left:.7em;  font-family: null}
+.CtxtMenu_MenuCheck.CtxtMenu_RTL { right:.7em; left:auto }
+.CtxtMenu_MenuRadioCheck {  position:absolute; left: .7em;}
+.CtxtMenu_MenuRadioCheck.CtxtMenu_RTL {  right: .7em; left:auto}
+.CtxtMenu_MenuInputBox {  padding-left: 1em; right:.5em; color:#666666;  font-family: null;}
+.CtxtMenu_MenuInputBox.CtxtMenu_RTL {  left: .1em;}
+.CtxtMenu_MenuComboBox {  left:.1em; padding-bottom:.5em;}
+.CtxtMenu_MenuLabel {  padding: 1px 2em 3px 1.33em;  font-style:italic}
+.CtxtMenu_MenuRule {  border-top: 1px solid #DDDDDD;  margin: 4px 3px;}
+.CtxtMenu_MenuDisabled {  color:GrayText}
+.CtxtMenu_MenuActive {  background-color: #606872;  color: white;}
+.CtxtMenu_MenuDisabled:focus {  background-color: #E8E8E8}
+.CtxtMenu_MenuLabel:focus {  background-color: #E8E8E8}
+.CtxtMenu_ContextMenu:focus {  outline:none}
+.CtxtMenu_ContextMenu .CtxtMenu_MenuItem:focus {  outline:none}
+.CtxtMenu_Menu .CtxtMenu_MenuClose {  top:-10px; left:-10px}
+</style><style id="MJX-CHTML-styles">
+mjx-container[jax="CHTML"] {
+  line-height: 0;
+}
+
+mjx-container [space="1"] {
+  margin-left: .111em;
+}
+
+mjx-container [space="2"] {
+  margin-left: .167em;
+}
+
+mjx-container [space="3"] {
+  margin-left: .222em;
+}
+
+mjx-container [space="4"] {
+  margin-left: .278em;
+}
+
+mjx-container [space="5"] {
+  margin-left: .333em;
+}
+
+mjx-container [rspace="1"] {
+  margin-right: .111em;
+}
+
+mjx-container [rspace="2"] {
+  margin-right: .167em;
+}
+
+mjx-container [rspace="3"] {
+  margin-right: .222em;
+}
+
+mjx-container [rspace="4"] {
+  margin-right: .278em;
+}
+
+mjx-container [rspace="5"] {
+  margin-right: .333em;
+}
+
+mjx-container [size="s"] {
+  font-size: 70.7%;
+}
+
+mjx-container [size="ss"] {
+  font-size: 50%;
+}
+
+mjx-container [size="Tn"] {
+  font-size: 60%;
+}
+
+mjx-container [size="sm"] {
+  font-size: 85%;
+}
+
+mjx-container [size="lg"] {
+  font-size: 120%;
+}
+
+mjx-container [size="Lg"] {
+  font-size: 144%;
+}
+
+mjx-container [size="LG"] {
+  font-size: 173%;
+}
+
+mjx-container [size="hg"] {
+  font-size: 207%;
+}
+
+mjx-container [size="HG"] {
+  font-size: 249%;
+}
+
+mjx-container [width="full"] {
+  width: 100%;
+}
+
+mjx-box {
+  display: inline-block;
+}
+
+mjx-block {
+  display: block;
+}
+
+mjx-itable {
+  display: inline-table;
+}
+
+mjx-row {
+  display: table-row;
+}
+
+mjx-row > * {
+  display: table-cell;
+}
+
+mjx-mtext {
+  display: inline-block;
+}
+
+mjx-mstyle {
+  display: inline-block;
+}
+
+mjx-merror {
+  display: inline-block;
+  color: red;
+  background-color: yellow;
+}
+
+mjx-mphantom {
+  visibility: hidden;
+}
+
+mjx-assistive-mml {
+  position: absolute !important;
+  top: 0px;
+  left: 0px;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 1px 0px 0px 0px !important;
+  border: 0px !important;
+  display: block !important;
+  width: auto !important;
+  overflow: hidden !important;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+mjx-assistive-mml[display="block"] {
+  width: 100% !important;
+}
+
+mjx-math {
+  display: inline-block;
+  text-align: left;
+  line-height: 0;
+  text-indent: 0;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 100%;
+  font-size-adjust: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  word-spacing: normal;
+  white-space: nowrap;
+  direction: ltr;
+  padding: 1px 0;
+}
+
+mjx-container[jax="CHTML"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="CHTML"][display="true"][width="full"] {
+  display: flex;
+}
+
+mjx-container[jax="CHTML"][display="true"] mjx-math {
+  padding: 0;
+}
+
+mjx-container[jax="CHTML"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="CHTML"][justify="right"] {
+  text-align: right;
+}
+
+mjx-mn {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-msup {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-mover {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-mover:not([limits="false"]) {
+  padding-top: .1em;
+}
+
+mjx-mover:not([limits="false"]) > * {
+  display: block;
+  text-align: left;
+}
+
+mjx-TeXAtom {
+  display: inline-block;
+  text-align: left;
+}
+
+mjx-c {
+  display: inline-block;
+}
+
+mjx-utext {
+  display: inline-block;
+  padding: .75em 0 .2em 0;
+}
+
+mjx-c::before {
+  display: block;
+  width: 0;
+}
+
+.MJX-TEX {
+  font-family: MJXZERO, MJXTEX;
+}
+
+.TEX-B {
+  font-family: MJXZERO, MJXTEX-B;
+}
+
+.TEX-I {
+  font-family: MJXZERO, MJXTEX-I;
+}
+
+.TEX-MI {
+  font-family: MJXZERO, MJXTEX-MI;
+}
+
+.TEX-BI {
+  font-family: MJXZERO, MJXTEX-BI;
+}
+
+.TEX-S1 {
+  font-family: MJXZERO, MJXTEX-S1;
+}
+
+.TEX-S2 {
+  font-family: MJXZERO, MJXTEX-S2;
+}
+
+.TEX-S3 {
+  font-family: MJXZERO, MJXTEX-S3;
+}
+
+.TEX-S4 {
+  font-family: MJXZERO, MJXTEX-S4;
+}
+
+.TEX-A {
+  font-family: MJXZERO, MJXTEX-A;
+}
+
+.TEX-C {
+  font-family: MJXZERO, MJXTEX-C;
+}
+
+.TEX-CB {
+  font-family: MJXZERO, MJXTEX-CB;
+}
+
+.TEX-FR {
+  font-family: MJXZERO, MJXTEX-FR;
+}
+
+.TEX-FRB {
+  font-family: MJXZERO, MJXTEX-FRB;
+}
+
+.TEX-SS {
+  font-family: MJXZERO, MJXTEX-SS;
+}
+
+.TEX-SSB {
+  font-family: MJXZERO, MJXTEX-SSB;
+}
+
+.TEX-SSI {
+  font-family: MJXZERO, MJXTEX-SSI;
+}
+
+.TEX-SC {
+  font-family: MJXZERO, MJXTEX-SC;
+}
+
+.TEX-T {
+  font-family: MJXZERO, MJXTEX-T;
+}
+
+.TEX-V {
+  font-family: MJXZERO, MJXTEX-V;
+}
+
+.TEX-VB {
+  font-family: MJXZERO, MJXTEX-VB;
+}
+
+mjx-stretchy-v mjx-c, mjx-stretchy-h mjx-c {
+  font-family: MJXZERO, MJXTEX-S1, MJXTEX-S4, MJXTEX, MJXTEX-A ! important;
+}
+
+@font-face /* 0 */ {
+  font-family: MJXZERO;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Zero.woff") format("woff");
+}
+
+@font-face /* 1 */ {
+  font-family: MJXTEX;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Regular.woff") format("woff");
+}
+
+@font-face /* 2 */ {
+  font-family: MJXTEX-B;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Bold.woff") format("woff");
+}
+
+@font-face /* 3 */ {
+  font-family: MJXTEX-I;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Math-Italic.woff") format("woff");
+}
+
+@font-face /* 4 */ {
+  font-family: MJXTEX-MI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Italic.woff") format("woff");
+}
+
+@font-face /* 5 */ {
+  font-family: MJXTEX-BI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Math-BoldItalic.woff") format("woff");
+}
+
+@font-face /* 6 */ {
+  font-family: MJXTEX-S1;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size1-Regular.woff") format("woff");
+}
+
+@font-face /* 7 */ {
+  font-family: MJXTEX-S2;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size2-Regular.woff") format("woff");
+}
+
+@font-face /* 8 */ {
+  font-family: MJXTEX-S3;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size3-Regular.woff") format("woff");
+}
+
+@font-face /* 9 */ {
+  font-family: MJXTEX-S4;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size4-Regular.woff") format("woff");
+}
+
+@font-face /* 10 */ {
+  font-family: MJXTEX-A;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_AMS-Regular.woff") format("woff");
+}
+
+@font-face /* 11 */ {
+  font-family: MJXTEX-C;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Calligraphic-Regular.woff") format("woff");
+}
+
+@font-face /* 12 */ {
+  font-family: MJXTEX-CB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Calligraphic-Bold.woff") format("woff");
+}
+
+@font-face /* 13 */ {
+  font-family: MJXTEX-FR;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Fraktur-Regular.woff") format("woff");
+}
+
+@font-face /* 14 */ {
+  font-family: MJXTEX-FRB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Fraktur-Bold.woff") format("woff");
+}
+
+@font-face /* 15 */ {
+  font-family: MJXTEX-SS;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Regular.woff") format("woff");
+}
+
+@font-face /* 16 */ {
+  font-family: MJXTEX-SSB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Bold.woff") format("woff");
+}
+
+@font-face /* 17 */ {
+  font-family: MJXTEX-SSI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Italic.woff") format("woff");
+}
+
+@font-face /* 18 */ {
+  font-family: MJXTEX-SC;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Script-Regular.woff") format("woff");
+}
+
+@font-face /* 19 */ {
+  font-family: MJXTEX-T;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Typewriter-Regular.woff") format("woff");
+}
+
+@font-face /* 20 */ {
+  font-family: MJXTEX-V;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Vector-Regular.woff") format("woff");
+}
+
+@font-face /* 21 */ {
+  font-family: MJXTEX-VB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Vector-Bold.woff") format("woff");
+}
+
+mjx-c.mjx-c30::before {
+  padding: 0.666em 0.5em 0.022em 0;
+  content: "0";
+}
+
+mjx-c.mjx-c31::before {
+  padding: 0.666em 0.5em 0 0;
+  content: "1";
+}
+
+mjx-c.mjx-c32::before {
+  padding: 0.666em 0.5em 0 0;
+  content: "2";
+}
+</style></head>
+
+<body class="d-flex flex-column h-100">
+  <script src="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/jquery.js"></script>
+  
+  
+
+<header>
+  <!-- Fixed navbar -->
+  <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+    <a class="navbar-brand" href="http://jyywiki.cn/">Yanyan's Wiki</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item active"> <a class="nav-link" href="http://jyywiki.cn/OS/2021/">操作系统 (2021)</a> </li>
+      </ul>
+    </div>
+    <form class="form-inline" autocomplete="off" style="margin-bottom: 0;">
+      <input id="token-input" type="text" oninput="login();" maxlength="9" data-toggle="tooltip" data-placement="bottom" title="用于确定身份的作业提交 SHA-1 hash digest。更改后回车或刷新网页生效" style="background-color: #ddd; font-family: Inconsolata; width: 75px; text-align: center; border: 1px solid #fff; border-radius: 1px;" value="1R7WbZtD">
+    </form>
+  </nav>
+</header>
+
+
+<!-- Begin page content -->
+<main role="main" class="flex-shrink-0">
+  <div class="container">
+    <div class="article">
+      <h1 id="m4-c-real-eval-print-loop-crepl">M4: C Real-Eval-Print-Loop (crepl)</h1>
+
+<blockquote>
+<p>关于实验环境设置、提交方法、评分规则等，请阅读<a href="http://jyywiki.cn/OS/2021/labs/Labs">实验须知</a>。获取代码后，在 <code>os-workbench</code> 中执行 <code>git pull origin M4</code> 下载代码。</p>
+<p>Soft Deadline: 2021 年 5 月 30 日 23:59:59。</p>
+</blockquote>
+
+<p><oj-status course="OS2021" module="M4"></oj-status></p><div class="accordion submission" id="accordionExample">
+  <div class="card">
+    <div class="card-header" style="padding: 5px 10px 5px 15px">
+      OS2021-M4 提交结果
+    </div>
+  </div>
+ 
+  
+    <div class="card">
+      <div class="card-header" id="heading-3">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M4--collapse-3" aria-expanded="true" aria-controls="#collapse-3">
+            181850236-<code>#bZemUvOV</code> @ 2021-07-13 18:17:11: <span class="badge badge-pill badge-success">Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M4--collapse-3" class="collapse" aria-labelledby="heading-3" data-parent="#accordionExample">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 296 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-64</code>, simple expressions</li>
+</ul>
+<h2>Hard Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-32</code>, in another directory (no write permission)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-64</code>, another simple test case</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-0">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M4--collapse-0" aria-expanded="true" aria-controls="#collapse-0">
+            181850236-<code>#VFYCXqZ1</code> @ 2021-07-13 18:10:23: <span class="badge badge-pill badge-warning">Partially Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M4--collapse-0" class="collapse" aria-labelledby="heading-0" data-parent="#accordionExample">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 295 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-64</code>, simple expressions</li>
+</ul>
+<h2>Hard Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-32</code>, in another directory (no write permission)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-danger">Runtime Error</span>  (Segmentation Fault) <code>./crepl-64</code>, another simple test case</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-2">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M4--collapse-2" aria-expanded="true" aria-controls="#collapse-2">
+            181850236-<code>#1K2ZN3vG</code> @ 2021-07-13 17:28:11: <span class="badge badge-pill badge-warning">Partially Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M4--collapse-2" class="collapse" aria-labelledby="heading-2" data-parent="#accordionExample">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 294 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-64</code>, simple expressions</li>
+</ul>
+<h2>Hard Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-32</code>, in another directory (no write permission)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-danger">Runtime Error</span>  (Segmentation Fault) <code>./crepl-64</code>, another simple test case</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-1">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M4--collapse-1" aria-expanded="true" aria-controls="#collapse-1">
+            181850236-<code>#FxKy3eBS</code> @ 2021-07-13 17:21:18: <span class="badge badge-pill badge-warning">Partially Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M4--collapse-1" class="collapse show" aria-labelledby="heading-1" data-parent="#accordionExample" style="">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 293 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-64</code>, simple expressions</li>
+</ul>
+<h2>Hard Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  <code>./crepl-32</code>, in another directory (no write permission)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-danger">Runtime Error</span>  (Segmentation Fault) <code>./crepl-64</code>, another simple test case</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+</div><p></p>
+
+<h2 id="1">1. 背景</h2>
+
+<p>很多编程语言都提供了交互式的 <a href="https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop">read-eval-print-loop</a> (REPL)，更俗一点的名字就是 “交互式的shell”。比如你在命令行输入 <code>python</code>，就可以和 Python shell 交互了。比如你想知道 <mjx-container class="MathJax" jax="CHTML" style="font-size: 122.2%; position: relative;" role="presentation"><mjx-math class="MJX-TEX" aria-hidden="true"><mjx-msup><mjx-mn class="mjx-n"><mjx-c class="mjx-c32"></mjx-c></mjx-mn><mjx-script style="vertical-align: 0.363em;"><mjx-texatom size="s" texclass="ORD"><mjx-mn class="mjx-n"><mjx-c class="mjx-c31"></mjx-c><mjx-c class="mjx-c30"></mjx-c><mjx-c class="mjx-c30"></mjx-c></mjx-mn></mjx-texatom></mjx-script></mjx-msup></mjx-math><mjx-assistive-mml role="presentation" unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>2</mn><mrow><mn>100</mn></mrow></msup></math></mjx-assistive-mml></mjx-container> 是多少，直接输入 <code>2**100</code> 回车就可以了。现代程序设计语言都提供类似的设施，即便是非解释型的程序设计语言也提供类似的设施，例如 Scala REPL、go-eval 等。</p>
+
+<p>REPL 的一个应用是：如果你想计算一些表达式的数值，不会还在用 Windows 的计算器或者自带的搜索框吧？在终端输入 <code>python3</code>，再输入一些表达式 (回车)，有惊喜——高精度计算器真香。基于 “解释执行” 的程序设计语言 (包括 shell 本身) 天生就具有这种交互式的工作模式。</p>
+
+<p>你可能没有想到，C 这种编译型的语言，同样也可以实现 “交互式” 的 shell？——支持即时定义函数，而且能计算 C 表达式的数值。如果你输入一行代码，比如<code>strlen("Hello World")</code>，这段代码会经历 gcc 编译、动态加载、调用执行，最终把代码执行得到的数值 <code>11</code> 打印到屏幕上！</p>
+
+<p>在这个实验中，我们实现非常简单的 C 交互式 shell，就像下面图中所示那样：</p>
+
+<p><img alt="" class="center" src="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/crepl-demo.gif" width="640px"></p>
+
+<p>这个技术和现代虚拟机中的即时编译 (just-in-time) 技术是非常相关的：在程序运行时 (而非程序执行前) 
+进行编译，并将编译得到的二进制代码 (指令/数据) 动态加载。其中最成功的案例之一是 Sun (现在是 Oracle) 的 Java 虚拟机 <a href="https://wiki.openjdk.java.net/display/HotSpot/Main">HotSpot</a> (现在是OpenJDK的一部分)，它使 Java 彻底摆脱了 “性能低下” 的诟病，也是引领 Web 热潮的核心后端技术。另一个最成功的案例是 JavaScript 的 <a href="https://v8.dev/">V8 引擎</a>。借助 Webkit/v8，Chrome 成功地把微软公司的 Internet Explorer 拖下神坛，并且奠定了 Google 在互联网技术领域的霸主地位。</p>
+
+<h2 id="2">2. 实验描述</h2>
+
+<p><code>crepl</code> - 逐行从 stdin 中输入，根据内容进行处理：</p>
+
+<ul>
+<li>如果输入的一行定义了一个函数，则把函数编译并加载到进程的地址空间中；</li>
+<li>如果输入是一个表达式，则把它的值输出。</li>
+</ul>
+
+<h3 id="_1">总览</h3>
+
+<p></p>
+<center>crepl</center>
+
+<h3 id="_2">描述</h3>
+
+<p>解释执行每一行标准输入中的 C <span class="red">“单行”</span> 代码 (假设我们只使用 <code>int</code> 类型，即所有输入的表达式都是整数；定义函数的返回值也永远是整数)，分如下两种情况：</p>
+
+<ul>
+<li><strong>函数</strong>总是以 <code>int</code> 开头，例如<div class="codehilite"><pre><span></span><code><span class="kt">int</span> <span class="nf">fib</span><span class="p">(</span><span class="kt">int</span> <span class="n">n</span><span class="p">)</span> <span class="p">{</span> <span class="k">if</span> <span class="p">(</span><span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">)</span> <span class="k">return</span> <span class="mi">1</span><span class="p">;</span> <span class="k">return</span> <span class="n">fib</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">fib</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">2</span><span class="p">);</span> <span class="p">}</span>
+</code></pre></div>
+
+
+</li>
+</ul>
+
+<p>函数接收若干 <code>int</code> 类型的参数，返回一个 <code>int</code> 数值。如果一行是一个函数，我们希望它将会经过 gcc 编译，并被加载到当前进程的地址空间中。函数可以引用之前定义过的函数。</p>
+
+<ul>
+<li>如果一行不是以 <code>int</code> 开头，我们认为这一行是一个 C 语言的<strong>表达式</strong>，其类型为 <code>int</code>，例如<div class="codehilite"><pre><span></span><code><span class="mi">1</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">||</span> <span class="p">(</span><span class="n">fib</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">fib</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</code></pre></div>
+
+
+</li>
+</ul>
+
+<p><strong>函数和表达式均可以调用之前定义过的函数</strong>，但不允许访问全局的状态 (变量) 或调用标准 C 中的函数。如果一行既不是合法的函数 (例如调用了不允许调用的函数)，也不是合法的表达式，<code>crepl</code> 可以不保证它们执行的结果 (不一定要报告错误，例如你的程序依然可以照常编译或执行，但你的程序要尽量不会 crash)；重复定义重名函数你也可以当做 undefined behavior 不必做出过多处理——我们的测试用例中没有这样的情况。</p>
+
+<p>和之前的实验一样，我们并不严格限制你的输出格式，你只要你为每一个函数或表达式输出一行即可，例如以下程序实现也是完全没问题的：</p>
+
+<div class="codehilite"><pre><span></span><code>$ ./crepl-64
+int gcd(int a, int b) { return b ? gcd(b, a % b) : a; }
+OK.
+gcd(256, 144) * gcd(56, 84)
+= 448.
+</code></pre></div>
+
+
+
+<p>看起来很好玩吧，从前可能大家都觉得只有解释型的语言能这么做。但实际上，编译和解释并没有明确的边界——在 OpenJDK 的实现中，即便是 
+“解释器” 也是编译的 (只是没有经过优化)；而传统的所谓解释型的语言，Python, JavaScript, ……都有编译到机器代码的过程。</p>
+
+<blockquote>
+<h4 id="demo">想做出 Demo 中的效果？</h4>
+<p>我们的 demo 
+调用了一些外挂程序在终端里实现了语法高亮。你完全没有做这件事情的必要——我们的环境里没有你需要的运行库，因此会导致你无情的 Compile 
+Error 或 Wrong Answer。如果你使用外挂，一个更好的习惯 (也是编写软件常见的做法) 
+是在运行时检查外挂是否存在。如果存在则调用；如果不存在则直接输出没有外挂非高亮的版本。</p>
+</blockquote>
+
+<h2 id="3">3. 正确性标准</h2>
+
+<p>你只要能正确解析单行的函数 (以 <code>int</code> 开头)，并且默认其他输入都是表达式即可。我们可能会输入不合法的 C 
+代码 (例如不合法的表达式)；你的程序应该给出错误提示而不应该 crash。你可以做出比较友好的假设——不像之前的实验，会为了 “强迫” 
+你掌握某些知识而使你疯狂 Wrong Answer。这个实验纯属放松，Online Judge 没有刁难你的测试用例，都和 demo 
+中的差不多。</p>
+
+<ul>
+<li>注意我们允许函数和表达式调用之前 (在 crepl 中) 定义过的函数；</li>
+<li>你可以假设我们输入的命令/表达式数量不超过 100 个；</li>
+<li>注意你处在的运行目录可能没有写入的权限。建议你将创建的临时文件都放在 <code>/tmp/</code> 目录下。建议使用 <code>mkstemp</code> family API 创建临时文件；</li>
+<li>禁止使用 C 标准库 system 和 popen。这稍稍增加了实验的难度，不过并没有增加多少。请把这个限制理解成强迫大家掌握操作系统知识的训练。</li>
+</ul>
+
+<blockquote>
+<h4 id="system-popen">禁止使用 system() 和 popen()</h4>
+<p>调用它们将会导致编译错误。好消息是这个实验我们不禁止 <code>exec</code> family 的系统调用：execl, execlp, execle, execv, execvp, execvpe 都是允许的。</p>
+</blockquote>
+
+<h2 id="4">4. 实验指南</h2>
+
+<h3 id="41">4.1 解析读入的命令</h3>
+
+<p>框架代码里已经包含了读入命令的循环 (看起来像是一个小 shell)，它打印出一个提示符，然后接受输入并解析：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span> <span class="nf">main</span><span class="p">(</span><span class="kt">int</span> <span class="n">argc</span><span class="p">,</span> <span class="kt">char</span> <span class="o">*</span><span class="n">argv</span><span class="p">[])</span> <span class="p">{</span>
+  <span class="k">static</span> <span class="kt">char</span> <span class="n">line</span><span class="p">[</span><span class="mi">4096</span><span class="p">];</span>
+  <span class="k">while</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">printf</span><span class="p">(</span><span class="s">"crepl&gt; "</span><span class="p">);</span>
+    <span class="n">fflush</span><span class="p">(</span><span class="n">stdout</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">fgets</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">line</span><span class="p">),</span> <span class="n">stdin</span><span class="p">))</span> <span class="p">{</span>
+      <span class="k">break</span><span class="p">;</span>
+    <span class="p">}</span>
+    <span class="n">printf</span><span class="p">(</span><span class="s">"Got %zu chars.</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <span class="n">strlen</span><span class="p">(</span><span class="n">line</span><span class="p">));</span> <span class="c1">// WTF?</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>当你在终端里按下 Ctrl-d，会结束 stdin 输入流，fgets 会得到 <code>NULL</code>。</p>
+
+<p>这段代码里一个有趣的小细节是对 fflush 的调用：你会发现把它去掉对程序的运行并没有什么影响。但如果你在 fgets 之前插入一些延迟，例如 <code>sleep(1)</code>，
+你会发现 fgets 会 flush stdout 的缓冲区。但 C 标准并没有规定这个行为，glibc 
+只是因为大家用错得太多，为大家贴心地兜了——其实 System 领域这种 “事实行为” 
+并不少见，大家错得多了，我们的库函数、编译器等不得不做出防御性的行为容忍大家犯错。一个例子是某一时期本的 gcc 会非常激进地对能证明的 
+undefined behavior 进行优化，但却导致不少以前 “正确” 工作的代码的崩溃，到新版本里反而不再做这些激进的优化了。</p>
+
+<p>回到实验，在上面的代码里，如果读入的字符串以 <code>int</code> 开头，你就可以假设是一个函数；否则就可以假设是一个表达式。</p>
+
+<h3 id="42">4.2 把函数编译成共享库</h3>
+
+<p>对于一个一行的函数，比如</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span> <span class="nf">gcd</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">b</span> <span class="o">?</span> <span class="n">gcd</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">%</span> <span class="n">b</span><span class="p">)</span> <span class="o">:</span> <span class="n">a</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>如何把它编译成共享库？我们在课堂上讲解过编译成共享库 (shared object, so) 的代码，我们的 M2 (libco) 也实现了共享库。我们只需要把这个文件保存到临时文件里，例如 <code>a.c</code> 中，然后使用正确的选项调用 gcc 即可。</p>
+
+<blockquote>
+<h4 id="_3">选取合适的路径和文件名</h4>
+<p>如果你的工具在当前目录下创建文件，有可能会失败——例如，你可能在一个没有访问权限的工作目录上 (例如文件系统的根 <code>/</code>)。在 <code>/tmp</code> 中创建临时文件是更安全的做法。此外，glibc 还为我们提供了 <code>mkstemp</code> family API 调用，能够帮助我们生成名称唯一的临时文件。</p>
+</blockquote>
+
+<p>除了编译和命名的问题，大家可能会感到困惑是，如果我的函数调用了其他函数怎么办？</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span> <span class="nf">foo</span><span class="p">()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">bar</span><span class="p">()</span> <span class="o">+</span> <span class="n">baz</span><span class="p">();</span> <span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>你不妨试着编译这个程序……它竟然可以被编译！所以忽略所有的 warnings 就好了！最后，为了巩固大家在上一个实验中学过的知识，我们限制你不能使用 libc 中的 system 和 popen——它们会让实验变得有些过于简单。</p>
+
+<h3 id="43">4.3 把表达式编译成共享库</h3>
+
+<p>把函数编译成共享库是常规操作——库函数主要就是为我们提供函数的。但表达式怎么办？又用到我们这门课里反复用的小技巧了：我们可以做一个 wrapper 呀！每当我们收到一个表达式，例如 <code>gcd(256, 144)</code> 的时候，我们都可以 “人工生成” 一段 C 代码</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span> <span class="nf">__expr_wrapper_4</span><span class="p">()</span> <span class="p">{</span>
+  <span class="k">return</span> <span class="n">gcd</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">144</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>注意到函数名里的数字——我们通过加上数字为表达式生成不一样的名字。我们的表达式变成一个函数，我们就可以把它编译成共享库了。把动态库加载到地址空间并得到 <code>__expr_wrapper_4</code> 的地址，直接进行函数调用就能得到表达式的值了。</p>
+
+<h3 id="44">4.4 共享库的加载</h3>
+
+<p>我们可以使用 <code>dlopen</code> 加载共享库。我们已经为大家提供了 <code>-ldl</code> 的链接选项，大家可以阅读相关库函数的手册。另一个很不错的手册是 elf (5)。</p>
+
+<p><img alt="" class="center" src="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/rtfm.jpg" width="400px"></p>
+
+<h3 id="45-mmap">4.5 试试自己用 mmap 加载？</h3>
+
+<p>实现成功并通过 Online Judge，你肯定会好奇 <code>dlopen</code> 等一系列函数到底做了什么。如果你有兴趣 
+(不必要)，可以自己 hack 一下——在这个实验里，我们的假设很简单，函数只访问局部变量，因此你可以通过解析 ELF 
+文件，把共享库中的代码部分提取出来。甚至简单起见，你只需要用一个 mmap 把整个文件映射到地址空间中，并解析 ELF 
+文件中的符号，找到符号对应的地址即可。这大约只需要 50 行左右的代码——你就这样实现了一个最简单 (虽然功能不完善) 的动态加载器！</p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer mt-auto py-3">
+  <div class="container">
+    <span class="text-muted">
+      <center><a rel="license" href="http://creativecommons.org/licenses/by-nc/4.0/"><img alt="Creative Commons License" style="border-width:0" src="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/cc-4.png"></a>
+      &nbsp;&nbsp;&nbsp;<a style="color:inherit" href="https://beian.miit.gov.cn/">苏ICP备2020049101号</a>
+      </center>
+    </span>
+  </div>
+</footer>
+
+<script src="M4%20C%20Real-Eval-Print-Loop%20(crepl)_files/bootstrap.js"></script>
+
+<script>
+
+function get_token() {
+  var match = document.cookie.match(new RegExp('(^| )token=([^;]+)'));
+  if (match) return match[2];
+  else return "";
+}
+var token = get_token();
+var hint = "token", box = $("#token-input");
+
+if (token == "") { box.val(hint); }
+else { box.val(token); }
+
+function login() {
+  var token = box.val()
+  document.cookie = 'token=' + token + '; expires=Fri, 31 Dec 9999 23:59:59 GMT;';
+}
+</script>
+
+
+
+</body></html>

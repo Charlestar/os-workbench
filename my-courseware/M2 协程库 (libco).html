@@ -1,0 +1,1429 @@
+<html class="h-100"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link href="M2%20%E5%8D%8F%E7%A8%8B%E5%BA%93%20(libco)_files/fira_code.css" rel="stylesheet">
+  <link href="M2%20%E5%8D%8F%E7%A8%8B%E5%BA%93%20(libco)_files/css.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="http://jyywiki.cn/static/img/favicon.png" type="image/x-icon">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        processEscapes: true
+      },
+      options: {
+        renderActions: {
+          addMenu: [0, '', '']
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async="" src="M2%20%E5%8D%8F%E7%A8%8B%E5%BA%93%20(libco)_files/tex-chtml.js"></script>
+  
+
+<link href="M2%20%E5%8D%8F%E7%A8%8B%E5%BA%93%20(libco)_files/bootstrap.css" rel="stylesheet">
+<link href="M2%20%E5%8D%8F%E7%A8%8B%E5%BA%93%20(libco)_files/wiki.html" rel="stylesheet">
+
+<style>
+main > .container {
+  padding: 50px 35px 25px 35px;
+  max-width: 768px;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 0 20px #ddd;
+}
+
+.article {
+  text-align: justify;
+  line-height: 1.65em;
+}
+
+.article h1, .article h2, .article h3, .article h4 {
+  font-family: 'Voces', 'SimHei', 'Sans Serif';
+}
+
+.article strong {
+  font-family: 'Gentium Basic', 'STHeiti', 'SimHei', 'Serif';
+}
+
+.article a {
+  color: rgba(63, 69, 215);
+}
+.article p, .article li {
+  font-size: 12.5pt;
+  font-family: 'Gentium Basic', 'Songti SC', 'SimSun', 'Serif';
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.article li p {
+  text-indent: 0;
+  margin-bottom: 0;
+}
+.article p {
+  text-indent: 2em;
+  margin-bottom: 5px;
+}
+
+.submission p {
+  text-indent: 0;
+}
+
+.article blockquote p {
+  text-indent: 0em;
+  line-height: 1.55em;
+  font-family: 'Gentium Basic', 'STKaiti', 'KaiTi', 'Serif';
+}
+
+.article blockquote li {
+  font-family: 'Gentium Basic', 'STKaiti', 'KaiTi', 'Serif';
+}
+
+.article blockquote p strong {
+  font-family: inherit;
+}
+
+.article h1 {
+  padding-top: 15px;
+  font-size: 175%;
+}
+
+.article h2 {
+  padding-top: 10px;
+  font-size: 150%;
+}
+
+.article h3 {
+  padding-top: 10px;
+  font-size: 135%;
+}
+
+.article h4 {
+  font-size: 115%;
+}
+
+pre {
+  background-color: #eee;
+  border-radius: 5px;
+  line-height: 150%;
+  padding: 5px 10px 5px 10px;
+}
+
+code {
+  font-size: 85%;
+  color: inherit;
+}
+
+.article .center {
+  display: block;
+  margin: 0 auto;
+}
+
+.article .btn-link {
+  color: inherit;
+}
+
+.article blockquote {
+  background-color: rgba(175, 0, 95, 0.10);
+  border-radius: 5px;
+  padding: 5px 10px 5px 10px;
+}
+
+.article blockquote p {
+  font-size: 100%;
+}
+
+.article blockquote h4 {
+  border-bottom: 1px solid #777;
+  margin-top: 5px;
+  text-shadow: 1px 1px 1px #ccc;
+}
+
+.box        { border-radius: 2px; padding: 1px 4px 2px 4px; }
+.box-blue   { background-color: rgba(66, 139, 202, 0.5); }
+.box-green  { background-color: rgba(92, 184, 92, 0.5); }
+.box-red    { background-color: rgba(217, 83, 79, 0.5); }
+.box-yellow { background-color: rgba(240, 173, 78, 0.5); }
+.box-gray   { background-color: #a0a0a0; }
+
+.navbar {
+  padding: 0 16px 0 16px;
+  font-size: 85%;
+}
+
+.navbar-brand {
+  font-size: 18px;
+}
+
+footer > .container {
+  font-size: 75%;
+}
+
+.footer {
+  background-color: #f5f5f5;
+}
+
+.footer > .container {
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+.article .float-right {
+  padding-left: 15px;
+}
+
+.article .card-header, .article .card-header .mb-0 {
+  padding: 0 0 0 0;
+}
+.article .card-header .btn:focus {
+  box-shadow: none;
+}
+
+</style>
+
+
+  <title>M2: 协程库 (libco)</title>
+
+  <style>
+    .watermark {
+      position: fixed;
+      opacity: 0.1;
+      font-size: 128px;
+      width: 100%;
+      text-align: center;
+      z-index: 1000;
+      pointer-events: none;
+  }
+  red { color: red; }
+  green { color: green; }
+  blue { color: blue; }
+  .float-right { float: right; }
+  .float-left  { float: left; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite .c { color: #408080; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #008000; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #408080; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #408080; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #BC7A00 } /* Comment.Preproc */
+.codehilite .cpf { color: #408080; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #408080; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #408080; font-style: italic } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #008000 } /* Keyword.Pseudo */
+.codehilite .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #B00040 } /* Keyword.Type */
+.codehilite .m { color: #666666 } /* Literal.Number */
+.codehilite .s { color: #BA2121 } /* Literal.String */
+.codehilite .na { color: #7D9029 } /* Name.Attribute */
+.codehilite .nb { color: #008000 } /* Name.Builtin */
+.codehilite .nc { color: #0000FF; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #880000 } /* Name.Constant */
+.codehilite .nd { color: #AA22FF } /* Name.Decorator */
+.codehilite .ni { color: #999999; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #D2413A; font-weight: bold } /* Name.Exception */
+.codehilite .nf { color: #0000FF } /* Name.Function */
+.codehilite .nl { color: #A0A000 } /* Name.Label */
+.codehilite .nn { color: #0000FF; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #19177C } /* Name.Variable */
+.codehilite .ow { color: #AA22FF; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #666666 } /* Literal.Number.Bin */
+.codehilite .mf { color: #666666 } /* Literal.Number.Float */
+.codehilite .mh { color: #666666 } /* Literal.Number.Hex */
+.codehilite .mi { color: #666666 } /* Literal.Number.Integer */
+.codehilite .mo { color: #666666 } /* Literal.Number.Oct */
+.codehilite .sa { color: #BA2121 } /* Literal.String.Affix */
+.codehilite .sb { color: #BA2121 } /* Literal.String.Backtick */
+.codehilite .sc { color: #BA2121 } /* Literal.String.Char */
+.codehilite .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #BA2121 } /* Literal.String.Double */
+.codehilite .se { color: #BB6622; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.codehilite .si { color: #BB6688; font-weight: bold } /* Literal.String.Interpol */
+.codehilite .sx { color: #008000 } /* Literal.String.Other */
+.codehilite .sr { color: #BB6688 } /* Literal.String.Regex */
+.codehilite .s1 { color: #BA2121 } /* Literal.String.Single */
+.codehilite .ss { color: #19177C } /* Literal.String.Symbol */
+.codehilite .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #0000FF } /* Name.Function.Magic */
+.codehilite .vc { color: #19177C } /* Name.Variable.Class */
+.codehilite .vg { color: #19177C } /* Name.Variable.Global */
+.codehilite .vi { color: #19177C } /* Name.Variable.Instance */
+.codehilite .vm { color: #19177C } /* Name.Variable.Magic */
+.codehilite .il { color: #666666 } /* Literal.Number.Integer.Long */
+  </style>
+<style type="text/css">.CtxtMenu_InfoClose {  top:.2em; right:.2em;}
+.CtxtMenu_InfoContent {  overflow:auto; text-align:left; font-size:80%;  padding:.4em .6em; border:1px inset; margin:1em 0px;  max-height:20em; max-width:30em; background-color:#EEEEEE;  white-space:normal;}
+.CtxtMenu_Info.CtxtMenu_MousePost {outline:none;}
+.CtxtMenu_Info {  position:fixed; left:50%; width:auto; text-align:center;  border:3px outset; padding:1em 2em; background-color:#DDDDDD;  color:black;  cursor:default; font-family:message-box; font-size:120%;  font-style:normal; text-indent:0; text-transform:none;  line-height:normal; letter-spacing:normal; word-spacing:normal;  word-wrap:normal; white-space:nowrap; float:none; z-index:201;  border-radius: 15px;                     /* Opera 10.5 and IE9 */  -webkit-border-radius:15px;               /* Safari and Chrome */  -moz-border-radius:15px;                  /* Firefox */  -khtml-border-radius:15px;                /* Konqueror */  box-shadow:0px 10px 20px #808080;         /* Opera 10.5 and IE9 */  -webkit-box-shadow:0px 10px 20px #808080; /* Safari 3 & Chrome */  -moz-box-shadow:0px 10px 20px #808080;    /* Forefox 3.5 */  -khtml-box-shadow:0px 10px 20px #808080;  /* Konqueror */  filter:progid:DXImageTransform.Microsoft.dropshadow(OffX=2, OffY=2, Color="gray", Positive="true"); /* IE */}
+</style><style type="text/css">.CtxtMenu_MenuClose {  position:absolute;  cursor:pointer;  display:inline-block;  border:2px solid #AAA;  border-radius:18px;  -webkit-border-radius: 18px;             /* Safari and Chrome */  -moz-border-radius: 18px;                /* Firefox */  -khtml-border-radius: 18px;              /* Konqueror */  font-family: "Courier New", Courier;  font-size:24px;  color:#F0F0F0}
+.CtxtMenu_MenuClose span {  display:block; background-color:#AAA; border:1.5px solid;  border-radius:18px;  -webkit-border-radius: 18px;             /* Safari and Chrome */  -moz-border-radius: 18px;                /* Firefox */  -khtml-border-radius: 18px;              /* Konqueror */  line-height:0;  padding:8px 0 6px     /* may need to be browser-specific */}
+.CtxtMenu_MenuClose:hover {  color:white!important;  border:2px solid #CCC!important}
+.CtxtMenu_MenuClose:hover span {  background-color:#CCC!important}
+.CtxtMenu_MenuClose:hover:focus {  outline:none}
+</style><style type="text/css">.CtxtMenu_Menu {  position:absolute;  background-color:white;  color:black;  width:auto; padding:5px 0px;  border:1px solid #CCCCCC; margin:0; cursor:default;  font: menu; text-align:left; text-indent:0; text-transform:none;  line-height:normal; letter-spacing:normal; word-spacing:normal;  word-wrap:normal; white-space:nowrap; float:none; z-index:201;  border-radius: 5px;                     /* Opera 10.5 and IE9 */  -webkit-border-radius: 5px;             /* Safari and Chrome */  -moz-border-radius: 5px;                /* Firefox */  -khtml-border-radius: 5px;              /* Konqueror */  box-shadow:0px 10px 20px #808080;         /* Opera 10.5 and IE9 */  -webkit-box-shadow:0px 10px 20px #808080; /* Safari 3 & Chrome */  -moz-box-shadow:0px 10px 20px #808080;    /* Forefox 3.5 */  -khtml-box-shadow:0px 10px 20px #808080;  /* Konqueror */}
+.CtxtMenu_MenuItem {  padding: 1px 2em;  background:transparent;}
+.CtxtMenu_MenuArrow {  position:absolute; right:.5em; padding-top:.25em; color:#666666;  font-family: null; font-size: .75em}
+.CtxtMenu_MenuActive .CtxtMenu_MenuArrow {color:white}
+.CtxtMenu_MenuArrow.CtxtMenu_RTL {left:.5em; right:auto}
+.CtxtMenu_MenuCheck {  position:absolute; left:.7em;  font-family: null}
+.CtxtMenu_MenuCheck.CtxtMenu_RTL { right:.7em; left:auto }
+.CtxtMenu_MenuRadioCheck {  position:absolute; left: .7em;}
+.CtxtMenu_MenuRadioCheck.CtxtMenu_RTL {  right: .7em; left:auto}
+.CtxtMenu_MenuInputBox {  padding-left: 1em; right:.5em; color:#666666;  font-family: null;}
+.CtxtMenu_MenuInputBox.CtxtMenu_RTL {  left: .1em;}
+.CtxtMenu_MenuComboBox {  left:.1em; padding-bottom:.5em;}
+.CtxtMenu_MenuLabel {  padding: 1px 2em 3px 1.33em;  font-style:italic}
+.CtxtMenu_MenuRule {  border-top: 1px solid #DDDDDD;  margin: 4px 3px;}
+.CtxtMenu_MenuDisabled {  color:GrayText}
+.CtxtMenu_MenuActive {  background-color: #606872;  color: white;}
+.CtxtMenu_MenuDisabled:focus {  background-color: #E8E8E8}
+.CtxtMenu_MenuLabel:focus {  background-color: #E8E8E8}
+.CtxtMenu_ContextMenu:focus {  outline:none}
+.CtxtMenu_ContextMenu .CtxtMenu_MenuItem:focus {  outline:none}
+.CtxtMenu_Menu .CtxtMenu_MenuClose {  top:-10px; left:-10px}
+</style><style id="MJX-CHTML-styles">
+mjx-container[jax="CHTML"] {
+  line-height: 0;
+}
+
+mjx-container [space="1"] {
+  margin-left: .111em;
+}
+
+mjx-container [space="2"] {
+  margin-left: .167em;
+}
+
+mjx-container [space="3"] {
+  margin-left: .222em;
+}
+
+mjx-container [space="4"] {
+  margin-left: .278em;
+}
+
+mjx-container [space="5"] {
+  margin-left: .333em;
+}
+
+mjx-container [rspace="1"] {
+  margin-right: .111em;
+}
+
+mjx-container [rspace="2"] {
+  margin-right: .167em;
+}
+
+mjx-container [rspace="3"] {
+  margin-right: .222em;
+}
+
+mjx-container [rspace="4"] {
+  margin-right: .278em;
+}
+
+mjx-container [rspace="5"] {
+  margin-right: .333em;
+}
+
+mjx-container [size="s"] {
+  font-size: 70.7%;
+}
+
+mjx-container [size="ss"] {
+  font-size: 50%;
+}
+
+mjx-container [size="Tn"] {
+  font-size: 60%;
+}
+
+mjx-container [size="sm"] {
+  font-size: 85%;
+}
+
+mjx-container [size="lg"] {
+  font-size: 120%;
+}
+
+mjx-container [size="Lg"] {
+  font-size: 144%;
+}
+
+mjx-container [size="LG"] {
+  font-size: 173%;
+}
+
+mjx-container [size="hg"] {
+  font-size: 207%;
+}
+
+mjx-container [size="HG"] {
+  font-size: 249%;
+}
+
+mjx-container [width="full"] {
+  width: 100%;
+}
+
+mjx-box {
+  display: inline-block;
+}
+
+mjx-block {
+  display: block;
+}
+
+mjx-itable {
+  display: inline-table;
+}
+
+mjx-row {
+  display: table-row;
+}
+
+mjx-row > * {
+  display: table-cell;
+}
+
+mjx-mtext {
+  display: inline-block;
+}
+
+mjx-mstyle {
+  display: inline-block;
+}
+
+mjx-merror {
+  display: inline-block;
+  color: red;
+  background-color: yellow;
+}
+
+mjx-mphantom {
+  visibility: hidden;
+}
+
+mjx-assistive-mml {
+  position: absolute !important;
+  top: 0px;
+  left: 0px;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 1px 0px 0px 0px !important;
+  border: 0px !important;
+  display: block !important;
+  width: auto !important;
+  overflow: hidden !important;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+mjx-assistive-mml[display="block"] {
+  width: 100% !important;
+}
+
+mjx-c::before {
+  display: block;
+  width: 0;
+}
+
+.MJX-TEX {
+  font-family: MJXZERO, MJXTEX;
+}
+
+.TEX-B {
+  font-family: MJXZERO, MJXTEX-B;
+}
+
+.TEX-I {
+  font-family: MJXZERO, MJXTEX-I;
+}
+
+.TEX-MI {
+  font-family: MJXZERO, MJXTEX-MI;
+}
+
+.TEX-BI {
+  font-family: MJXZERO, MJXTEX-BI;
+}
+
+.TEX-S1 {
+  font-family: MJXZERO, MJXTEX-S1;
+}
+
+.TEX-S2 {
+  font-family: MJXZERO, MJXTEX-S2;
+}
+
+.TEX-S3 {
+  font-family: MJXZERO, MJXTEX-S3;
+}
+
+.TEX-S4 {
+  font-family: MJXZERO, MJXTEX-S4;
+}
+
+.TEX-A {
+  font-family: MJXZERO, MJXTEX-A;
+}
+
+.TEX-C {
+  font-family: MJXZERO, MJXTEX-C;
+}
+
+.TEX-CB {
+  font-family: MJXZERO, MJXTEX-CB;
+}
+
+.TEX-FR {
+  font-family: MJXZERO, MJXTEX-FR;
+}
+
+.TEX-FRB {
+  font-family: MJXZERO, MJXTEX-FRB;
+}
+
+.TEX-SS {
+  font-family: MJXZERO, MJXTEX-SS;
+}
+
+.TEX-SSB {
+  font-family: MJXZERO, MJXTEX-SSB;
+}
+
+.TEX-SSI {
+  font-family: MJXZERO, MJXTEX-SSI;
+}
+
+.TEX-SC {
+  font-family: MJXZERO, MJXTEX-SC;
+}
+
+.TEX-T {
+  font-family: MJXZERO, MJXTEX-T;
+}
+
+.TEX-V {
+  font-family: MJXZERO, MJXTEX-V;
+}
+
+.TEX-VB {
+  font-family: MJXZERO, MJXTEX-VB;
+}
+
+mjx-stretchy-v mjx-c, mjx-stretchy-h mjx-c {
+  font-family: MJXZERO, MJXTEX-S1, MJXTEX-S4, MJXTEX, MJXTEX-A ! important;
+}
+
+@font-face /* 0 */ {
+  font-family: MJXZERO;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Zero.woff") format("woff");
+}
+
+@font-face /* 1 */ {
+  font-family: MJXTEX;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Regular.woff") format("woff");
+}
+
+@font-face /* 2 */ {
+  font-family: MJXTEX-B;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Bold.woff") format("woff");
+}
+
+@font-face /* 3 */ {
+  font-family: MJXTEX-I;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Math-Italic.woff") format("woff");
+}
+
+@font-face /* 4 */ {
+  font-family: MJXTEX-MI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Main-Italic.woff") format("woff");
+}
+
+@font-face /* 5 */ {
+  font-family: MJXTEX-BI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Math-BoldItalic.woff") format("woff");
+}
+
+@font-face /* 6 */ {
+  font-family: MJXTEX-S1;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size1-Regular.woff") format("woff");
+}
+
+@font-face /* 7 */ {
+  font-family: MJXTEX-S2;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size2-Regular.woff") format("woff");
+}
+
+@font-face /* 8 */ {
+  font-family: MJXTEX-S3;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size3-Regular.woff") format("woff");
+}
+
+@font-face /* 9 */ {
+  font-family: MJXTEX-S4;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Size4-Regular.woff") format("woff");
+}
+
+@font-face /* 10 */ {
+  font-family: MJXTEX-A;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_AMS-Regular.woff") format("woff");
+}
+
+@font-face /* 11 */ {
+  font-family: MJXTEX-C;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Calligraphic-Regular.woff") format("woff");
+}
+
+@font-face /* 12 */ {
+  font-family: MJXTEX-CB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Calligraphic-Bold.woff") format("woff");
+}
+
+@font-face /* 13 */ {
+  font-family: MJXTEX-FR;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Fraktur-Regular.woff") format("woff");
+}
+
+@font-face /* 14 */ {
+  font-family: MJXTEX-FRB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Fraktur-Bold.woff") format("woff");
+}
+
+@font-face /* 15 */ {
+  font-family: MJXTEX-SS;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Regular.woff") format("woff");
+}
+
+@font-face /* 16 */ {
+  font-family: MJXTEX-SSB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Bold.woff") format("woff");
+}
+
+@font-face /* 17 */ {
+  font-family: MJXTEX-SSI;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_SansSerif-Italic.woff") format("woff");
+}
+
+@font-face /* 18 */ {
+  font-family: MJXTEX-SC;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Script-Regular.woff") format("woff");
+}
+
+@font-face /* 19 */ {
+  font-family: MJXTEX-T;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Typewriter-Regular.woff") format("woff");
+}
+
+@font-face /* 20 */ {
+  font-family: MJXTEX-V;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Vector-Regular.woff") format("woff");
+}
+
+@font-face /* 21 */ {
+  font-family: MJXTEX-VB;
+  src: url("https://cdn.bootcdn.net/ajax/libs/mathjax/3.0.5/es5/output/chtml/fonts/woff-v2/MathJax_Vector-Bold.woff") format("woff");
+}
+</style></head>
+
+<body class="d-flex flex-column h-100">
+  <script src="M2%20%E5%8D%8F%E7%A8%8B%E5%BA%93%20(libco)_files/jquery.js"></script>
+  
+  
+
+<header>
+  <!-- Fixed navbar -->
+  <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+    <a class="navbar-brand" href="http://jyywiki.cn/">Yanyan's Wiki</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item active"> <a class="nav-link" href="http://jyywiki.cn/OS/2021/">操作系统 (2021)</a> </li>
+      </ul>
+    </div>
+    <form class="form-inline" autocomplete="off" style="margin-bottom: 0;">
+      <input id="token-input" type="text" oninput="login();" maxlength="9" data-toggle="tooltip" data-placement="bottom" title="用于确定身份的作业提交 SHA-1 hash digest。更改后回车或刷新网页生效" style="background-color: #ddd; font-family: Inconsolata; width: 75px; text-align: center; border: 1px solid #fff; border-radius: 1px;" value="1R7WbZtD">
+    </form>
+  </nav>
+</header>
+
+
+<!-- Begin page content -->
+<main role="main" class="flex-shrink-0">
+  <div class="container">
+    <div class="article">
+      <h1 id="m2-libco">M2: 协程库 (libco)</h1>
+
+<blockquote>
+<h4 id="_1">注意事项</h4>
+<p>请特别注意 <a href="https://integrity.mit.edu/">academic integrity</a>：“看见” 他人的代码、使用他人测试用例都是不道德的行为。<strong>只有遵守 academic integrity 才会使你受到真正的训练</strong>。这个实验很困难——请静下心来理清头绪，尤其是从状态机的角度思考你写的每一句代码、每一条指令究竟发生了什么。最终的代码不长，因此<strong>请你主动拒绝参考他人的代码</strong>。</p>
+<p>关于实验环境设置、提交方法、评分规则等，请阅读<a href="http://jyywiki.cn/OS/2021/labs/Labs">实验须知</a>。获取代码后，在 <code>os-workbench</code> 中执行 <code>git pull origin M2</code> 下载代码。</p>
+<hr>
+<p>Soft Deadline: 2020 年 4 月 4 日 23:59:59。</p>
+</blockquote>
+
+<p><oj-status course="OS2021" module="M2"></oj-status></p><div class="accordion submission" id="accordionExample">
+  <div class="card">
+    <div class="card-header" style="padding: 5px 10px 5px 15px">
+      OS2021-M2 提交结果
+    </div>
+  </div>
+ 
+  
+    <div class="card">
+      <div class="card-header" id="heading-2">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M2--collapse-2" aria-expanded="true" aria-controls="#collapse-2">
+            181850236-<code>#zOLb4HTJ</code> @ 2021-07-16 11:07:22: <span class="badge badge-pill badge-success">Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M2--collapse-2" class="collapse show" aria-labelledby="heading-2" data-parent="#accordionExample" style="">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 398 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  simple smoke test cases (64-bit)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  simple smoke test cases (32-bit)</p>
+</li>
+</ul>
+<h2>Hard Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  100 loops of 127 <code>co_create</code> of ~1024 random <code>co_yield</code> and 127 <code>co_wait</code> (64-bit)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  memory leak testing: repeatedly <code>co_create</code> and <code>co_wait</code> (32-bit)</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-3">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M2--collapse-3" aria-expanded="true" aria-controls="#collapse-3">
+            181850236-<code>#KAzumcdr</code> @ 2021-07-16 11:06:06: <span class="badge badge-pill badge-danger">Rejected</span> Compile Error
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M2--collapse-3" class="collapse" aria-labelledby="heading-3" data-parent="#accordionExample">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 396 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-danger">Error</span></h2>
+<p>Compile error.</p>
+<pre><code>./co.c: In function 'init':
+./co.c:51:5: error: 'strncpy' output truncated before terminating nul copying 4 bytes from a string of the same length [-Werror=stringop-truncation]
+   51 |     strncpy(main_co-&gt;name, "main", strlen("main"));
+      |     ^~~~~~~
+...
+</code></pre>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-0">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M2--collapse-0" aria-expanded="true" aria-controls="#collapse-0">
+            181850236-<code>#EHpqOoVh</code> @ 2021-07-16 10:55:16: <span class="badge badge-pill badge-danger">Rejected</span> Compile Error
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M2--collapse-0" class="collapse" aria-labelledby="heading-0" data-parent="#accordionExample">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 396 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-danger">Error</span></h2>
+<p>Compile error.</p>
+<pre><code>./co.c: In function 'init':
+./co.c:51:5: error: 'strncpy' output truncated before terminating nul copying 4 bytes from a string of the same length [-Werror=stringop-truncation]
+   51 |     strncpy(main_co-&gt;name, "main", strlen("main"));
+      |     ^~~~~~~
+...
+</code></pre>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-4">
+        <h2 class="mb-0">
+          <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#M2--collapse-4" aria-expanded="false" aria-controls="#collapse-4">
+            181850236-<code>#G2s5dH98</code> @ 2021-07-16 10:50:43: <span class="badge badge-pill badge-success">Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M2--collapse-4" class="collapse" aria-labelledby="heading-4" data-parent="#accordionExample" style="">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 393 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  simple smoke test cases (64-bit)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  simple smoke test cases (32-bit)</p>
+</li>
+</ul>
+<h2>Hard Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  100 loops of 127 <code>co_create</code> of ~1024 random <code>co_yield</code> and 127 <code>co_wait</code> (64-bit)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  memory leak testing: repeatedly <code>co_create</code> and <code>co_wait</code> (32-bit)</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-5">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M2--collapse-5" aria-expanded="true" aria-controls="#collapse-5">
+            181850236-<code>#2vxF8ZbF</code> @ 2021-06-21 11:18:03: <span class="badge badge-pill badge-warning">Partially Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M2--collapse-5" class="collapse" aria-labelledby="heading-5" data-parent="#accordionExample">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 150 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  simple smoke test cases (64-bit)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-danger">Runtime Error</span>  (Segmentation Fault) simple smoke test cases (32-bit)</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-6">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M2--collapse-6" aria-expanded="true" aria-controls="#collapse-6">
+            181850236-<code>#HA8r2u8V</code> @ 2021-06-21 11:13:49: <span class="badge badge-pill badge-warning">Partially Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M2--collapse-6" class="collapse" aria-labelledby="heading-6" data-parent="#accordionExample">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 146 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  simple smoke test cases (64-bit)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-danger">Runtime Error</span>  (Segmentation Fault) simple smoke test cases (32-bit)</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-1">
+        <h2 class="mb-0">
+          <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#M2--collapse-1" aria-expanded="true" aria-controls="#collapse-1">
+            181850236-<code>#996BOzKp</code> @ 2021-06-21 11:12:00: <span class="badge badge-pill badge-warning">Partially Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M2--collapse-1" class="collapse" aria-labelledby="heading-1" data-parent="#accordionExample">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 146 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  simple smoke test cases (64-bit)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-danger">Runtime Error</span>  (Segmentation Fault) simple smoke test cases (32-bit)</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+    <div class="card">
+      <div class="card-header" id="heading-7">
+        <h2 class="mb-0">
+          <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#M2--collapse-7" aria-expanded="false" aria-controls="#collapse-7">
+            181850236-<code>#iZyOgykL</code> @ 2021-06-21 10:51:54: <span class="badge badge-pill badge-warning">Partially Accepted</span> 
+          </button>
+        </h2>
+      </div>
+  
+      <div id="M2--collapse-7" class="collapse" aria-labelledby="heading-7" data-parent="#accordionExample" style="">
+        <div class="card-body submission-result">
+          <h2>Git Check</h2>
+<p>Found 132 traced commits.</p>
+<h2>Compile <span class="badge badge-pill badge-success">OK</span></h2>
+<h2>Easy Tests</h2>
+<ul>
+<li>
+<p><span class="badge badge-pill badge-success">Passed</span>  simple smoke test cases (64-bit)</p>
+</li>
+<li>
+<p><span class="badge badge-pill badge-danger">Runtime Error</span>  (Segmentation Fault) simple smoke test cases (32-bit)</p>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  
+</div><p></p>
+
+<h2 id="1">1. 背景</h2>
+
+<p>我们在《操作系统》课程中学习了线程，学会了使用 <a href="http://jyywiki.cn/pages/OS/2021/demos/threads.h"><code>threads.h</code></a> 或 pthreads 线程库创建和管理线程：多个共享内存的执行流。大家也会预期，线程是需要操作系统支持的——我可以同时创建一个进程中两个 “死循环” 的线程，但它们却会被并发或并行执行。</p>
+
+<p>那么，我们有没有可能在不借助操作系统的前提下，<red>用一个进程 (一份代码) 去模拟多个共享内存的执行流</red>？我们已经知道，每
+个线程 (执行流) 有独立的寄存器和堆栈。堆栈好办，我们可以使用代码为每个线程分别分配；寄存器稍稍麻烦一些，但我们也可以把 
+“当前不在执行的线程” 
+的寄存器保存在内存里，然后在这些寄存器现场之间切换，是否就能实现线程的效果呢？答案是肯定的——在这个实验中，我们学习如何在用户空间模拟多线程。</p>
+
+<p>如果大家熟悉 Python/Javascript (合格的程序员总是要掌握一些流行的编程语言)，一定多多少少了解过生成器 
+(generator)、yield 和闭包 (closure)。这已经是现代编程语言的标准配置。例如，我们可以定义以下 “死循环” 的函数：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">positive_integers</span><span class="p">():</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">:=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">i</span> <span class="c1"># "output" i</span>
+</code></pre></div>
+
+
+
+<p>这个函数可以 “生成” 所有的整数，生成的整数可以被其他函数使用：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">is_prime</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="kc">True</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">i</span> <span class="o">%</span> <span class="n">j</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">i</span><span class="p">))</span>
+
+<span class="n">primes</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">positive_integers</span><span class="p">()</span> <span class="k">if</span> <span class="n">is_prime</span><span class="p">(</span><span class="n">i</span><span class="p">))</span> <span class="c1"># 所有素数的顺序集合</span>
+<span class="c1"># primes: &lt;generator object &lt;genexpr&gt; at 0x7f142c14c9e8&gt;</span>
+</code></pre></div>
+
+
+
+<p>从 C 语言的角度，这部分代码显得有些难以置信：在 C (x86) 中，函数调用从 <code>call</code> 指令开始，执行到 <code>ret</code> 结束，结束后函数内所有的局部数据 (例如局部变量 <code>i</code>) 的访问都是 undefined behavior。因此，“生成” 所有整数的循环必定会因为资源消耗殆尽而异常终止。</p>
+
+<p>但在 Python 里， 死循环 <code>positive_integers()</code> 却不会无限地执行下去，执行到 <code>yield</code> 时，<code>positive_integers()</code> 会返回。我们始终可以用 <code>next()</code> 再次进入 <code>positive_integers()</code> 执行，而函数的内部状态 <code>i</code> 被神奇地保存下来，在下次调用时递增。我们也希望在 C 里实现这样的 “函数”，它能够：</p>
+
+<ul>
+<li>可以被调用，从头开始运行；</li>
+<li>在运行到中途时被 “切换” 出去；</li>
+<li>稍后可以 “恢复执行”，即回到被切换时的状态继续执行。</li>
+</ul>
+
+<p>根据刚才的分析，我们在函数运行的过程中 yield 时不能使用 <code>ret</code> 指令返回，否则函数的调用栈帧 (stack frame) 会被摧毁，从此以后函数内部的状态 (具体来说，刚才的局部变量 <code>i</code>) 就变为了 undefined，它的内存会被后续的函数调用覆盖。</p>
+
+<p>因此，为了能让函数调用被切换出去并恢复，我们就需要在内存中为这次函数调用分配<strong>寄存器</strong>和<strong>堆栈</strong> (称为函数调用的上下文，context)。在这个实验中，我们实现主动管理上下文切换的<a href="https://en.wikipedia.org/wiki/Coroutine">协程 (coroutine)</a>，即 “协作的程序”。如果我们允许协程在任意时候被中断 (并且切换到其他协程执行)，我们就得到了操作系统理论书中常说的 “用户态线程” (user-level threads)。</p>
+
+<h2 id="2">2. 实验描述</h2>
+
+<p>在这个实验中，我们实现轻量级的用户态<del>携谐</del>协程 (coroutine，“协同程序”)，也称为 green threads、user-level threads，可以在一个不支持线程的操作系统上实现共享内存多任务并发。这一概念最早出现在 Melvin Conway 1963 年的论文 "<a href="https://doi.org/10.1145/366663.366704">Design of a separable transition-diagram compiler
+</a>"，它实现了 “可以暂停和恢复执行” 的函数。</p>
+
+<h3 id="21">2.1. 实验要求</h3>
+
+<p>实验要求实现动态链接库 (shared object, <code>.so</code> 文件，就像 libc, pthread, SDL2 等库一样) <code>libco.so</code>，实现以下 <code>libco.h</code> 中定义的 API：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span> <span class="nc">co</span> <span class="o">*</span><span class="n">co_start</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">name</span><span class="p">,</span> <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">func</span><span class="p">)(</span><span class="kt">void</span> <span class="o">*</span><span class="p">),</span> <span class="kt">void</span> <span class="o">*</span><span class="n">arg</span><span class="p">);</span>
+<span class="kt">void</span>       <span class="nf">co_yield</span><span class="p">();</span>
+<span class="kt">void</span>       <span class="nf">co_wait</span><span class="p">(</span><span class="k">struct</span> <span class="nc">co</span> <span class="o">*</span><span class="n">co</span><span class="p">);</span>
+</code></pre></div>
+
+
+
+<p>链接 <code>libco.so</code> 的程序被赋予使用协程库的能力，它和 pthread 相当类似：</p>
+
+<ol>
+<li><code>co_start(name, func, arg)</code> 创建一个新的协程，并返回一个指向 <code>struct co</code> 的指针 (类似于 <code>pthread_create</code>)。<ul>
+<li>新创建的协程从函数 <code>func</code> 开始执行，并传入参数 <code>arg</code>。新创建的协程不会立即执行，而是调用 <code>co_start</code> 的协程继续执行。</li>
+<li>使用协程的应用程序不需要知道 <code>struct co</code> 的具体定义，因此请把这个定义留在 <code>co.c</code> 中；框架代码中并没有限定 <code>struct co</code> 结构体的设计，所以你可以自由发挥。</li>
+<li><code>co_start</code> 返回的 <code>struct co</code> 指针需要分配内存。我们推荐使用 <code>malloc()</code> 分配。</li>
+</ul>
+</li>
+<li><code>co_wait(co)</code> 表示当前协程需要等待，直到 <code>co</code> 协程的执行完成才能继续执行 (类似于 <code>pthread_join</code>)。<ul>
+<li>在被等待的协程结束后、 <code>co_wait()</code> 返回前，<code>co_start</code> 分配的 <code>struct co</code> 需要被释放。如果你使用 <code>malloc()</code>，使用 <code>free()</code> 释放即可。</li>
+<li>因此，每个协程只能被 <code>co_wait</code> 一次 (使用协程库的程序应当保证除了初始协程外，其他协程都必须被 <code>co_wait</code> 恰好一次，否则会造成内存泄漏)。</li>
+</ul>
+</li>
+<li>协程运行后一直在 CPU 上执行，直到 <code>func</code> 函数返回或调用 <code>co_yield</code> 使当前运行的协程暂时放弃执行。调用 <code>co_yield</code> 会切换到其他协程执行。当系统中有多个可运行的协程时 (包括当前协程)，你应当随机选择下一个系统中可运行的协程。</li>
+<li><code>main</code> 函数的执行也是一个协程，因此可以在 <code>main</code> 中调用 <code>co_yield</code> 或 <code>co_wait</code>。<code>main</code> 函数返回后，无论有多少协程，进程都将直接终止。</li>
+</ol>
+
+<h3 id="21_1">2.1. 协程的使用</h3>
+
+<p>下面是协程库使用的一个例子，创建两个 (永不结束的) 协程，分别打印 <code>a</code> 和 <code>b</code>。由于 <code>co_yield()</code> 之后切换到的协程是随机的 (可能切换到它自己)，因此你将会看到随机的 <code>ab</code> 交替出现的序列，例如 <code>ababbabaaaabbaa...</code></p>
+
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span> <span class="cpf">&lt;stdio.h&gt;</span><span class="cp"></span>
+<span class="cp">#include</span> <span class="cpf">"co.h"</span><span class="cp"></span>
+
+<span class="kt">void</span> <span class="nf">entry</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="n">arg</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">while</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">printf</span><span class="p">(</span><span class="s">"%s"</span><span class="p">,</span> <span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="p">)</span><span class="n">arg</span><span class="p">);</span>
+    <span class="n">co_yield</span><span class="p">();</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="k">struct</span> <span class="nc">co</span> <span class="o">*</span><span class="n">co1</span> <span class="o">=</span> <span class="n">co_start</span><span class="p">(</span><span class="s">"co1"</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="s">"a"</span><span class="p">);</span>
+  <span class="k">struct</span> <span class="nc">co</span> <span class="o">*</span><span class="n">co2</span> <span class="o">=</span> <span class="n">co_start</span><span class="p">(</span><span class="s">"co2"</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="s">"b"</span><span class="p">);</span>
+  <span class="n">co_wait</span><span class="p">(</span><span class="n">co1</span><span class="p">);</span> <span class="c1">// never returns</span>
+  <span class="n">co_wait</span><span class="p">(</span><span class="n">co2</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>当然，协程有可能会返回，例如在下面的例子 (测试程序) 中，两个协程会交替执行，共享 <code>counter</code> 变量：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span> <span class="cpf">&lt;stdio.h&gt;</span><span class="cp"></span>
+<span class="cp">#include</span> <span class="cpf">"co.h"</span><span class="cp"></span>
+
+<span class="kt">int</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="c1">// 协程之间共享</span>
+
+<span class="kt">void</span> <span class="nf">entry</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="n">arg</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">printf</span><span class="p">(</span><span class="s">"%s[%d] "</span><span class="p">,</span> <span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="p">)</span><span class="n">arg</span><span class="p">,</span> <span class="n">count</span><span class="o">++</span><span class="p">);</span>
+    <span class="n">co_yield</span><span class="p">();</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+  <span class="k">struct</span> <span class="nc">co</span> <span class="o">*</span><span class="n">co1</span> <span class="o">=</span> <span class="n">co_start</span><span class="p">(</span><span class="s">"co1"</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="s">"a"</span><span class="p">);</span>
+  <span class="k">struct</span> <span class="nc">co</span> <span class="o">*</span><span class="n">co2</span> <span class="o">=</span> <span class="n">co_start</span><span class="p">(</span><span class="s">"co2"</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="s">"b"</span><span class="p">);</span>
+  <span class="n">co_wait</span><span class="p">(</span><span class="n">co1</span><span class="p">);</span>
+  <span class="n">co_wait</span><span class="p">(</span><span class="n">co2</span><span class="p">);</span>
+  <span class="n">printf</span><span class="p">(</span><span class="s">"Done</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>正确的协程实现应该输出类似于以下的结果：字母是随机的 (<code>a</code> 或 <code>b</code>)，数字则从 <code>1</code> 到 <code>10</code> 递增。</p>
+
+<div class="codehilite"><pre><span></span><code>b[1] a[2] b[3] b[4] a[5] b[6] b[7] a[8] a[9] a[10] Done
+</code></pre></div>
+
+
+
+<p>从 “程序是状态机” 的角度，协程的行为理解起来会稍稍容易一些。首先，所有的协程是共享内存的——就是协程所在进程的地址空间 (回忆课堂上我们可以查看 <code>/proc/[pid]/maps</code> 文件来查看进程的地址空间)。此外，每个协程想要执行，就需要拥有<strong>独立的堆栈和寄存器</strong> (这一点与线程相同)。一个协程的寄存器、堆栈、共享内存就构成了当且协程的状态机执行，然后：</p>
+
+<ul>
+<li><code>co_start</code> 会在共享内存中创建一个新的状态机 (堆栈和寄存器也保存在共享内存中)，仅此而已。新状态机的 <code>%rsp</code> 寄存器应该指向它独立的堆栈，<code>%rip</code> 寄存器应该指向 <code>co_start</code> 传递的 <code>func</code> 参数。根据 32/64-bit，参数也应该被保存在正确的位置 (x86-64 参数在 <code>%rdi</code> 寄存器，而 x86 参数在堆栈中)。<code>main</code> 天然是个状态机，就对应了一个协程；</li>
+<li><code>co_yield</code> 会将当前运行协程的寄存器保存到共享内存中，然后选择一个另一个协程，将寄存器加载到 CPU 上，就完成了 “状态机的切换”；</li>
+<li><code>co_wait</code> 会等待状态机进入结束状态，即 <code>func()</code> 的返回。</li>
+</ul>
+
+<h3 id="23">2.3. 协程和线程</h3>
+
+<p>协程和线程的 API 非常相似。例如 <code>threads.h</code> 中提供的</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span> <span class="nf">create</span><span class="p">(</span><span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">func</span><span class="p">)(</span><span class="kt">void</span> <span class="o">*</span><span class="p">));</span>
+<span class="kt">void</span> <span class="nf">join</span><span class="p">(</span><span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">func</span><span class="p">)());</span>
+</code></pre></div>
+
+
+
+<p>刚好对应了 <code>co_start</code> 和 <code>co_wait</code> (<code>join</code> 会在 <code>main</code> 返回后，对每个创建的线程调用 <code>pthread_join</code>，依次等待它们结束)。唯一不同的是，线程的调度不是由线程决定的 (由操作系统和硬件决定)，但协程除非执行 <code>co_yield()</code> 主动切换到另一个协程运行，当前的代码就会一直执行下去。</p>
+
+<p>协程会在执行 <code>co_yield()</code> 时主动让出处理器，调度到另一个协程执行。因此，如果能保证 <code>co_yield()</code> 的定时执行，我们甚至可以在进程里实现线程。这就是很多操作系统教科书上所讲的 “用户态线程”——线程可以看成是每一条语句后都 “插入” 了 <code>co_yield()</code> 的协程。这个 “插入” 操作是由两方实现的：操作系统在中断后可能引发上下文切换，调度另一个线程执行；在多处理器上，两个线程则是真正并行执行的。</p>
+
+<p>协程与线程的区别在于协程是完全在应用程序内 (低特权运行级) 
+实现的，不需要操作系统的支持，占用的资源通常也比操作系统线程更小一些。协程可以随时切换执行流的特性，用于实现状态机、actor model, 
+goroutine 等。在实验材料最前面提到的 Python/Javascript 等语言里的 generator 也是一种特殊的协程，它每次 <code>co_yield</code> 都将控制流返回到它的调用者，而不是像本实验一样随机选择一个可运行的协程。
+</p>
+
+<h2 id="3">3. 正确性标准</h2>
+
+<blockquote>
+<h4 id="coc">请将你所有的代码实现在 <code>co.c</code> 中</h4>
+<p>不要修改 <code>libco.h</code>。Online Judge 在评测时仅拷贝你的 <code>co.c</code> 文件。</p>
+</blockquote>
+
+<p>首先，我们预期你提交的代码能通过附带的测试用例，测试用例有两组：</p>
+
+<ol>
+<li>(Easy) 创建两个协程，每个协程会循环 100 次，然后打印当前协程的名字和全局计数器 <code>g_count</code> 的数值，然后执行 <code>g_count++</code>。</li>
+<li>(Hard) 创建两个生产者、两个消费者。每个生产者每次会向队列中插入一个数据，然后执行 <code>co_yield()</code> 让其他 (随机的) 协程执行；每个消费者会检查队列是否为空，如果非空会从队列中取出头部的元素。无论队列是否为空，之后都会调用 <code>co_yield()</code> 让其他 (随机的) 协程执行</li>
+</ol>
+
+<p>执行 <code>make test</code> 会在 x86-64 和 x86-32 两个环境下运行你的代码——如果你看到第一个测试用例打印出数字 <code>X/Y-0</code> 到 <code>X/Y-199</code>、第二个测试用例打印出 <code>libco-200</code> 到 <code>libco-399</code>，说明你的实现基本正确；否则请调试你的代码。</p>
+
+<p>Online Judge 上会运行类似的测试 (也会在 x86-64 和 x86-32 两个平台上运行)，但规模可能稍大一些。你可以假设：</p>
+
+<ol>
+<li>每个协程的堆栈使用不超过 64 KiB；</li>
+<li>任意时刻系统中的协程数量不会超过 128 个 (包括 <code>main</code> 对应的协程)。协程 <code>wait</code> 返回后协程的资源应当被回收——我们可能会创建大量的协程执行-等待-销毁、执行-等待-销毁。因此如果你的资源没有及时回收，可能会发生 Memory Limit Exceeded 问题。</li>
+</ol>
+
+<p>还需要注意的是，提交的代码不要有任何多余的输出，否则将会被 Online Judge 判错。如果你希望在本地运行时保留调试信息并且不想在提交到 Online Judge 时费力地删除散落在程序中的调试信息，你可以尝试：</p>
+
+<ul>
+<li>用环境变量控制调试开关，仅当 <code>LIBCO_DEBUG</code> 环境变量存在时才输出调试信息；</li>
+<li>用编译选项，例如将 <code>-DLIBCO_DEBUG</code> 传递给 gcc，在程序中仅当 <code>LIBCO_DEBUG</code> 被定义时才输出调试信息。</li>
+</ul>
+
+<p>在新手阶段，你很容易觉得做上面两件事会比较受挫 (又要去 STFW/RTFM 
+了)；但花点时间研究它们绝对是值得的——你已经知道，Online Judge 提交以后，返回的一般都是 Wrong 
+Answer，来回注释调试信息的配置可不是个好主意，还有可能因为忘记注释掉调试信息出错。</p>
+
+<h2 id="4">4. 实验指南</h2>
+
+<blockquote>
+<h4 id="_2">不要慌。</h4>
+<p>这个实验有点难。以前的实验都是有明确目标的，比如 OJ 题给定输入和输出。但这次不一样，我们要 hack C 语言运行时的行为——写一个函数 “切换” 到另一个函数执行。听起来就无从下手。</p>
+<p>不要慌，“计算机系统公理” 告诉我们，只要你想做的事情，就一定能做到。让我们一起分析这个问题。</p>
+</blockquote>
+
+<h3 id="41">4.1. 编译成动态链接库</h3>
+
+<p>和 pstree 把源文件编译成一个二进制文件不同，本实验把源文件编译成后缀名为 <code>.so</code> 的共享库 (shared object, 动态链接库)。使用 <code>make</code> 编译后，将会得到 <code>libco-32.so</code> 和 <code>libco-64.so</code>：</p>
+
+<div class="codehilite"><pre><span></span><code>$ file libco-64.so 
+libco-64.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), ...
+</code></pre></div>
+
+
+
+<p>共享库可以有自己的代码、数据，且可以调用其他的库函数 (例如 libc)。共享库中全局的符号将能被加载它的应用程序调用。共享库中不需要入口 (<code>main</code> 函数)。我们的 Makefile 里已经写明了如何编译共享库：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nf">$(NAME)-64.so</span><span class="o">:</span> <span class="k">$(</span><span class="nv">DEPS</span><span class="k">)</span> <span class="c"># 64bit shared library</span>
+    gcc -fPIC -shared -m64 <span class="k">$(</span>CFLAGS<span class="k">)</span> <span class="k">$(</span>SRCS<span class="k">)</span> -o <span class="nv">$@</span> <span class="k">$(</span>LDFLAGS<span class="k">)</span>
+</code></pre></div>
+
+
+
+<p>其中 <code>-fPIC -fshared</code> 就代表编译成位置无关代码的共享库。除此之外，共享库和普通的二进制文件没有特别的区别。虽然这个文件有 <code>+x</code> 属性并且可以执行，但会立即得到 Segmentation Fault (可以试着用 gdb 调试它)。当然，你的确可以让你的共享库真正可以执行 (并得到有意义的结果)，同时作为命令行工具和动态链接库，有兴趣的同学请 STFW。</p>
+
+<h3 id="42">4.2. 编写自己的程序链接共享库</h3>
+
+<p>为了降低大家 STFW/RTFM 的难度，我们提供了一组协程库的测试用例 (<code>tests/</code> 目录下)，包含了编译和运行所需的脚本，其中编译的编译选项是</p>
+
+<div class="codehilite"><pre><span></span><code>gcc -I.. -L.. -m64 main.c -o libco-test-64 -lco-64
+gcc -I.. -L.. -m32 main.c -o libco-test-32 -lco-32
+</code></pre></div>
+
+
+
+<p>注意到 <code>-I</code> 和 <code>-L</code> 选项的使用：</p>
+
+<ul>
+<li><code>-I</code> 选项代表 include path，使我们可以 <code>#include &lt;co.h&gt;</code>。在 <code>threads.h</code> 中我们已经介绍过这个编译选项；</li>
+<li><code>-L</code> 选项代表增加 link search path。</li>
+<li><code>-l</code> 选项代表链接某个库，链接时会自动加上 <code>lib</code> 的前缀，即 <code>-lco-64</code> 会依次在库函数的搜索路径中查找 <code>libco-64.so</code> 和 <code>libco-64.a</code>，直到找到为止。如果你将 <code>libco-64.so</code> 删除后用 strace 工具查看 gcc 运行时使用的系统调用，就能清晰地看到库函数解析的流程；</li>
+</ul>
+
+<p>在运行时，使用 <code>make test</code> 直接运行，它执行的命令是：</p>
+
+<div class="codehilite"><pre><span></span><code>LD_LIBRARY_PATH=.. ./libco-test-64
+</code></pre></div>
+
+
+
+<p>如果不设置 <code>LD_LIBRARY_PATH</code> 环境变量，你将会遇到 “error while loading shared libraries: <code>libco-xx.so</code>: cannot open shared object file: No such file or directory” 的错误。请 STFW 理解这个环境变量的含义。</p>
+
+<p>至此，我们已经完成了共享库的编译，以及让一个 C 程序动态链接共享库执行。</p>
+
+<blockquote>
+<h4 id="_3">小技巧：调试你的代码</h4>
+<p>直接运行 <code>./libco-test-64</code> 会遇到 No such file or directory 的问题；当然，只需要用 <code>make test</code> 就可以解决这个问题了。但如果想要调试代码？<code>gdb libco-test-64</code> 同样也会遇到共享库查找失败的问题。大家可以在终端中使用 <code>export</code> 将当前 shell 进程的 <code>LD_LIBRARY_PATH</code> 设置好，这样就可以无障碍地运行 <code>./libco-test-64</code> 了——这和大家 <code>export AM_HOME=...</code> 的原理是完全一致的。</p>
+</blockquote>
+
+<h3 id="43">4.3. 协程切换：分析</h3>
+
+<p>不妨让我们先写一小段协程的测试程序：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span> <span class="nf">foo</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kt">int</span> <span class="n">i</span><span class="p">;</span>
+  <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">1000</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">printf</span><span class="p">(</span><span class="s">"%d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <span class="n">i</span><span class="p">);</span>
+    <span class="n">co_yield</span><span class="p">();</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>这个程序在 <code>co_yield()</code> 之后可能会切换到其他协程执行，但最终它依然会完成 1, 2, 3, ... 1000 的打印。那么，<code>co_yield</code> 到底需要做什么呢？我们不妨先看一下这段代码编译后的汇编指令序列：</p>
+
+<div class="codehilite"><pre><span></span><code>push   %rbp
+push   %rbx
+lea    &lt;stdout&gt;, %rbp       
+xor    %ebx, %ebx
+sub    $0x8, %rsp
+mov    %ebx, %esi
+mov    %rbp, %rdi
+xor    %eax, %eax
+callq  &lt;printf@plt&gt;
+inc    %ebx
+xor    %eax, %eax
+callq  &lt;co_yield&gt;  // &lt;- 切换到其他协程
+cmp    $0x3e8, %ebx
+jne    669 &lt;foo+0xf&gt;
+pop    %rax
+pop    %rbx
+pop    %rbp
+retq    
+</code></pre></div>
+
+
+
+<p>首先，<code>co_yield</code> 必须将当前的执行流 “封存” 下来，否则，如果你很着急地在 <code>co_yield</code> 中执行堆栈切换，例如</p>
+
+<div class="codehilite"><pre><span></span><code><span class="nf">mov</span> <span class="p">(</span><span class="no">next_rsp</span><span class="p">),</span> <span class="no">$rsp</span>
+</code></pre></div>
+
+
+
+<p>那么当前执行流的栈顶指针就永远地消失，<code>co_yield</code> 也就永远无法返回了。具体来说，我们必须保存的数据是：</p>
+
+<ul>
+<li>所有<strong>被调用者保存的通用寄存器</strong>，因为后续指令执行可以任意修改 (例如循环变量保存在 <code>%ebx</code> 中，如果 <code>%ebx</code> 寄存器数据丢失，我们就丢失了 <code>i</code> 的数值)；但 <code>%rdi</code> 寄存器就不需要保存。</li>
+<li>所有<strong>栈帧上的数据</strong>。当 <code>co_yield()</code> 返回后，上面的这段汇编代码会持续访问堆栈中的内容 (例如 <code>pop</code> 和 <code>ret</code> 指令)。</li>
+</ul>
+
+<p>因此，为了实现 <code>co_yield</code>，我们需要做的事情其实是：</p>
+
+<ol>
+<li>为每一个协程分配独立的堆栈；堆栈顶的指针由 <code>%rsp</code> 寄存器确定；</li>
+<li>在 <code>co_yield</code> 发生时，将寄存器保存到属于该协程的 <code>struct co</code> 中 (包括 <code>%rsp</code>)；</li>
+<li>切换到另一个协程执行，找到系统中的另一个协程，然后恢复它 <code>struct co</code> 中的寄存器现场 (包括 <code>%rsp</code>)。</li>
+</ol>
+
+<p>例如，参考实现的 <code>struct co</code> 是这样定义的：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">enum</span> <span class="n">co_status</span> <span class="p">{</span>
+  <span class="n">CO_NEW</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="c1">// 新创建，还未执行过</span>
+  <span class="n">CO_RUNNING</span><span class="p">,</span> <span class="c1">// 已经执行过</span>
+  <span class="n">CO_WAITING</span><span class="p">,</span> <span class="c1">// 在 co_wait 上等待</span>
+  <span class="n">CO_DEAD</span><span class="p">,</span>    <span class="c1">// 已经结束，但还未释放资源</span>
+<span class="p">};</span>
+
+<span class="k">struct</span> <span class="nc">co</span> <span class="p">{</span>
+  <span class="kt">char</span> <span class="o">*</span><span class="n">name</span><span class="p">;</span>
+  <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">func</span><span class="p">)(</span><span class="kt">void</span> <span class="o">*</span><span class="p">);</span> <span class="c1">// co_start 指定的入口地址和参数</span>
+  <span class="kt">void</span> <span class="o">*</span><span class="n">arg</span><span class="p">;</span>
+
+  <span class="k">enum</span> <span class="n">co_status</span> <span class="n">status</span><span class="p">;</span>  <span class="c1">// 协程的状态</span>
+  <span class="k">struct</span> <span class="nc">co</span> <span class="o">*</span>    <span class="n">waiter</span><span class="p">;</span>  <span class="c1">// 是否有其他协程在等待当前协程</span>
+  <span class="kt">jmp_buf</span>        <span class="n">context</span><span class="p">;</span> <span class="c1">// 寄存器现场 (setjmp.h)</span>
+  <span class="kt">uint8_t</span>        <span class="n">stack</span><span class="p">[</span><span class="n">STACK_SIZE</span><span class="p">];</span> <span class="c1">// 协程的堆栈</span>
+<span class="p">};</span>
+</code></pre></div>
+
+
+
+<p>看起来就像是在《计算机系统基础》中实现的上下文切换！我们推荐大家使用 C 语言标准库中的 <code>setjmp/longjmp</code> 函数来实现寄存器现场的保存和恢复。在《计算机系统基础》实验中，我们已经用汇编代码实现了这两个函数。没有好好做实验的同学，要加油补上啦！</p>
+
+<h3 id="44">4.4. 实现寄存器现现场切换</h3>
+
+<p>分配堆栈是容易的：堆栈直接嵌入在 <code>struct co</code> 中即可，在 <code>co_start</code> 时初始化即可。但麻烦的是如何让 <code>co_start</code> 创建的协程，切换到指定的堆栈执行。AbstractMachine 的实现中有一个精巧的 <code>stack_switch_call</code> (<code>x86.h</code>)，可以用于切换堆栈后并执行函数调用，且能传递一个参数，请大家完成阅读理解 (对完成实验有巨大帮助)：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">static</span> <span class="kr">inline</span> <span class="kt">void</span> <span class="n">stack_switch_call</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="n">sp</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="n">entry</span><span class="p">,</span> <span class="kt">uintptr_t</span> <span class="n">arg</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">asm</span> <span class="k">volatile</span> <span class="p">(</span>
+<span class="cp">#if __x86_64__</span>
+    <span class="s">"movq %0, %%rsp; movq %2, %%rdi; jmp *%1"</span>
+      <span class="o">:</span> <span class="o">:</span> <span class="s">"b"</span><span class="p">((</span><span class="kt">uintptr_t</span><span class="p">)</span><span class="n">sp</span><span class="p">),</span>     <span class="s">"d"</span><span class="p">(</span><span class="n">entry</span><span class="p">),</span> <span class="s">"a"</span><span class="p">(</span><span class="n">arg</span><span class="p">)</span>
+<span class="cp">#else</span>
+    <span class="s">"movl %0, %%esp; movl %2, 4(%0); jmp *%1"</span>
+      <span class="o">:</span> <span class="o">:</span> <span class="s">"b"</span><span class="p">((</span><span class="kt">uintptr_t</span><span class="p">)</span><span class="n">sp</span> <span class="o">-</span> <span class="mi">8</span><span class="p">),</span> <span class="s">"d"</span><span class="p">(</span><span class="n">entry</span><span class="p">),</span> <span class="s">"a"</span><span class="p">(</span><span class="n">arg</span><span class="p">)</span>
+<span class="cp">#endif</span>
+  <span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>理解上述函数你需要的文档：<a href="http://www.ibiblio.org/gferg/ldp/GCC-Inline-Assembly-HOWTO.html">GCC-Inline-Assembly-HOWTO</a>。当然，这个文档有些过时，如果还有不明白的地方，gcc 的官方手册是最佳的阅读材料。</p>
+
+<blockquote>
+<h4 id="_4">警告：堆栈对齐</h4>
+<p>x86-64 要求堆栈按照 16 字节对齐 (x86-64 的堆栈以 8 字节为一个单元)，这是为了确保 SSE 指令集中 XMM 
+寄存器变量的对齐。如果你的程序遇到了神秘的 Segmentation Fault (可能在某个 libc 的函数中)，如果你用 gdb 确定到 
+Segmentation Fault 的位置，而它恰好是一条 SSE 指令，例如</p>
+<div class="codehilite"><pre><span></span><code>movaps %xmm0,0x50(%rsp)
+movaps %xmm1,0x60(%rsp)
+...
+</code></pre></div>
+
+
+<p>那很可能就是你的堆栈没有正确对齐。我们故意没有说的是，System V ABI (x86-64) 对堆栈对齐的要求，是在 “何时” 做出的——在 <code>call</code> 指令之前按 16 字节对齐，在 <code>call</code> 指令之后就不对齐了。一方面你可以暴力地尝试一下；如果你想更深入地理解这个问题，就需要读懂 <code>stack_switch_call</code>，以及 STFW 关于 ABI 对对齐的要求，或是查看编译出的汇编代码。</p>
+</blockquote>
+
+<p>每当 <code>co_yield()</code> 发生时，我们都会选择一个协程继续执行，此时必定为以下两种情况之一 (思考为什么)：</p>
+
+<ol>
+<li>选择的协程是新创建的，此时该协程还没有执行过任何代码，我们需要首先执行 <code>stack_switch_call</code> 切换堆栈，然后开始执行协程的代码；</li>
+<li>选择的协程是调用 <code>yield()</code> 切换出来的，此时该协程已经调用过 <code>setjmp</code> 保存寄存器现场，我们直接 <code>longjmp</code> 恢复寄存器现场即可。</li>
+</ol>
+
+<p>当然，上述过程描述相当的抽象；你可能会花一点时间，若干次试错，才能实现第一次切换到另一个协程执行——当然，这会让你感到非常的兴奋。之后，你还会面对一些挑战，例如如何处理 <code>co_wait</code>，但把这些难关一一排除以后，你会发现你对计算机系统 (以及 “程序是个状态机”) 的理解更深刻了。</p>
+
+<h3 id="45">4.5. 实现协程</h3>
+
+<blockquote>
+<h4 id="_5">非常难理解？坚持住！</h4>
+<p>没错，的确很难理解。如果你没有完成《计算机系统基础》中的 <code>setjmp/longjmp</code> 实验，你需要多读一读 <code>setjmp/longjmp</code> 的文档和例子——这是很多高端面试职位的必备题目。如果你能解释得非常完美，就说明你对 C 语言有了脱胎换骨的理解。<code>setjmp/longjmp</code> 的 “寄存器快照” 机制还被用来做很多有趣的 hacking，例如<a href="http://www.doc.ic.ac.uk/~phjk/GROW09/papers/03-Transactions-Schwindewolf.pdf">实现事务内存</a>、<a href="https://doi.acm.org/10.1145/2451116.2451129">在并发 bug 发生以后的线程本地轻量级 recovery</a> 等等。</p>
+<p><code>setjmp/longjmp</code> 
+类似于保存寄存器现场/恢复寄存器现场的行为，其实模拟了操作系统中的上下文切换。因此如果你彻底理解了这个例子，你们一定会觉得操作系统也不过如此——
+我们在操作系统的进程之上又实现了一个迷你的 “操作系统”。类似的实现还有 AbstractMachine 的native，它是通过 <code>ucontext.h</code> 实现的，有兴趣的同学也可以尝试阅读 AbstractMachine 的代码。</p>
+</blockquote>
+
+<p>在参考实现中，我们维护了 “当前运行的协程” 的指针 (这段代码非常类似于操作系统中，为每一个 CPU 维护一个 “当前运行的进程”)：</p>
+
+<div class="codehilite"><pre><span></span><code><span class="k">struct</span> <span class="nc">co</span> <span class="o">*</span><span class="n">current</span><span class="p">;</span>
+</code></pre></div>
+
+
+
+<p>这样，在 <code>co_yield</code> 时，我们就知道要将寄存器现场保存到哪里。我们使用的代码是</p>
+
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span> <span class="nf">co_yield</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kt">int</span> <span class="n">val</span> <span class="o">=</span> <span class="n">setjmp</span><span class="p">(</span><span class="n">current</span><span class="o">-&gt;</span><span class="n">context</span><span class="p">);</span>
+  <span class="k">if</span> <span class="p">(</span><span class="n">val</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+    <span class="c1">// ?</span>
+  <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="c1">// ?</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+
+
+<p>在上面的代码中，<code>setjmp</code> 会返回两次：</p>
+
+<ul>
+<li>在 <code>co_yield()</code> 被调用时，<code>setjmp</code> 保存寄存器现场后会立即返回 <code>0</code>，此时我们需要选择下一个待运行的协程 (相当于修改 <code>current</code>)，并切换到这个协程运行。</li>
+<li><code>setjmp</code> 是由另一个 <code>longjmp</code> 返回的，此时一定是因为某个协程调用 <code>co_yield()</code>，此时代表了寄存器现场的恢复，因此不必做任何操作，直接返回即可。</li>
+</ul>
+
+<p>最后，框架代码里有一行奇怪的 <code>CFLAGS += -U_FORTIFY_SOURCE</code>，用来防止 <code>__longjmp_chk</code> 代码检查到堆栈切换以后报错 (当成是 stack smashing)。Google 的 sanitizer <a href="https://github.com/google/sanitizers/issues/721">也遇到了相同的问题</a>。</p>
+
+<h3 id="46">4.6. 资源初始化、管理和释放</h3>
+
+<blockquote>
+<h4 id="_6">需要初始化？</h4>
+<p>如果你希望在程序运行前完成一系列的初始化工作 (例如分配一些内存)，可以定义 <code>__attribute__((constructor))</code> 属性的函数，它们会在 <code>main</code> 执行前被运行。我们在课堂上已经讲解过。</p>
+</blockquote>
+
+<p>这个实验最后的麻烦是管理 <code>co_start</code> 时分配的 <code>struct co</code> 结构体资源。很多时候，我们的库函数都涉及到资源的管理，在面向 OJ 编程时，大家养成了很糟糕的习惯：只管申请、不管释放，依赖操作系统在进程结束后自动释放资源。但如果是长期运行的程序，这些没有释放但又不会被使用的<strong>泄露</strong>资源就成了很大但问题，例如在 Windows XP 时代，桌面 Windows 是没有办法做到开机一星期的，一周之后机器就一定会变得巨卡无比。</p>
+
+<p>管理内存说起来轻巧——一次分配对应一次回收即可，但协程库中的资源管理有些微妙 (但并不复杂)，因为 <code>co_wait</code> 执行的时候，有两种不同的可能性：</p>
+
+<ol>
+<li>此时协程已经结束 (<code>func</code> 返回)，这是完全可能的。此时，<code>co_wait</code> 应该直接回收资源。</li>
+<li>此时协程尚未结束，因此 <code>co_wait</code> 不能继续执行，必须调用 <code>co_yield</code> 切换到其他协程执行，直到协程结束后唤醒。</li>
+</ol>
+
+<p>希望大家仔细考虑好每一种可能的情况，保证你的程序不会在任何一种情况下 crash 或造成资源泄漏。然后你会发现，假设每个协程都会被 <code>co_wait</code> 一次，且在 <code>co_wait</code> 返回时释放内存是一个几乎不可避免的设计：如果允许在任意时刻、任意多次等待任意协程，那么协程创建时分配的资源就无法做到自动回收了——即便一个协程结束，我们也无法预知未来是否还会执行对它的 <code>co_wait</code>，而对已经回收的 (非法) 指针的 <code>co_wait</code> 将导致 undefined behavior。C 语言中另一种常见 style 是让用户管理资源的分配和释放，显式地提供 <code>co_free</code> 函数，在用户确认今后不会使用时释放资源。</p>
+
+<p>资源管理一直是计算机系统世界的难题，至今很多系统还受到资源泄漏、use-after-free 的困扰。例如，顺着刚才资源释放的例子，你可能会感觉 <code>pthread</code> 线程库似乎有点麻烦：<code>pthread_create()</code> 会修改一个 <code>pthread_t</code> 的值，线程返回以后资源似乎应该会被释放。那么：</p>
+
+<ul>
+<li>如果 <code>pthread_join</code> 发生在结束后不久，资源还未被回收，函数会立即返回。</li>
+<li>如果 <code>pthread_join</code> 发生在结束以后一段时间，可能会得到 <code>ESRCH</code> (no such thread) 错误。</li>
+<li>如果 <code>pthread_join</code> 发生在之后很久很久很久很久，资源被释放又被再次复用 (<code>pthread_t</code> 是一个的确可能被复用的整数)，我不就 join 了另一个线程了吗？这恐怕要出大问题。</li>
+</ul>
+
+<p>实际上，pthread 线程默认是 “joinable” 的。joinable 的线程只要没有 join 过，资源就一直不会释放。特别地，文档里写明：
+Failure to join with a thread that is joinable (i.e., one that  is  not
+detached),  produces  a  "zombie thread".  Avoid doing this, since each
+zombie thread consumes some system resources, and  when  enough  zombie
+threads  have  accumulated, it will no longer be possible to create new
+threads (or processes).</p>
+
+<p>这就是实际系统中各种各样的 “坑”。在《操作系统》这门课程中，我们尽量不涉及这些复杂的行为，而是力图用最少的代码把必要的原理解释清楚。当大家对基本原理有深入的理解后，随着经验的增长，就会慢慢考虑到更周全的系统设计。</p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer mt-auto py-3">
+  <div class="container">
+    <span class="text-muted">
+      <center><a rel="license" href="http://creativecommons.org/licenses/by-nc/4.0/"><img alt="Creative Commons License" style="border-width:0" src="M2%20%E5%8D%8F%E7%A8%8B%E5%BA%93%20(libco)_files/cc-4.png"></a>
+      &nbsp;&nbsp;&nbsp;<a style="color:inherit" href="https://beian.miit.gov.cn/">苏ICP备2020049101号</a>
+      </center>
+    </span>
+  </div>
+</footer>
+
+<script src="M2%20%E5%8D%8F%E7%A8%8B%E5%BA%93%20(libco)_files/bootstrap.js"></script>
+
+<script>
+
+function get_token() {
+  var match = document.cookie.match(new RegExp('(^| )token=([^;]+)'));
+  if (match) return match[2];
+  else return "";
+}
+var token = get_token();
+var hint = "token", box = $("#token-input");
+
+if (token == "") { box.val(hint); }
+else { box.val(token); }
+
+function login() {
+  var token = box.val()
+  document.cookie = 'token=' + token + '; expires=Fri, 31 Dec 9999 23:59:59 GMT;';
+}
+</script>
+
+
+
+</body></html>
