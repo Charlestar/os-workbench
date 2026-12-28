@@ -1,6 +1,7 @@
 .*
 *.[oad]
 !.gitignore
+!.gitattributes
 *~
 a.out
 a.out-*
