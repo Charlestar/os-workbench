@@ -4,9 +4,11 @@
 irq_t *irq_head = NULL;
 spinlock_t os_trap_lock;
 
-#ifdef TEST
+#if defined(TEST) || defined(TEST_KMT)
 static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
+#endif
 
+#ifdef TEST
 static void tty_reader(void *arg)
 {
     device_t *tty = dev->lookup(arg);
@@ -43,8 +45,6 @@ void consumer(void *arg)
         kmt->sem_signal(&empty);
     }
 }
-
-static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
 
 #endif
 

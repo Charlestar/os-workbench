@@ -19,8 +19,9 @@ static inline void read_disk(void *buf, int sect) {
   outb(0x1f7, 0x20);
   wait_disk();
   for (int i = 0; i < SECTSIZE / 4; i ++) {
-    ((uint32_t *)buf)[i] = inl(0x1f0);
+    ((volatile uint32_t *)buf)[i] = inl(0x1f0);
   }
+  asm volatile("" ::: "memory");
 }
 
 static inline void copy_from_disk(void *buf, int nbytes, int disk_offset) {

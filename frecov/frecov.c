@@ -432,7 +432,6 @@ int main(int argc, char *argv[])
                 clus_id++;
             }
 
-            uint64_t threshold = 80ULL * (uint64_t)bmp_width;
             bool failed = false;
 
             while (bmp_clus_num > 0) {
@@ -441,31 +440,44 @@ int main(int argc, char *argv[])
                     break;
                 }
 
-                uint64_t diff = chk_bmp(bmp_buf, buf_ptr, clus[clus_id].entry, bmp_width, clus_sz);
-                uint64_t min_diff = diff;
-                size_t best_clus_id = clus_id;
-
-                if (diff > threshold || clus[clus_id].type != TYPE_BMP_DATA) {
-                    for (size_t j = clus_id; j < clus_num; j++) {
-                        if (clus[j].type != TYPE_BMP_DATA) continue;
-                        uint64_t temp_diff = chk_bmp(bmp_buf, buf_ptr, clus[j].entry, bmp_width, clus_sz);
-                        if (temp_diff < min_diff || clus[best_clus_id].type != TYPE_BMP_DATA) {
-                            min_diff = temp_diff;
-                            best_clus_id = j;
-                        }
-                    }
-                    if (clus[best_clus_id].type != TYPE_BMP_DATA) {
-                        failed = true;
-                        break;
-                    }
-                    clus_id = best_clus_id;
-                }
-
                 size_t copy_sz = clus_sz;
                 if (bmp_clus_num == 1) {
                     size_t rem = bmp_file_sz % clus_sz;
                     copy_sz = (rem == 0) ? clus_sz : rem;
                 }
+
+                size_t avail = (size_t)(buf_ptr - bmp_buf);
+                size_t cmp_len = (bmp_width < copy_sz) ? bmp_width : copy_sz;
+                uint64_t threshold = 80ULL * (uint64_t)cmp_len;
+
+                if (clus[clus_id].type != TYPE_BMP_DATA) {
+                    while (clus_id < clus_num && clus[clus_id].type != TYPE_BMP_DATA) {
+                        clus_id++;
+                    }
+                    if (clus_id >= clus_num) {
+                        failed = true;
+                        break;
+                    }
+                }
+
+                if (avail >= bmp_width) {
+                    uint64_t diff = chk_bmp(bmp_buf, buf_ptr, clus[clus_id].entry, bmp_width, copy_sz);
+                    uint64_t min_diff = diff;
+                    size_t best_clus_id = clus_id;
+
+                    if (diff > threshold) {
+                        for (size_t j = clus_id; j < clus_num; j++) {
+                            if (clus[j].type != TYPE_BMP_DATA) continue;
+                            uint64_t temp_diff = chk_bmp(bmp_buf, buf_ptr, clus[j].entry, bmp_width, copy_sz);
+                            if (temp_diff < min_diff) {
+                                min_diff = temp_diff;
+                                best_clus_id = j;
+                            }
+                        }
+                        clus_id = best_clus_id;
+                    }
+                }
+
                 memcpy(buf_ptr, clus[clus_id].entry, copy_sz);
                 buf_ptr += copy_sz;
                 bmp_clus_num--;
@@ -544,14 +556,13 @@ static unsigned char chk_sum(const unsigned char *pFcbName)
 }
 
 static uint64_t chk_bmp(const u8 *bmp_buf, const u8 *bmp_buf_end, const u8 *candi_clus,
-                        size_t bmp_width, size_t clus_sz)
+                        size_t bmp_width, size_t copy_sz)
 {
     size_t avail = (size_t)(bmp_buf_end - bmp_buf);
-    size_t cmp_len = bmp_width;
-    if (cmp_len > avail) cmp_len = avail;
-    if (cmp_len > clus_sz) cmp_len = clus_sz;
+    if (avail < bmp_width) return 0;
 
-    const u8 *exist_pixel = bmp_buf_end - cmp_len;
+    size_t cmp_len = (bmp_width < copy_sz) ? bmp_width : copy_sz;
+    const u8 *exist_pixel = bmp_buf_end - bmp_width;
     uint64_t diff = 0;
     for (size_t i = 0; i < cmp_len; i++) {
         int delta = (int)exist_pixel[i] - (int)candi_clus[i];
