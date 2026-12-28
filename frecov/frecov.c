@@ -1,16 +1,20 @@
+#define _POSIX_C_SOURCE 200809L
 #include <assert.h>
+#include <ctype.h>
+#include <errno.h>
 #include <fcntl.h>
-#include <regex.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #define ATTR_LONG_NAME 0x0F
-#define LDIR_NAME_SIZE 5 + 6 + 2
+#define LDIR_NAME_SIZE (5 + 6 + 2)
 
 #define DEBUG 0
 
@@ -18,374 +22,540 @@ typedef uint8_t u8;
 typedef uint16_t u16;
 typedef uint32_t u32;
 
-enum { TYPE_DIR, TYPE_BMP_HEADER, TYPE_BMP_DATA, TYPE_UNUSED } Type;
+enum clus_type { TYPE_DIR, TYPE_BMP_HEADER, TYPE_BMP_DATA, TYPE_UNUSED };
 
 typedef struct cluster_ {
-    void* entry;
+    const u8 *entry;
     int type;
 } cluster;
 
 struct fat_header {
-    u8 BS_jmpBoot[3];  // 跳转到引导程序
-    u8 BS_OEMName[8];  // OEM代号
+    u8 BS_jmpBoot[3];
+    u8 BS_OEMName[8];
 
-    u32 BPB_BytsPerSec : 16;   // 每扇区字节数
-    u32 BPB_SecPerClus : 8;    // 每簇扇区数
-    u32 BPB_ResSecNum : 16;    // 保留扇区数
-    u32 BPB_FATNum : 8;        // FAT表个数
-    u32 BPB_RootEntry : 16;    // set 0
-    u32 BPB_SmallSec : 16;     // set 0
-    u32 BPB_MediaDesc : 8;     // 存储介质，0xF8标准值，可移动存储介质
-    u32 BPB_SecPerFAT16 : 16;  // set 0
-    u32 BPB_SecPerTrack : 16;  // 每磁道扇区数
-    u32 BPB_HeadNum : 16;      // 磁头数
-    u32 BPB_HiddenSec;         // EBR分区之前所隐藏的扇区数
-    u32 BPB_SecCount;          // 总扇区数
-    u32 BPB_SecPerFAT32;       // 每个FAT表占用扇区数
-    u32 BPB_ExtFlags : 16;     // 标记
-    u32 BPB_FSVersion : 16;    // FAT32版本号
-    u32 BPB_RootClusterNum;    // 根目录所在第一个簇的簇号，2
-    u32 BPB_FSInfoSec : 16;  // FSINFO（文件系统信息扇区）扇区号是1，该扇区为操作系统提供关于空簇总数及下一可用簇的信息
-    u32 BPB_BackupBootSec : 16;  // 备份引导扇区的位置
-    u8 BPB_Res[12];              // set 0
+    u16 BPB_BytsPerSec;
+    u8 BPB_SecPerClus;
+    u16 BPB_ResSecNum;
+    u8 BPB_FATNum;
+    u16 BPB_RootEntry;
+    u16 BPB_SmallSec;
+    u8 BPB_MediaDesc;
+    u16 BPB_SecPerFAT16;
+    u16 BPB_SecPerTrack;
+    u16 BPB_HeadNum;
+    u32 BPB_HiddenSec;
+    u32 BPB_SecCount;
+    u32 BPB_SecPerFAT32;
+    u16 BPB_ExtFlags;
+    u16 BPB_FSVersion;
+    u32 BPB_RootClusterNum;
+    u16 BPB_FSInfoSec;
+    u16 BPB_BackupBootSec;
+    u8 BPB_Res[12];
 
     u8 EBPB_PhyDriveNum;
-    u8 EBPB_Res;               // set 0
-    u8 EBPB_ExtBootSign;       // 扩展引导标志, 0x28 || 0x29
-    u32 EBPB_VolumeSerialNum;  // 卷序列号
-    u8 EBPB_VolumeLabel[11];   // 卷标（ASCII码）
-    u8 EBPB_FSType[8];         // "FAT32"
+    u8 EBPB_Res;
+    u8 EBPB_ExtBootSign;
+    u32 EBPB_VolumeSerialNum;
+    u8 EBPB_VolumeLabel[11];
+    u8 EBPB_FSType[8];
 
     u8 padding[420];
     u16 signature;
 } __attribute__((packed));
 
-// Page 23
 struct DIR {
-    u8 DIR_Name[11];  // 8.3格式，中间填充空格
+    u8 DIR_Name[11];
     u8 DIR_Attr;
-    u8 DIR_NTRes;         // set 0
-    u8 DIR_CrtTimeTenth;  // 创建时间毫秒位
-    u16 DIR_CrtTime;      // 创建时间
-    u16 DIR_CrtDate;      // 创建日期
-    u16 DIR_LstAccDate;   // 最后访问日期
-    u16 DIR_FstClusHI;    // 起始簇号的高16位
-    u16 DIR_WrtTime;      // 最近修改时间
-    u16 DIR_WrtDate;      // 最近修改日期
-    u16 DIR_FstClusLO;    // 起始簇号的低16位
-    u32 DIR_FileSize;     // 文件长度
+    u8 DIR_NTRes;
+    u8 DIR_CrtTimeTenth;
+    u16 DIR_CrtTime;
+    u16 DIR_CrtDate;
+    u16 DIR_LstAccDate;
+    u16 DIR_FstClusHI;
+    u16 DIR_WrtTime;
+    u16 DIR_WrtDate;
+    u16 DIR_FstClusLO;
+    u32 DIR_FileSize;
 } __attribute__((packed));
 
-// Page 30
 struct LDIR {
-    u8 LDIR_Ord;         // 当前DE在LDE序列中的序号
-    u16 LDIR_Name1[5];   // LDE中的前1-5个字符，Unicode
-    u8 LDIR_Attr;        // 文件属性，只能是ATTR_LONG_NAME（0x0F）
-    u8 LDIR_Type;        // set 0
-    u8 LDIE_Chksum;      // 校验和
-    u16 LDIR_Name2[6];   // LDE中的前6-11个字符，Unicode
-    u16 LDIR_FstClusLO;  // set 0
-    u16 LDIR_Name3[2];   // LDE中的前12-13个字符，Unicode
+    u8 LDIR_Ord;
+    u16 LDIR_Name1[5];
+    u8 LDIR_Attr;
+    u8 LDIR_Type;
+    u8 LDIR_Chksum;
+    u16 LDIR_Name2[6];
+    u16 LDIR_FstClusLO;
+    u16 LDIR_Name3[2];
 } __attribute__((packed));
 
-struct bmp_header {      // 14 Bytes
-    uint16_t Type;       // "BM" 0x424D
-    uint32_t Size;       // 位图文件的总字节数
-    uint32_t Reserverd;  // 保留字节
-    uint32_t Offset;     // 位图阵列的起始位置
+struct bmp_header {
+    uint16_t Type;
+    uint32_t Size;
+    uint32_t Reserved;
+    uint32_t Offset;
 } __attribute__((packed));
 
-struct bmp_info {             // 40 Bytes
-    uint32_t InfoHeaderSize;  // 信息头的长度
-    uint32_t Width;           // 位图宽度，单位为像素
-    uint32_t Height;          // 位图高度，单位为像素
-    uint16_t Planes;          // 位图设备级别
-    uint16_t BitCount;        // 位图级别
-    uint32_t Compression;     // 压缩类型
-    uint32_t SizeImage;       // 保留字节
-    uint32_t XPelsPerMeter;   // 水平分辨率
-    uint32_t YPelsPerMeter;   // 垂直分辨率
-    uint32_t ClrUsed;         // 位图实际使用的颜色表中的颜色变址数
-    uint32_t ClrImportant;    // 位图显示过程中被认为重要颜色变址数
+struct bmp_info {
+    uint32_t InfoHeaderSize;
+    int32_t Width;
+    int32_t Height;
+    uint16_t Planes;
+    uint16_t BitCount;
+    uint32_t Compression;
+    uint32_t SizeImage;
+    int32_t XPelsPerMeter;
+    int32_t YPelsPerMeter;
+    uint32_t ClrUsed;
+    uint32_t ClrImportant;
 } __attribute__((packed));
 
-int chkType(void* clus_ptr, int clus_sz);
-char unicode2ascii(u16 uc);
-unsigned char chkSum(unsigned char* pFcbName);
-u32 chkBMP(u8* bmp_buf_end, u8* candi_clus, u32 bmp_width);
+static int chk_type(const u8 *clus_ptr, size_t clus_sz);
+static char unicode2ascii(u16 uc);
+static unsigned char chk_sum(const unsigned char *pFcbName);
+static uint64_t chk_bmp(const u8 *bmp_buf, const u8 *bmp_buf_end, const u8 *candi_clus,
+                        size_t bmp_width, size_t clus_sz);
 
-int main(int argc, char* argv[])
+static bool is_valid_bmp_header(const u8 *clus_ptr, size_t clus_sz,
+                                struct bmp_header *hdr_out, struct bmp_info *info_out)
+{
+    if (clus_sz < sizeof(struct bmp_header) + sizeof(struct bmp_info)) {
+        return false;
+    }
+
+    struct bmp_header hdr;
+    struct bmp_info info;
+    memcpy(&hdr, clus_ptr, sizeof(hdr));
+    memcpy(&info, clus_ptr + sizeof(hdr), sizeof(info));
+
+    if (hdr.Type != 0x4D42) return false;  // 'B', 'M' in little-endian
+    if (info.InfoHeaderSize != 40 || info.Planes != 1 || info.BitCount != 24 || info.Compression != 0) {
+        return false;
+    }
+    if (info.Width <= 0 || info.Height <= 0) return false;
+    if (hdr.Offset < sizeof(hdr) + sizeof(info) || hdr.Offset >= clus_sz || hdr.Offset > hdr.Size) {
+        return false;
+    }
+
+    uint64_t row_stride = ((uint64_t)info.Width * 3ULL + 3ULL) & ~3ULL;
+    uint64_t data_sz = row_stride * (uint64_t)info.Height;
+    if (data_sz == 0 || data_sz + hdr.Offset != (uint64_t)hdr.Size) {
+        return false;
+    }
+
+    if (hdr_out != NULL) *hdr_out = hdr;
+    if (info_out != NULL) *info_out = info;
+    return true;
+}
+
+static bool has_bmp_extension(const char *name)
+{
+    size_t len = strlen(name);
+    if (len < 5) return false;
+    return name[len - 4] == '.' &&
+           tolower((unsigned char)name[len - 3]) == 'b' &&
+           tolower((unsigned char)name[len - 2]) == 'm' &&
+           tolower((unsigned char)name[len - 1]) == 'p';
+}
+
+static bool write_all(int fd, const u8 *buf, size_t len)
+{
+    size_t written = 0;
+    while (written < len) {
+        ssize_t n = write(fd, buf + written, len - written);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return false;
+        }
+        written += (size_t)n;
+    }
+    return true;
+}
+
+static bool compute_sha1sum(const u8 *bmp_buf, size_t bmp_sz, char sha1_out[41])
+{
+    char tmp_path[] = "/tmp/frecov-XXXXXX";
+    int tmp_fd = mkstemp(tmp_path);
+    if (tmp_fd < 0) return false;
+
+    bool ok = write_all(tmp_fd, bmp_buf, bmp_sz);
+    if (close(tmp_fd) != 0) ok = false;
+    if (!ok) {
+        unlink(tmp_path);
+        return false;
+    }
+
+    int pfd[2];
+    if (pipe(pfd) != 0) {
+        unlink(tmp_path);
+        return false;
+    }
+
+    pid_t pid = fork();
+    if (pid < 0) {
+        close(pfd[0]);
+        close(pfd[1]);
+        unlink(tmp_path);
+        return false;
+    }
+
+    if (pid == 0) {
+        close(pfd[0]);
+        if (dup2(pfd[1], STDOUT_FILENO) < 0) _exit(127);
+        close(pfd[1]);
+        char *argv[] = {"sha1sum", "--", tmp_path, NULL};
+        execvp("sha1sum", argv);
+        _exit(127);
+    }
+
+    close(pfd[1]);
+    FILE *fp = fdopen(pfd[0], "r");
+    bool got = false;
+    if (fp != NULL) {
+        if (fscanf(fp, "%40s", sha1_out) == 1) {
+            got = true;
+        }
+        fclose(fp);
+    } else {
+        close(pfd[0]);
+    }
+
+    int status = 0;
+    waitpid(pid, &status, 0);
+    unlink(tmp_path);
+    return got && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
+int main(int argc, char *argv[])
 {
     assert(sizeof(struct fat_header) == 512);
 
+    if (argc < 2) {
+        fprintf(stderr, "Usage: %s FILE\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+
     int fd = open(argv[1], O_RDONLY);
+    if (fd < 0) {
+        perror("open");
+        return EXIT_FAILURE;
+    }
+
     struct stat statbuf;
-    stat(argv[1], &statbuf);
-    int file_size = statbuf.st_size;
-
-    void* img_addr = mmap(NULL, file_size, PROT_READ, MAP_SHARED, fd, 0);
-    if (MAP_FAILED == img_addr) {
-        printf("Failed to Map file: %s\n", argv[1]);
-        assert(0);
+    if (fstat(fd, &statbuf) != 0 || statbuf.st_size < (off_t)sizeof(struct fat_header)) {
+        fprintf(stderr, "Invalid image file: %s\n", argv[1]);
+        close(fd);
+        return EXIT_FAILURE;
     }
+    size_t file_size = (size_t)statbuf.st_size;
+
+    void *img_addr = mmap(NULL, file_size, PROT_READ, MAP_SHARED, fd, 0);
     close(fd);
-
-    struct fat_header* disk = (struct fat_header*)img_addr;
-    if (disk->signature != 0xaa55) {
-        printf("Not a valid fat.\n");
-        assert(0);
+    if (img_addr == MAP_FAILED) {
+        perror("mmap");
+        return EXIT_FAILURE;
     }
 
-    void* data_start = (void*)((uintptr_t)img_addr +
-                               disk->BPB_BytsPerSec * (disk->BPB_ResSecNum + disk->BPB_SecPerFAT32 * disk->BPB_FATNum +
-                                                       disk->BPB_HiddenSec));
+    struct fat_header disk;
+    memcpy(&disk, img_addr, sizeof(disk));
+    if (disk.signature != 0xAA55 || disk.BPB_BytsPerSec < 512 ||
+        disk.BPB_SecPerClus == 0 || disk.BPB_FATNum == 0) {
+        fprintf(stderr, "Not a valid FAT32 image.\n");
+        munmap(img_addr, file_size);
+        return EXIT_FAILURE;
+    }
 
-    int clus_num =
-        (disk->BPB_SecCount - disk->BPB_ResSecNum - disk->BPB_HiddenSec - disk->BPB_SecPerFAT32 * disk->BPB_FATNum) /
-        disk->BPB_SecPerClus;
-    int clus_sz = disk->BPB_BytsPerSec * disk->BPB_SecPerClus;
+    size_t fat_sectors = (size_t)disk.BPB_ResSecNum + (size_t)disk.BPB_SecPerFAT32 * (size_t)disk.BPB_FATNum;
+    size_t data_offset = (size_t)disk.BPB_BytsPerSec * fat_sectors;
+    size_t clus_sz = (size_t)disk.BPB_BytsPerSec * (size_t)disk.BPB_SecPerClus;
 
-    if (DEBUG) printf("clus_num: %d\n", clus_num);
+    if (data_offset >= file_size || clus_sz == 0) {
+        fprintf(stderr, "Corrupted FAT32 geometry.\n");
+        munmap(img_addr, file_size);
+        return EXIT_FAILURE;
+    }
 
-    cluster clus[clus_num];
-    memset(clus, 0, sizeof(clus));
-    for (int i = 0; i < clus_num; i++) {
-        void* clus_ptr = data_start + i * clus_sz;
+    size_t max_clus_by_file = (file_size - data_offset) / clus_sz;
+    size_t clus_num = max_clus_by_file;
+    if ((size_t)disk.BPB_SecCount > fat_sectors) {
+        size_t bpb_clus = ((size_t)disk.BPB_SecCount - fat_sectors) / (size_t)disk.BPB_SecPerClus;
+        if (bpb_clus < clus_num) {
+            clus_num = bpb_clus;
+        }
+    }
+
+    if (clus_num == 0) {
+        munmap(img_addr, file_size);
+        return EXIT_SUCCESS;
+    }
+
+    const u8 *data_start = (const u8 *)img_addr + data_offset;
+    if (DEBUG) printf("clus_num: %zu, clus_sz: %zu\n", clus_num, clus_sz);
+
+    cluster *clus = calloc(clus_num, sizeof(cluster));
+    if (clus == NULL) {
+        perror("calloc");
+        munmap(img_addr, file_size);
+        return EXIT_FAILURE;
+    }
+
+    for (size_t i = 0; i < clus_num; i++) {
+        const u8 *clus_ptr = data_start + i * clus_sz;
         clus[i].entry = clus_ptr;
-        clus[i].type = chkType(clus_ptr, clus_sz);
-        if (DEBUG) printf("clus_ptr: %p\n", clus_ptr);
+        clus[i].type = chk_type(clus_ptr, clus_sz);
     }
 
-    for (int i = 0; i < clus_num; i++) {
+    size_t entries_per_clus = clus_sz / sizeof(struct DIR);
+    for (size_t i = 0; i < clus_num; i++) {
         if (clus[i].type != TYPE_DIR) continue;
 
-        for (int dir_num = 0; dir_num * sizeof(struct DIR) < clus_sz; dir_num++) {
-            struct DIR* dir = (struct DIR*)(clus[i].entry + dir_num * sizeof(struct DIR));
+        for (size_t dir_num = 0; dir_num < entries_per_clus; dir_num++) {
+            struct DIR dir;
+            memcpy(&dir, clus[i].entry + dir_num * sizeof(struct DIR), sizeof(dir));
 
-            if (0xE5 == dir->DIR_Name[0]) continue;
-            if (0x00 == dir->DIR_Name[0]) break;
+            if (dir.DIR_Name[0] == 0xE5) continue;
+            if (dir.DIR_Name[0] == 0x00) break;
 
-            char* file_name = NULL;
-            int ldir_num = 0;
-            u8 checkSum = 0;
-            int flag = 0;
+            char *file_name = NULL;
+            size_t ldir_num = 0;
+            u8 check_sum = 0;
+            bool lfn_bad = false;
 
-            while (ATTR_LONG_NAME == dir->DIR_Attr) {  // 表示为长文件
+            while (dir.DIR_Attr == ATTR_LONG_NAME) {
+                struct LDIR ldir;
+                memcpy(&ldir, &dir, sizeof(ldir));
+
                 ldir_num++;
-                struct LDIR* ldir = (struct LDIR*)dir;
-                char* temp_name = (char*)malloc(LDIR_NAME_SIZE * ldir_num);
-                memset(temp_name, '\0', LDIR_NAME_SIZE * ldir_num);
-
-                if (file_name) {
-                    memcpy(temp_name + LDIR_NAME_SIZE, file_name, strlen(file_name));
-                    if (checkSum != ldir->LDIE_Chksum) flag = 1;
-                } else {
-                    checkSum = ldir->LDIE_Chksum;
+                size_t new_len = (size_t)LDIR_NAME_SIZE * ldir_num;
+                char *temp_name = calloc(new_len + 1, 1);
+                if (temp_name == NULL) {
+                    free(file_name);
+                    file_name = NULL;
+                    lfn_bad = true;
+                    break;
                 }
-                for (int j = 0; j < 5; j++) temp_name[j] = unicode2ascii(ldir->LDIR_Name1[j]);
-                for (int j = 0; j < 6; j++) temp_name[j + 5] = unicode2ascii(ldir->LDIR_Name2[j]);
-                for (int j = 0; j < 2; j++) temp_name[j + 11] = unicode2ascii(ldir->LDIR_Name3[j]);
-                if (file_name) free(file_name);
+
+                if (file_name != NULL) {
+                    memcpy(temp_name + LDIR_NAME_SIZE, file_name,
+                           (size_t)LDIR_NAME_SIZE * (ldir_num - 1));
+                    if (check_sum != ldir.LDIR_Chksum) lfn_bad = true;
+                } else {
+                    check_sum = ldir.LDIR_Chksum;
+                }
+
+                for (int j = 0; j < 5; j++) temp_name[j] = unicode2ascii(ldir.LDIR_Name1[j]);
+                for (int j = 0; j < 6; j++) temp_name[j + 5] = unicode2ascii(ldir.LDIR_Name2[j]);
+                for (int j = 0; j < 2; j++) temp_name[j + 11] = unicode2ascii(ldir.LDIR_Name3[j]);
+
+                free(file_name);
                 file_name = temp_name;
 
                 dir_num++;
-                dir = (struct DIR*)(clus[i].entry + dir_num * sizeof(struct DIR));
+                if (dir_num >= entries_per_clus) {
+                    lfn_bad = true;
+                    break;
+                }
+                memcpy(&dir, clus[i].entry + dir_num * sizeof(struct DIR), sizeof(dir));
             }
 
-            if (flag) {
-                if (DEBUG) printf("wrong check sum in LDIRs.\n");
+            if (lfn_bad || dir.DIR_Name[0] == 0xE5 || dir.DIR_Name[0] == 0x00) {
+                free(file_name);
+                if (dir.DIR_Name[0] == 0x00) break;
                 continue;
             }
 
             if (file_name != NULL) {
-                u8 chksum = chkSum((unsigned char*)dir->DIR_Name);
-                if (chksum != checkSum) continue;
-                for (int j = 0; j < strlen(file_name); j++) {
-                    if ('.' == file_name[j]) {
-                        file_name[j + 4] = '\0';
-                        break;
-                    }
+                if (chk_sum(dir.DIR_Name) != check_sum || !has_bmp_extension(file_name)) {
+                    free(file_name);
+                    continue;
                 }
             } else {
-                file_name = (char*)malloc(16);
-                memset(file_name, '\0', 16);
-
-                for (int j = 0; j < 8; j++) {
-                    if (' ' == dir->DIR_Name[j]) break;
-                    file_name[j] = dir->DIR_Name[j];
+                if (memcmp(dir.DIR_Name + 8, "BMP", 3) != 0) {
+                    continue;
                 }
-                strcat(file_name, ".BMP");
+                file_name = calloc(16, 1);
+                if (file_name == NULL) continue;
+                size_t base_len = 8;
+                while (base_len > 0 && dir.DIR_Name[base_len - 1] == ' ') {
+                    base_len--;
+                }
+                if (base_len == 0) {
+                    free(file_name);
+                    continue;
+                }
+                memcpy(file_name, dir.DIR_Name, base_len);
+                memcpy(file_name + base_len, ".BMP", 5);
             }
 
-            u32 first_clus_id = (((u32)dir->DIR_FstClusHI << 16) + dir->DIR_FstClusLO) - 2;
-
-            if (DEBUG) {
-                // printf("first_clus_hi: %u\n", dir->DIR_FstClusHI);
-                // printf("first_clus_lo: %u\n", dir->DIR_FstClusLO);
-                printf("first_clus_id: %u\n", first_clus_id);
-            }
-
-            if (first_clus_id >= clus_num) continue;
-            if (clus[first_clus_id].type != TYPE_BMP_HEADER) {
-                continue;
-            }
-
-            char* file_path = (char*)malloc(strlen(file_name) + 16);
-            memset(file_path, '\0', strlen(file_name) + 16);
-            memcpy(file_path, "/tmp/", 5);
-            strcat(file_path, file_name);
-
-            // BMP处理
-            struct bmp_header* bmp_head = (struct bmp_header*)clus[first_clus_id].entry;
-            u32 bmp_file_sz = bmp_head->Size;
-            u32 bmp_offset = bmp_head->Offset;
-            u32 bmp_clus_num = bmp_file_sz % clus_sz == 0 ? bmp_file_sz / clus_sz : (bmp_file_sz / clus_sz) + 1;
-
-            // 数据恢复
-            struct bmp_info* bmp_i = (void*)bmp_head + sizeof(struct bmp_header);
-
-            u32 bmp_width = bmp_i->Width * 3;
-            u32 bmp_height = bmp_i->Height;
-            if (bmp_width % 4 != 0) bmp_width += (4 - bmp_width % 4);
-            u32 bmp_data_sz = bmp_width * bmp_height;
-            u32 bmp_head_sz = sizeof(struct bmp_header) + sizeof(struct bmp_info);
-            if (bmp_i->Compression != 0 || bmp_data_sz + bmp_head_sz != bmp_file_sz) {
+            u32 raw_clus = ((u32)dir.DIR_FstClusHI << 16) | (u32)dir.DIR_FstClusLO;
+            if (raw_clus < 2) {
                 free(file_name);
-                free(file_path);
+                continue;
+            }
+            size_t first_clus_id = (size_t)(raw_clus - 2);
+            if (first_clus_id >= clus_num || clus[first_clus_id].type != TYPE_BMP_HEADER) {
+                free(file_name);
                 continue;
             }
 
-            u8 bmp_buf[bmp_data_sz + 64];
-            u8* buf_ptr = bmp_buf;
-
-            memcpy(buf_ptr, bmp_head, bmp_head_sz);
-            buf_ptr += bmp_head_sz;
-
-            if (1 == bmp_clus_num) {
-                memcpy(buf_ptr, (void*)bmp_head + bmp_head_sz, bmp_file_sz - bmp_head_sz);
-                buf_ptr += bmp_file_sz - bmp_head_sz;
-            } else {
-                memcpy(buf_ptr, (void*)bmp_head + bmp_head_sz, clus_sz - bmp_head_sz);
-                buf_ptr += clus_sz - bmp_head_sz;
+            struct bmp_header bmp_head;
+            struct bmp_info bmp_i;
+            if (!is_valid_bmp_header(clus[first_clus_id].entry, clus_sz, &bmp_head, &bmp_i)) {
+                free(file_name);
+                continue;
             }
-            bmp_clus_num--;
-            if (DEBUG) printf("bmp clus num: %d\n", bmp_clus_num);
 
-            int clus_id = first_clus_id;
-            while (clus[clus_id].type != TYPE_BMP_DATA) clus_id += 1;
-            u32 threshold = 80 * bmp_width;
-            flag = 0;
+            size_t bmp_file_sz = (size_t)bmp_head.Size;
+            if (bmp_file_sz > file_size) {
+                free(file_name);
+                continue;
+            }
+
+            size_t bmp_width = (((size_t)bmp_i.Width * 3U) + 3U) & ~(size_t)3U;
+            size_t bmp_clus_num = (bmp_file_sz + clus_sz - 1) / clus_sz;
+
+            u8 *bmp_buf = malloc(bmp_file_sz);
+            if (bmp_buf == NULL) {
+                free(file_name);
+                continue;
+            }
+
+            u8 *buf_ptr = bmp_buf;
+            size_t first_copy = (bmp_file_sz < clus_sz) ? bmp_file_sz : clus_sz;
+            memcpy(buf_ptr, clus[first_clus_id].entry, first_copy);
+            buf_ptr += first_copy;
+            bmp_clus_num--;
+
+            size_t clus_id = first_clus_id + 1;
+            while (clus_id < clus_num && clus[clus_id].type != TYPE_BMP_DATA) {
+                clus_id++;
+            }
+
+            uint64_t threshold = 80ULL * (uint64_t)bmp_width;
+            bool failed = false;
 
             while (bmp_clus_num > 0) {
-                // check valid
-                if (DEBUG) printf("clus_id: %d, clus_id entry: %p\n", clus_id, clus[clus_id].entry);
                 if (clus_id >= clus_num) {
-                    flag = 1;
+                    failed = true;
                     break;
                 }
 
-                u32 diff = chkBMP(buf_ptr, (u8*)clus[clus_id].entry, bmp_width);
+                uint64_t diff = chk_bmp(bmp_buf, buf_ptr, clus[clus_id].entry, bmp_width, clus_sz);
+                uint64_t min_diff = diff;
+                size_t best_clus_id = clus_id;
 
-                u32 min_diff = diff;
-                int best_clus_id = clus_id;
-
-                if (diff > threshold) {
-                    for (int j = clus_id; j < clus_num; j++) {
-                        if (TYPE_BMP_DATA != clus[j].type) continue;
-                        if (DEBUG) printf("clus_j entry: %p\n", clus[j].entry);
-                        u32 temp_diff = chkBMP(buf_ptr, (u8*)clus[j].entry, bmp_width);
-                        if (min_diff > temp_diff) {
+                if (diff > threshold || clus[clus_id].type != TYPE_BMP_DATA) {
+                    for (size_t j = clus_id; j < clus_num; j++) {
+                        if (clus[j].type != TYPE_BMP_DATA) continue;
+                        uint64_t temp_diff = chk_bmp(bmp_buf, buf_ptr, clus[j].entry, bmp_width, clus_sz);
+                        if (temp_diff < min_diff || clus[best_clus_id].type != TYPE_BMP_DATA) {
                             min_diff = temp_diff;
                             best_clus_id = j;
                         }
                     }
+                    if (clus[best_clus_id].type != TYPE_BMP_DATA) {
+                        failed = true;
+                        break;
+                    }
                     clus_id = best_clus_id;
                 }
 
-                if (1 == bmp_clus_num) {
-                    memcpy(buf_ptr, clus[clus_id].entry, bmp_file_sz % clus_sz);
-                    buf_ptr += bmp_file_sz % clus_sz;
-                } else {
-                    memcpy(buf_ptr, clus[clus_id].entry, clus_sz);
-                    buf_ptr += clus_sz;
+                size_t copy_sz = clus_sz;
+                if (bmp_clus_num == 1) {
+                    size_t rem = bmp_file_sz % clus_sz;
+                    copy_sz = (rem == 0) ? clus_sz : rem;
                 }
+                memcpy(buf_ptr, clus[clus_id].entry, copy_sz);
+                buf_ptr += copy_sz;
                 bmp_clus_num--;
                 clus_id++;
             }
 
-            if (flag) continue;
+            if (!failed) {
+                char sha1[41];
+                if (compute_sha1sum(bmp_buf, bmp_file_sz, sha1)) {
+                    printf("%s %s\n", sha1, file_name);
+                    fflush(stdout);
+                }
+            }
 
-            int tmp_file = open(file_path, O_WRONLY | O_CREAT, S_IRUSR | S_IWUSR | S_IXUSR);
-            write(tmp_file, (void*)bmp_buf, bmp_file_sz);
-            close(tmp_file);
-
-            char buf[64];
-            char command[64];
-            memset(command, '\0', sizeof(command));
-            memcpy(command, "sha1sum ", 8);
-            strcat(command, file_path);
-            FILE* fp = popen(command, "r");
-            assert(fp != NULL);
-            fscanf(fp, "%s", buf);  // Get it!
-            pclose(fp);
-            printf("%s %s\n", buf, file_name);
-            fflush(stdout);
-
+            free(bmp_buf);
             free(file_name);
-            free(file_path);
         }
     }
+
+    free(clus);
+    munmap(img_addr, file_size);
+    return EXIT_SUCCESS;
 }
 
-int chkType(void* clus_ptr, int clus_sz)
+static int chk_type(const u8 *clus_ptr, size_t clus_sz)
 {
-    if (strncmp((char*)clus_ptr, "BM", 2) == 0) return TYPE_BMP_HEADER;
-    char* c = (char*)clus_ptr;
-    int zero_cnt = 0;
-    int BMP_cnt = 0;
-    for (; c < (char*)clus_ptr + clus_sz; c++) {
-        if (0 == *c) {
+    if (is_valid_bmp_header(clus_ptr, clus_sz, NULL, NULL)) {
+        return TYPE_BMP_HEADER;
+    }
+
+    size_t zero_cnt = 0;
+    size_t bmp_cnt = 0;
+    size_t aligned_bmp_entries = 0;
+    for (size_t i = 0; i < clus_sz; i++) {
+        if (clus_ptr[i] == 0) {
             zero_cnt++;
-        } else if ('B' == *c && strncmp(c, "BMP", 3) == 0) {
-            BMP_cnt++;
+        } else if (clus_ptr[i] == 'B' && i + 3 <= clus_sz && memcmp(clus_ptr + i, "BMP", 3) == 0) {
+            bmp_cnt++;
         }
     }
-    if (BMP_cnt >= 8)
-        return TYPE_DIR;
-    else if (clus_sz == zero_cnt)
-        return TYPE_UNUSED;
-    else
-        return TYPE_BMP_DATA;
-}
 
-char unicode2ascii(u16 uc)
-{
-    if (uc >> 8)
-        return uc >> 8;
-    else
-        return uc;
-}
-
-unsigned char chkSum(unsigned char* pFcbName)
-{
-    short FcbNameLen;
-    unsigned char Sum = 0;
-    for (FcbNameLen = 11; FcbNameLen != 0; FcbNameLen--) {
-        // NOTE: The operation is an unsigned char rotate right
-        Sum = ((Sum & 1) ? 0x80 : 0) + (Sum >> 1) + *pFcbName++;
+    size_t entries = clus_sz / sizeof(struct DIR);
+    for (size_t e = 0; e < entries; e++) {
+        const u8 *ent = clus_ptr + e * sizeof(struct DIR);
+        if (ent[0] == 0x00) break;
+        if (ent[0] == 0xE5) continue;
+        u8 attr = ent[11];
+        if (attr != ATTR_LONG_NAME && (attr & 0xC0) == 0 && memcmp(ent + 8, "BMP", 3) == 0) {
+            aligned_bmp_entries++;
+        }
     }
-    return (Sum);
+
+    if (bmp_cnt >= 8 || (aligned_bmp_entries >= 1 && zero_cnt >= clus_sz / 2)) {
+        return TYPE_DIR;
+    }
+    if (zero_cnt == clus_sz) {
+        return TYPE_UNUSED;
+    }
+    return TYPE_BMP_DATA;
 }
 
-u32 chkBMP(u8* bmp_buf_end, u8* candi_clus, u32 bmp_width)
+static char unicode2ascii(u16 uc)
 {
-    u8* exist_pixel = bmp_buf_end - bmp_width;
-    u8* candi_pixel = (u8*)candi_clus;
-    u32 diff = 0;
-    for (int _ = 0; _ < bmp_width; _++) {
-        diff += abs(*exist_pixel - *candi_pixel);
-        exist_pixel += 1;
-        candi_pixel += 1;
+    if (uc == 0x0000 || uc == 0xFFFF) return '\0';
+    if (uc < 0x80) return (char)uc;
+    return '?';
+}
+
+static unsigned char chk_sum(const unsigned char *pFcbName)
+{
+    unsigned char sum = 0;
+    for (int len = 11; len != 0; len--) {
+        sum = (unsigned char)(((sum & 1) ? 0x80 : 0) + (sum >> 1) + *pFcbName++);
+    }
+    return sum;
+}
+
+static uint64_t chk_bmp(const u8 *bmp_buf, const u8 *bmp_buf_end, const u8 *candi_clus,
+                        size_t bmp_width, size_t clus_sz)
+{
+    size_t avail = (size_t)(bmp_buf_end - bmp_buf);
+    size_t cmp_len = bmp_width;
+    if (cmp_len > avail) cmp_len = avail;
+    if (cmp_len > clus_sz) cmp_len = clus_sz;
+
+    const u8 *exist_pixel = bmp_buf_end - cmp_len;
+    uint64_t diff = 0;
+    for (size_t i = 0; i < cmp_len; i++) {
+        int delta = (int)exist_pixel[i] - (int)candi_clus[i];
+        diff += (uint64_t)(delta < 0 ? -delta : delta);
     }
     return diff;
 }
