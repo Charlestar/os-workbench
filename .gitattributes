@@ -1,0 +1,8 @@
+my-courseware/** linguist-documentation linguist-vendored
+my-docs/** linguist-documentation
+
+Makefile text eol=lf
+Makefile.lab text eol=lf
+*.mk text eol=lf
+*.py text eol=lf
+*.S text eol=lf

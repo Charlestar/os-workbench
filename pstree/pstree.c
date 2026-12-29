@@ -1,239 +1,275 @@
-#include <assert.h>
+#define _DEFAULT_SOURCE
 #include <ctype.h>
 #include <dirent.h>
+#include <getopt.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
-#include <unistd.h>
 
 #define WHITE_SPACE "  "
-#define MAX_PID 0x8000
-#define DEBUGE TRUE
-
-typedef enum { FALSE = 0, TRUE = !FALSE } bool;
 
 typedef struct ProcessNode {
-    char name[64];
+    char name[256];
     pid_t pid;
     pid_t ppid;
-    int level;
     char state;
-    struct ProcessNode *parent;
     struct ProcessNode *firstchild;
     struct ProcessNode *next;
 } process;
 
-bool show_pid = FALSE, sort_pid = FALSE, version = FALSE;
-process root = {"systemd", 0, 0, 0, 'S', NULL, NULL, NULL};
-process *unhandled_proc;
-int uhd_num = 0;
+static bool show_pid = false;
+static bool sort_pid = false;
+static bool show_version = false;
 
-void ReadProcDir();
-void BuildTree(process *child, process *parent);
-void FixTree();
-process *AddProcess(char *);
-void PrintProcess(process *);
-void PrintTree(process *);
-process *FindProcess(pid_t, process *);
+static process **procs = NULL;
+static size_t proc_cnt = 0;
+static size_t proc_cap = 0;
 
-int main(int argc, char *argv[])
+static bool is_numeric(const char *s)
 {
-    for (int i = 1; i < argc; i++) {
-        assert(argv[i]);
-        if ((strcmp(argv[i], "-p") == 0) || (strcmp(argv[i], "--show-pids") == 0)) {
-            show_pid = TRUE;
-        } else if ((strcmp(argv[i], "-n") == 0) || (strcmp(argv[i], "--numeric-sort") == 0)) {
-            sort_pid = TRUE;
-        } else if ((strcmp(argv[i], "-V") == 0) || (strcmp(argv[i], "--version") == 0)) {
-            version = TRUE;
-        } else {
-            printf("pstree: invalid option %s\n", argv[i]);
-            // assert(0);
-        }
-        assert(!argv[argc]);
+    if (s == NULL || *s == '\0') return false;
+    for (; *s != '\0'; s++) {
+        if (!isdigit((unsigned char)*s)) return false;
     }
-    if (version == TRUE) {
-        char buf[] = "pstree made by ZZC (181850236).\n";
-        write(2, (void *)buf, sizeof(buf));
-        return 0;
-    } else {
-        ReadProcDir();
-        FixTree();
-        if (uhd_num != 0) {
-            if (TRUE == DEBUGE)
-                while (unhandled_proc != NULL) {
-                    printf("%s (%d) %d\n", unhandled_proc->name, unhandled_proc->pid, unhandled_proc->ppid);
-                    unhandled_proc = unhandled_proc->next;
-                }
-            printf("There are someting wrong!\n");
-            assert(0);
-        }
-        PrintTree(&root);
-        return 0;
-    }
+    return true;
 }
 
-process *FindProcess(pid_t pid, process *source)
+static process *find_in_list(pid_t pid)
 {
-    if (source->pid == pid) return source;
-    process *proc = NULL;
-    if (source->next != NULL) {
-        proc = FindProcess(pid, source->next);
-        if (proc != NULL) return proc;
-    }
-    if (source->firstchild != NULL) {
-        proc = FindProcess(pid, source->firstchild);
-        if (proc != NULL) return proc;
+    for (size_t i = 0; i < proc_cnt; i++) {
+        if (procs[i]->pid == pid) return procs[i];
     }
     return NULL;
 }
 
-void BuildTree(process *proc, process *parent)
+static int compare_proc(const process *a, const process *b)
 {
-    if (proc == NULL || parent == NULL) return;
-    proc->level = parent->level + 1;
-    proc->firstchild = NULL;
-    proc->next = NULL;
-    proc->parent = parent;
-    if (parent->firstchild == NULL)
-        parent->firstchild = proc;
-    else {
-        if (sort_pid == FALSE) {
-            proc->next = parent->firstchild;
-            parent->firstchild = proc;
-        } else {
-            process *peer = parent->firstchild;
-            if (proc->pid < peer->pid) {
-                proc->next = peer;
-                parent->firstchild = proc;
-            } else {
-                while ((peer->next != NULL) && (peer->next->pid < proc->pid)) {
-                    peer = peer->next;
-                }
-                proc->next = peer->next;
-                peer->next = proc;
-            }
-            peer = NULL;
-        }
+    if (sort_pid) {
+        if (a->pid != b->pid) return (a->pid < b->pid) ? -1 : 1;
+        return strcmp(a->name, b->name);
     }
+    int cmp = strcmp(a->name, b->name);
+    if (cmp != 0) return cmp;
+    if (a->pid != b->pid) return (a->pid < b->pid) ? -1 : 1;
+    return 0;
 }
 
-process *AddProcess(char *file_path)
+static void attach_child(process *parent, process *child)
+{
+    if (parent == NULL || child == NULL) return;
+    child->next = NULL;
+
+    if (parent->firstchild == NULL || compare_proc(child, parent->firstchild) < 0) {
+        child->next = parent->firstchild;
+        parent->firstchild = child;
+        return;
+    }
+
+    process *peer = parent->firstchild;
+    while (peer->next != NULL && compare_proc(peer->next, child) <= 0) {
+        peer = peer->next;
+    }
+    child->next = peer->next;
+    peer->next = child;
+}
+
+static process *parse_stat_file(const char *file_path)
 {
     FILE *fp = fopen(file_path, "r");
     if (fp == NULL) return NULL;
 
-    process *new_proc = (process *)malloc(sizeof(process));
-    memset(new_proc, 0, sizeof(process));
-
-    fscanf(fp, "%d %s %c %d", &new_proc->pid, new_proc->name, &new_proc->state, &new_proc->ppid);
+    char line[4096];
+    if (fgets(line, sizeof(line), fp) == NULL) {
+        fclose(fp);
+        return NULL;
+    }
     fclose(fp);
-    for (int i = 1; i < 32; i++) {
-        new_proc->name[i - 1] = new_proc->name[i];
-        if (new_proc->name[i] == '\0') {
-            new_proc->name[i - 2] = '\0';
-            break;
-        }
+
+    /* /proc/<pid>/stat format: pid (comm) state ppid ...
+     * comm may contain spaces and parentheses, so match first '(' and last ')'. */
+    char *lparen = strchr(line, '(');
+    char *rparen = strrchr(line, ')');
+    if (lparen == NULL || rparen == NULL || rparen <= lparen) {
+        return NULL;
     }
 
-    if (FindProcess(new_proc->pid, &root) != NULL) return NULL;
-    return new_proc;
+    long pid_val = 0;
+    if (sscanf(line, "%ld", &pid_val) != 1 || pid_val <= 0) {
+        return NULL;
+    }
+    pid_t pid = (pid_t)pid_val;
+
+    char state = '?';
+    long ppid_val = 0;
+    if (sscanf(rparen + 1, " %c %ld", &state, &ppid_val) != 2) {
+        return NULL;
+    }
+    pid_t ppid = (pid_t)ppid_val;
+
+    if (find_in_list(pid) != NULL) {
+        return NULL;
+    }
+
+    process *proc = calloc(1, sizeof(process));
+    if (proc == NULL) {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+
+    size_t name_len = (size_t)(rparen - lparen - 1);
+    if (name_len >= sizeof(proc->name)) {
+        name_len = sizeof(proc->name) - 1;
+    }
+    memcpy(proc->name, lparen + 1, name_len);
+    proc->name[name_len] = '\0';
+    proc->pid = pid;
+    proc->ppid = ppid;
+    proc->state = state;
+    return proc;
 }
 
-void ReadProcDir()
+static void push_process(process *proc)
+{
+    if (proc_cnt == proc_cap) {
+        size_t new_cap = (proc_cap == 0) ? 128 : proc_cap * 2;
+        process **new_procs = realloc(procs, new_cap * sizeof(process *));
+        if (new_procs == NULL) {
+            perror("realloc");
+            free(proc);
+            exit(EXIT_FAILURE);
+        }
+        procs = new_procs;
+        proc_cap = new_cap;
+    }
+    procs[proc_cnt++] = proc;
+}
+
+static bool read_proc_dir(void)
 {
     DIR *dir = opendir("/proc");
     if (dir == NULL) {
-        printf("Unable to access \"/proc\"");
-        return;
+        perror("opendir /proc");
+        return false;
     }
-    char file_path[64] = "";
-    // char task_path[64] = "";
+
+    char file_path[64];
     struct dirent *dptr = NULL;
     while ((dptr = readdir(dir)) != NULL) {
-        if (!isdigit(dptr->d_name[0]) || (dptr->d_type != DT_DIR)) continue;
-        sprintf(file_path, "/proc/%.20s/stat", dptr->d_name);
-        process *proc = AddProcess(file_path);
-        if (proc == NULL) continue;
-        process *parent = FindProcess(proc->ppid, &root);
-        if (parent == NULL) {
-            if (unhandled_proc == NULL)
-                unhandled_proc = proc;
-            else {
-                proc->next = unhandled_proc;
-                unhandled_proc->parent = proc;
-                unhandled_proc = proc;
-            }
-            uhd_num += 1;
-        } else {
-            BuildTree(proc, parent);
-        }
+        if (!is_numeric(dptr->d_name)) continue;
+        if (dptr->d_type != DT_DIR && dptr->d_type != DT_UNKNOWN) continue;
 
-        // sprintf(task_path, "/proc/%.20s/task", dptr->d_name);
-        // DIR *tdir = opendir(task_path);
-        // if (tdir == NULL) continue;
-        // struct dirent *tptr = NULL;
-        // while ((tptr = readdir(tdir)) != NULL) {
-        //     if (!isdigit(tptr->d_name[0]) || (tptr->d_type != DT_DIR)) continue;
-        //     sprintf(file_path, "%.30s/%.20s/stat", task_path, tptr->d_name);
-        //     process *task = AddProcess(file_path);
-        //     if (task == NULL) continue;
-        //     char task_name[32] = "";
-        //     sprintf(task_name, "{%.20s}", proc->name);
-        //     strcpy(task->name, task_name);
-        //     BuildTree(task, proc);
-        //     task = NULL;
-        // }
+        int n = snprintf(file_path, sizeof(file_path), "/proc/%s/stat", dptr->d_name);
+        if (n < 0 || (size_t)n >= sizeof(file_path)) continue;
+
+        process *proc = parse_stat_file(file_path);
+        if (proc != NULL) {
+            push_process(proc);
+        }
     }
     closedir(dir);
-    return;
+    return true;
 }
 
-void FixTree()
+static void build_tree(process *vroot)
 {
-    int now_num = uhd_num;
-    process *uhd_ptr = unhandled_proc;
-    while (uhd_ptr != NULL) {
-        process *parent = FindProcess(uhd_ptr->ppid, &root);
-        if (parent != NULL) {  // && FindProcess(unhandled_proc->pid, &root) == NULL
-            process *proc = uhd_ptr;
-            if (uhd_ptr->parent != NULL) {
-                uhd_ptr->parent->next = uhd_ptr->next;
+    process *init_proc = find_in_list(1);
+
+    for (size_t i = 0; i < proc_cnt; i++) {
+        process *proc = procs[i];
+        process *parent = NULL;
+
+        if (proc->ppid > 0 && proc->ppid != proc->pid) {
+            parent = find_in_list(proc->ppid);
+            if (parent == NULL && init_proc != NULL && proc != init_proc) {
+                parent = init_proc;
             }
-            if (uhd_ptr->next != NULL) {
-                uhd_ptr->next->parent = uhd_ptr->parent;
-            }
-            uhd_ptr = uhd_ptr->next;
-            uhd_num -= 1;
-            proc->next = NULL;
-            proc->parent = NULL;
-            BuildTree(proc, parent);
-        } else {
-            uhd_ptr = uhd_ptr->next;
+        }
+        if (parent == NULL) {
+            parent = vroot;
+        }
+        attach_child(parent, proc);
+    }
+}
+
+static void print_tree(const process *proc, int level)
+{
+    if (proc == NULL) return;
+    for (int i = 0; i < level; i++) {
+        fputs(WHITE_SPACE, stdout);
+    }
+    fputs(proc->name, stdout);
+    if (show_pid) {
+        printf("(%ld)", (long)proc->pid);
+    }
+    putchar('\n');
+
+    for (const process *child = proc->firstchild; child != NULL; child = child->next) {
+        print_tree(child, level + 1);
+    }
+}
+
+static void free_all_procs(void)
+{
+    for (size_t i = 0; i < proc_cnt; i++) {
+        free(procs[i]);
+    }
+    free(procs);
+    procs = NULL;
+    proc_cnt = 0;
+    proc_cap = 0;
+}
+
+int main(int argc, char *argv[])
+{
+    static const struct option long_opts[] = {
+        {"show-pids", no_argument, NULL, 'p'},
+        {"numeric-sort", no_argument, NULL, 'n'},
+        {"version", no_argument, NULL, 'V'},
+        {NULL, 0, NULL, 0},
+    };
+
+    int opt;
+    while ((opt = getopt_long(argc, argv, "pnV", long_opts, NULL)) != -1) {
+        switch (opt) {
+        case 'p':
+            show_pid = true;
+            break;
+        case 'n':
+            sort_pid = true;
+            break;
+        case 'V':
+            show_version = true;
+            break;
+        default:
+            fprintf(stderr, "Usage: %s [-p|--show-pids] [-n|--numeric-sort] [-V|--version]\n", argv[0]);
+            return EXIT_FAILURE;
         }
     }
 
-    if (now_num != uhd_num) FixTree();
-}
-
-void PrintProcess(process *proc)
-{
-    for (int i = 0; i < proc->level; i++) {
-        printf(WHITE_SPACE);
+    if (optind < argc) {
+        fprintf(stderr, "%s: unexpected argument '%s'\n", argv[0], argv[optind]);
+        return EXIT_FAILURE;
     }
-    printf("%s", proc->name);
-    if (show_pid) printf("(%d)", proc->pid);
-    printf("\n");
-}
 
-void PrintTree(process *proc)
-{
-    if (proc == NULL) return;
-    PrintProcess(proc);
-    process *child = proc->firstchild;
-    while (child != NULL) {
-        PrintTree(child);
-        child = child->next;
+    if (show_version) {
+        fputs("pstree made by ZZC (181850236).\n", stderr);
+        return EXIT_SUCCESS;
     }
+
+    if (!read_proc_dir()) {
+        free_all_procs();
+        return EXIT_FAILURE;
+    }
+
+    process vroot = {.name = "", .pid = 0, .ppid = 0, .state = 'S', .firstchild = NULL, .next = NULL};
+    build_tree(&vroot);
+
+    for (const process *top = vroot.firstchild; top != NULL; top = top->next) {
+        print_tree(top, 0);
+    }
+
+    free_all_procs();
+    return EXIT_SUCCESS;
 }

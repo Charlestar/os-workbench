@@ -4,19 +4,22 @@
 irq_t *irq_head = NULL;
 spinlock_t os_trap_lock;
 
-#ifdef TEST
+#if defined(TEST) || defined(TEST_KMT)
 static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
+#endif
 
+#ifdef TEST
 static void tty_reader(void *arg)
 {
     device_t *tty = dev->lookup(arg);
     char cmd[128], resp[128], ps[16];
-    snprintf(ps, 16, "(%s) $ ", arg);
+    snprintf(ps, sizeof(ps), "(%s) $ ", (const char *)arg);
     while (1) {
         tty->ops->write(tty, 0, ps, strlen(ps));
         int nread = tty->ops->read(tty, 0, cmd, sizeof(cmd) - 1);
+        if (nread < 0) nread = 0;
         cmd[nread] = '\0';
-        sprintf(resp, "tty reader task: got %d character(s).\n", strlen(cmd));
+        snprintf(resp, sizeof(resp), "tty reader task: got %d character(s).\n", (int)strlen(cmd));
         tty->ops->write(tty, 0, resp, strlen(resp));
     }
 }
@@ -42,8 +45,6 @@ void consumer(void *arg)
         kmt->sem_signal(&empty);
     }
 }
-
-static inline task_t *task_alloc() { return pmm->alloc(sizeof(task_t)); }
 
 #endif
 
@@ -120,7 +121,7 @@ static Context *os_trap(Event ev, Context *context)
     kmt->spin_lock(&os_trap_lock);
     Context *next = NULL;
     for (irq_t *h = irq_head; h != NULL; h = h->next) {
-        if (h->event == EVENT_NULL || h->event == ev.event) {
+        if (h->event == EVENT_NULL || h->event == (int)ev.event) {
             Context *r = h->handler(ev, context);
             panic_on(r && next, "returning multiple contexts");
             if (r) next = r;
@@ -140,6 +141,7 @@ static Context *os_trap(Event ev, Context *context)
 static void on_irq(int seq, int event, handler_t handler)
 {
     irq_t *new_irq = (irq_t *)pmm->alloc(sizeof(irq_t));
+    panic_on(new_irq == NULL, "out of memory allocating irq");
     new_irq->seq = seq;
     new_irq->event = event;
     new_irq->handler = handler;

@@ -4,16 +4,47 @@
 #define last lasts[cpu_current()]
 #define idle idles[cpu_current()]
 
-#define chk_canary(value) assert(MAGIC == (uint32_t)value);
+#define chk_canary(value) assert(MAGIC == (uint32_t)(value))
 
-spinlock_t task_lock;
+static spinlock_t task_lock;
+static int ncli[MAX_CPU];
+static bool intena[MAX_CPU];
 
 task_t *currents[MAX_CPU];
 task_t *lasts[MAX_CPU];
 task_t *idles[MAX_CPU];
-list_head *task_head;
-list_head *task_tail;
-int task_num = 0;
+static list_head *task_head = NULL;
+static list_head *task_tail = NULL;
+static int task_num = 0;
+
+static void pushcli(void)
+{
+    bool old = ienabled();
+    iset(false);
+    int c = cpu_current();
+    assert(c >= 0 && c < MAX_CPU);
+    if (ncli[c] == 0) {
+        intena[c] = old;
+    }
+    ncli[c]++;
+}
+
+static void popcli(void)
+{
+    int c = cpu_current();
+    assert(c >= 0 && c < MAX_CPU);
+    assert(!ienabled());
+    assert(ncli[c] > 0);
+    ncli[c]--;
+    if (ncli[c] == 0 && intena[c]) {
+        iset(true);
+    }
+}
+
+static bool holding(const spinlock_t *lk)
+{
+    return lk->locked != 0 && lk->cpu_id == cpu_current();
+}
 
 static void add_task(task_t *task)
 {
@@ -28,6 +59,7 @@ static void del_task(task_t *task)
 {
     list_head *next = task->list.next;
     list_head *prev = task->list.prev;
+    assert(prev != NULL);
     prev->next = next;
 
     if (next != NULL) {
@@ -42,6 +74,7 @@ static void del_task(task_t *task)
 // 寄存器现场保存
 static Context *kmt_context_save(Event ev, Context *context)
 {
+    (void)ev;
     kmt->spin_lock(&task_lock);
 
     if (last) {
@@ -59,7 +92,8 @@ static Context *kmt_context_save(Event ev, Context *context)
 // 执行调度程序
 static Context *kmt_schedule(Event ev, Context *context)
 {
-    // if (DEBUG_KMT) printf("begin kmt schedule\n");
+    (void)ev;
+    (void)context;
     kmt->spin_lock(&task_lock);
 
     list_head *list = task_head->next;
@@ -85,24 +119,40 @@ static Context *kmt_schedule(Event ev, Context *context)
     return current->context;
 }
 
-static void idle_entry()
+static void idle_entry(void *arg)
 {
+    (void)arg;
     iset(true);
     while (1) {
         yield();
     }
 }
 
-static void kmt_init()
+static void kmt_init(void)
 {
+    assert(cpu_count() <= MAX_CPU);
+
     task_head = (list_head *)pmm->alloc(sizeof(list_head));
+    assert(task_head != NULL);
     task_head->next = task_head->prev = NULL;
+    task_head->node_num = 0;
     task_tail = task_head;
 
+    for (int i = 0; i < MAX_CPU; i++) {
+        ncli[i] = 0;
+        intena[i] = false;
+        currents[i] = NULL;
+        lasts[i] = NULL;
+        idles[i] = NULL;
+    }
+
     for (int i = 0; i < cpu_count(); i++) {
-        // 初始化 idle 进程
         idles[i] = (task_t *)pmm->alloc(sizeof(task_t));
-        idles[i]->list.next = idles[i]->list.prev = NULL;
+        assert(idles[i] != NULL);
+        memset(idles[i], 0, sizeof(task_t));
+        idles[i]->name = "idle";
+        idles[i]->pid = -1;
+        idles[i]->cpu_id = i;
         idles[i]->canary = MAGIC;
         idles[i]->status = TASK_RUNNING;
         idles[i]->context = kcontext((Area){&idles[i]->canary + 1, idles[i] + 1}, idle_entry, NULL);
@@ -115,60 +165,54 @@ static void kmt_init()
     srand((unsigned int)io_read(AM_TIMER_UPTIME).us);
 }
 
-// 创建一个线程 (task_t 应当事先被分配好)，这个线程立即就可以被调度执行
-// ? (但调用 create 时中断可能处于关闭状态，在打开中断后它才获得被调度执行的权利)
-// 创建的线程永不返回——但它有可能在永远不会被调度执行的情况下被调用 kmt->teardown 回收
-// ! 线程安全的：允许任意线程调用，不会在中断处理程序中调用
 static int kmt_create(task_t *task, const char *name, void (*entry)(void *arg), void *arg)
 {
     assert(task != NULL);
 
     kmt->spin_lock(&task_lock);
+    memset(task, 0, sizeof(task_t));
     task->status = TASK_SLEEPING;
-    task->name = name;
+    task->name = name ? name : "unnamed";
     task->context = kcontext((Area){&task->canary + 1, task + 1}, entry, arg);
     task->cpu_id = cpu_current();
     task->canary = MAGIC;
     task->list.next = task->list.prev = NULL;
     task->pid = task_num++;
-    for (int i = 0; i < MAX_FD; i++) {
-        task->fd[i].inode = 0;
-        task->fd[i].offset = 0;
-        task->fd[i].used = false;
-    }
-    if (current == idle) {
-        // TODO 默认的路径是什么
+    if (current == NULL || current == idle) {
         task->path_inode = 0;
     } else {
         task->path_inode = current->path_inode;
     }
-    // TODO 在 /proc 中创建相应目录
 
     add_task(task);
 
     if (DEBUG_KMT) printf("create task %s\n", task->name);
 
+    int pid = task->pid;
     kmt->spin_unlock(&task_lock);
-    return task->pid;
+    return pid;
 }
 
-// teardown 相应回收为线程分配的资源
-// 线程只有在永远不会被调度到处理器上执行的前提下才能被回收。
-// 可以假设回收的时候线程不再持有任何自旋锁或在信号量上等待。
-// ! 线程安全的：允许任意线程调用，不会在中断处理程序中调用
 static void kmt_teardown(task_t *task)
 {
+    if (task == NULL) return;
     if (DEBUG_KMT) printf("task %s teardown\n", task->name);
 
     kmt->spin_lock(&task_lock);
 
-    del_task(task);
+    for (int i = 0; i < MAX_CPU; i++) {
+        if (lasts[i] == task) {
+            lasts[i] = NULL;
+        }
+    }
+    if (task->list.prev != NULL) {
+        del_task(task);
+    }
     pmm->free(task);
 
     kmt->spin_unlock(&task_lock);
 }
 
-// ! 线程/中断安全的
 static void spin_init(spinlock_t *lk, const char *name)
 {
     lk->name = name;
@@ -177,33 +221,25 @@ static void spin_init(spinlock_t *lk, const char *name)
     if (DEBUG_KMT) printf("lock %s initialized\n", lk->name);
 }
 
-// 会关闭处理器的中断，因此对一个处理器而言，持有任何一个自旋锁之后就不会再发生线程切换
-// ! 线程/中断安全的
 static void spin_lock(spinlock_t *lk)
 {
-    bool i = ienabled();
-    iset(false);
-    while (atomic_xchg(&lk->locked, 1)) {
-        // yield();
+    pushcli();
+    panic_on(holding(lk), "re-acquiring held spinlock");
+    while (atomic_xchg(&lk->locked, 1))
         ;
-    }
-    lk->interrupt = i;
+    __sync_synchronize();
     lk->cpu_id = cpu_current();
 }
 
-// 在解除最后一个当前处理器持有的自旋锁之后，需要将处理器的中断"状态恢复"
-// ! 线程/中断安全的
 static void spin_unlock(spinlock_t *lk)
 {
-    bool i = lk->interrupt;
+    panic_on(!holding(lk), "releasing unheld spinlock");
     lk->cpu_id = -1;
+    __sync_synchronize();
     atomic_xchg(&lk->locked, 0);
-    if (i) iset(true);
+    popcli();
 }
 
-// 初始时 value == 1 可以把信号量当互斥锁；
-// 初始时 value == 0 可以把信号量作为生产者-消费者缓冲区管理实现
-// ! 线程安全的
 static void sem_init(sem_t *sem, const char *name, int value)
 {
     sem->name = name;
@@ -216,50 +252,44 @@ static void sem_init(sem_t *sem, const char *name, int value)
     if (DEBUG_KMT) printf("sem %s initialized\n", sem->name);
 }
 
-// P 操作，count 减 1，如果计数器数值小于零则线程睡眠等待
-// ! 线程安全的
 static void sem_wait(sem_t *sem)
 {
     assert(sem != NULL);
-    // if (DEBUG_KMT) printf("sem %s waiting, value = %d\n", sem->name, sem->value);
 
-    kmt->spin_lock(&sem->lock);  // 获得自旋锁
-    bool flag = false;           // 标记是否 P 失效
-    sem->value--;                // 自旋锁保证原子性
-    if (sem->value < 0) {        // 没有资源，需要等待
-
+    kmt->spin_lock(&sem->lock);
+    bool blocked = false;
+    sem->value--;
+    if (sem->value < 0) {
         kmt->spin_lock(&task_lock);
-        current->status = TASK_BLOCKED;  // 当前线程不能再执行
+        current->status = TASK_BLOCKED;
         kmt->spin_unlock(&task_lock);
 
+        panic_on(sem->task_num >= MAX_SEM_TASK, "semaphore wait queue overflow");
         sem->task_list[sem->task_num++] = current;
-        flag = true;
+        blocked = true;
     }
     kmt->spin_unlock(&sem->lock);
-    if (flag) {   // 如果 P 失败，不能继续执行
-                  // (注意此时可能有线程执行 V 操作)
-        yield();  // 引发一次上下文切换
+    if (blocked) {
+        yield();
     }
 }
 
-// V 操作，count 加 1，同时如果有正在睡眠的线程，则把睡眠的线程唤醒
-// ! 线程/中断安全的
 static void sem_signal(sem_t *sem)
 {
     assert(sem != NULL);
-    // if (DEBUG_KMT) printf("sem %s signal, value = %d\n", sem->name, sem->value);
 
     kmt->spin_lock(&sem->lock);
     sem->value++;
     if (sem->task_num > 0) {
         int task_id = rand() % sem->task_num;
-
-        kmt->spin_lock(&task_lock);
-        sem->task_list[task_id]->status = TASK_SLEEPING;
-        kmt->spin_unlock(&task_lock);
+        task_t *woken = sem->task_list[task_id];
 
         sem->task_list[task_id] = sem->task_list[--sem->task_num];
-        sem->task_list[sem->task_num + 1] = NULL;
+        sem->task_list[sem->task_num] = NULL;
+
+        kmt->spin_lock(&task_lock);
+        woken->status = TASK_SLEEPING;
+        kmt->spin_unlock(&task_lock);
     }
     kmt->spin_unlock(&sem->lock);
 }

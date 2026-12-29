@@ -7,64 +7,77 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 // #define LIBCO_DEBUG
-#define STACK_SIZE 64 * 1024  // 64 KIB
+#define STACK_SIZE (64 * 1024)  // 64 KiB
 
 enum co_status {
-    CO_NEW = 1,  // 新创建，还未执行过
-    CO_RUNNING,  // 已经执行过
-    CO_WAITING,  // 在 co_wait 上等待
-    CO_DEAD,     // 已经结束，但还未释放资源
+    CO_NEW = 1,  // Newly created, not yet started
+    CO_RUNNING,  // Runnable / currently running
+    CO_WAITING,  // Blocked in co_wait
+    CO_DEAD,     // Finished, awaiting co_wait cleanup
 };
+
 struct co {
     char name[64];
-    void (*func)(void *);  // co_start 指定的入口地址和参数
+    void (*func)(void *);
     void *arg;
 
-    enum co_status status;      // 协程的状态
-    struct co *waiter;          // 是否有其他协程在等待当前协程
-    jmp_buf context;            // 寄存器现场 (setjmp.h)
-    uint8_t stack[STACK_SIZE];  // 协程的堆栈
+    enum co_status status;
+    struct co *waiter;
+    jmp_buf context;
+    uint8_t stack[STACK_SIZE] __attribute__((aligned(16)));
 };
 
-struct co *current = NULL;
-struct co *co_list[128];
-int co_ptr = 0;
+static struct co *current = NULL;
+static struct co *main_co = NULL;
+static struct co **co_list = NULL;
+static size_t co_cnt = 0;
+static size_t co_cap = 0;
 
-// void debug_log()
-// {
-//     for (int i = 0; i < co_ptr; i++) {
-//         printf("Thread: %s, status: %d\n", co_list[i]->name, co_list[i]->status);
-//     }
-//     printf("\n");
-//     printf("Current Thread: %s, status: %d\n", current->name, current->status);
-// }
-
-__attribute__((constructor)) void init()
+static void co_list_push(struct co *co)
 {
-    memset(co_list, 0, sizeof(co_list));
+    if (co_cnt == co_cap) {
+        size_t new_cap = (co_cap == 0) ? 128 : co_cap * 2;
+        struct co **new_list = realloc(co_list, new_cap * sizeof(struct co *));
+        assert(new_list != NULL);
+        co_list = new_list;
+        co_cap = new_cap;
+    }
+    co_list[co_cnt++] = co;
+}
 
-    struct co *main_co = malloc(sizeof(struct co));
-    memset(main_co, 0, sizeof(struct co));
+__attribute__((constructor)) static void co_init(void)
+{
+    main_co = calloc(1, sizeof(struct co));
+    assert(main_co != NULL);
 
-    memcpy(main_co->name, "main", strlen("main"));
+    snprintf(main_co->name, sizeof(main_co->name), "main");
     main_co->status = CO_RUNNING;
 
-    co_list[co_ptr++] = main_co;
+    co_list_push(main_co);
     current = main_co;
 
-    time_t t;
-    srand((unsigned)time(&t));
+    srand((unsigned int)time(NULL) ^ (unsigned int)getpid());
 }
 
-__attribute__((destructor)) void clean()
+__attribute__((destructor)) static void co_cleanup(void)
 {
-    assert(!strcmp(current->name, "main"));
-    free(current);
+    for (size_t i = 0; i < co_cnt; i++) {
+        if (co_list[i] != NULL && (co_list[i] == main_co || co_list[i] != current)) {
+            free(co_list[i]);
+        }
+    }
+    free(co_list);
+    co_list = NULL;
+    co_cnt = 0;
+    co_cap = 0;
+    current = NULL;
+    main_co = NULL;
 }
 
-void wrapper(struct co *co)
+static void __attribute__((noreturn)) wrapper(struct co *co)
 {
     co->status = CO_RUNNING;
     co->func(co->arg);
@@ -73,95 +86,118 @@ void wrapper(struct co *co)
         co->waiter->status = CO_RUNNING;
     }
     co_yield();
+    abort();
 }
 
 struct co *co_start(const char *name, void (*func)(void *), void *arg)
 {
 #ifdef LIBCO_DEBUG
-    printf("Enter co_start(), starting %s\n", name);
+    printf("Enter co_start(), starting %s\n", name ? name : "(null)");
 #endif
-    struct co *new_co = malloc(sizeof(struct co));
-    memset(new_co, 0, sizeof(struct co));
+    assert(func != NULL);
+    struct co *new_co = calloc(1, sizeof(struct co));
+    assert(new_co != NULL);
 
-    memcpy(new_co->name, name, strlen(name));
+    snprintf(new_co->name, sizeof(new_co->name), "%s", name ? name : "");
     new_co->func = func;
     new_co->arg = arg;
     new_co->status = CO_NEW;
 
-    co_list[co_ptr++] = new_co;
+    co_list_push(new_co);
     return new_co;
 }
 
-// 返回前需要free掉co
 void co_wait(struct co *co)
 {
+    if (co == NULL) return;
 #ifdef LIBCO_DEBUG
-    printf("Enter co_wait(), waitting %s, waiter is %s.\n", co->name, current->name);
+    printf("Enter co_wait(), waiting %s, waiter is %s.\n", co->name, current->name);
 #endif
-    co->waiter = current;
-    current->status = CO_WAITING;
-    while (co->status != CO_DEAD) {
-        co_yield();
+    if (co->status != CO_DEAD) {
+        co->waiter = current;
+        current->status = CO_WAITING;
+        while (co->status != CO_DEAD) {
+            co_yield();
+        }
+        current->status = CO_RUNNING;
     }
     assert(co->status == CO_DEAD);
-    co->waiter->status = CO_RUNNING;
 
-    for (int i = 0; i < co_ptr; i++) {
+    for (size_t i = 0; i < co_cnt; i++) {
         if (co_list[i] == co) {
-            co_list[i] = co_list[--co_ptr];
-            co_list[co_ptr + 1] = NULL;
+            co_list[i] = co_list[--co_cnt];
+            co_list[co_cnt] = NULL;
+            break;
         }
     }
     free(co);
 }
 
-/* 实现寄存器现场切换 */
-static inline void stack_switch_call(void *sp, void *entry, uintptr_t arg)
+/* Switch to a fresh 16-byte-aligned coroutine stack and call entry(arg).
+ * Using `call` preserves SysV ABI entry alignment:
+ * - x86-64: rsp % 16 == 8 upon entering entry()
+ * - i386:   esp % 16 == 12 upon entering entry(), with [esp + 4] == arg (16-byte aligned) */
+static void __attribute__((noreturn)) stack_switch_call(void *sp, void *entry, uintptr_t arg)
 {
     asm volatile(
-#if __x86_64__
-        "movq %0, %%rsp; movq %2, %%rdi; jmp *%1"
+#if defined(__x86_64__)
+        "movq %0, %%rsp\n\t"
+        "movq %2, %%rdi\n\t"
+        "call *%1\n\t"
         :
-        : "b"((uintptr_t)sp), "d"(entry), "a"(arg)
+        : "c"((uintptr_t)sp), "d"(entry), "a"(arg)
+        : "rdi", "memory"
 #else
-        "movl %0, %%esp; movl %2, 4(%0); jmp *%1"
+        "movl %0, %%esp\n\t"
+        "movl %2, (%%esp)\n\t"
+        "call *%1\n\t"
         :
-        : "b"((uintptr_t)sp - 8), "d"(entry), "a"(arg)
+        : "c"((uintptr_t)sp), "d"(entry), "a"(arg)
+        : "memory"
 #endif
     );
+    __builtin_unreachable();
 }
 
-// 暂时放弃执行当前协程，并随机选择一个可运行的协程
-void co_yield()
+void co_yield(void)
 {
 #ifdef LIBCO_DEBUG
     printf("Enter co_yield(), current co: %s\n", current->name);
 #endif
-    int val = setjmp(current->context);
-    if (val == 0) {  // 需要选择下一个待运行的协程 (修改 current)，并切换
-        while (1) {
-            int rand = random() % co_ptr;
-            if (CO_NEW == co_list[rand]->status || CO_RUNNING == co_list[rand]->status) {
-                current = co_list[rand];
-                break;
+    if (setjmp(current->context) == 0) {
+        size_t runnable = 0;
+        for (size_t i = 0; i < co_cnt; i++) {
+            if (co_list[i]->status == CO_NEW || co_list[i]->status == CO_RUNNING) {
+                runnable++;
             }
         }
+        assert(runnable > 0);
 
-        if (CO_RUNNING == current->status) {
-#ifdef LIBCO_DEBUG
-            printf("Deal running co:, current co: %s\n", current->name);
-#endif
-            longjmp(current->context, 0);
-        } else if (CO_NEW == current->status) {
-#ifdef LIBCO_DEBUG
-            printf("Deal new co:, current co: %s\n", current->name);
-#endif
-            uintptr_t sp = (uintptr_t)((uintptr_t)current->stack + sizeof(current->stack));
-            // sp = (sp >> 4) << 4;
-            stack_switch_call((void *)sp, wrapper, (uintptr_t)current);
+        size_t target = (size_t)rand() % runnable;
+        struct co *next = NULL;
+        for (size_t i = 0; i < co_cnt; i++) {
+            if (co_list[i]->status == CO_NEW || co_list[i]->status == CO_RUNNING) {
+                if (target == 0) {
+                    next = co_list[i];
+                    break;
+                }
+                target--;
+            }
         }
+        assert(next != NULL);
+        current = next;
 
-    } else {  // 代表了寄存器现场的恢复，因此不必做任何操作，直接返回即可。
-        return;
+        if (current->status == CO_RUNNING) {
+#ifdef LIBCO_DEBUG
+            printf("Resume running co: %s\n", current->name);
+#endif
+            longjmp(current->context, 1);
+        } else {
+#ifdef LIBCO_DEBUG
+            printf("Start new co: %s\n", current->name);
+#endif
+            uintptr_t sp = ((uintptr_t)(current->stack + sizeof(current->stack)) - 16) & ~(uintptr_t)0xF;
+            stack_switch_call((void *)sp, (void *)wrapper, (uintptr_t)current);
+        }
     }
 }
